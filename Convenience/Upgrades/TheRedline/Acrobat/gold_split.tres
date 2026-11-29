@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://bj87cxa21ewxd"]
+
+[ext_resource type="Texture2D" uid="uid://dhvsn3ntcdvpf" path="res://Assets/PNGs/UpgradeIcons/GoldenHandshakeIcon.png" id="1_mae8j"]
+[ext_resource type="Script" uid="uid://cufh03jas3moe" path="res://Scripts/UpgradeData.gd" id="1_tagie"]
+
+[resource]
+script = ExtResource("1_tagie")
+id = "Gold Split"
+display_name = "Gold Split"
+description = "Multiply Par Time Pulp Reward"
+icon = ExtResource("1_mae8j")
+path = "The Redline"
+sub_path = "Acrobat"
+type = "Passive"
+costs = Array[int]([1, 1, 1, 1, 32])
+level_values = Array[float]([1.0, 1.5, 2.0, 4.0, 8.0, 16.0])
+prerequisites = {}
+exlusivity_group = ""
+metadata/_custom_type_script = "uid://cufh03jas3moe"

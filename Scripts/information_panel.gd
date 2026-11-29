@@ -3,12 +3,12 @@ extends PanelContainer
 # --- NODE REFERENCES ---
 # Get references to all the labels and containers we need to update.
 # Make sure these paths match THIS scene tree exactly!
-@onready var run_timer_label = $HBoxContainer/GardenDataContainer/RunTimerLabel
+@onready var run_timer_label = $HBoxContainer/GardenDataContainer/GardenStatus/UIRow/RunTimerLabel
 @onready var combo_window_label = $HBoxContainer/GardenDataContainer/FrenzyMeter/ComboWindowLabel
 @onready var combo_counter_label = $HBoxContainer/GardenDataContainer/FrenzyMeter/ComboCounterLabel
 @onready var frenzy_meter_container = $HBoxContainer/GardenDataContainer/FrenzyMeter
 @onready var garden_name_label = $HBoxContainer/GardenDataContainer/GardenStatus/GardenNameLabel
-@onready var garden_goal_label = $HBoxContainer/GardenDataContainer/GardenStatus/GardenGoalLabel
+@onready var garden_goal_label = $HBoxContainer/GardenDataContainer/GardenStatus/UIRow/GardenGoalLabel
 @onready var gps_graph = $HBoxContainer/GardenDataContainer/GPSTracker/GraphLine
 @onready var gps_label = $HBoxContainer/GardenDataContainer/GPSTracker/GPS
 

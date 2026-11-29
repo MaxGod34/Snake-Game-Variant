@@ -1,4 +1,4 @@
-[gd_scene load_steps=124 format=3 uid="uid://c4g22t44wwwae"]
+[gd_scene load_steps=111 format=3 uid="uid://c4g22t44wwwae"]
 
 [ext_resource type="Script" uid="uid://brr6y1tuydbhc" path="res://Scripts/upgrade_menu.gd" id="1_ltp0x"]
 [ext_resource type="StyleBox" uid="uid://byx0xroldfrqj" path="res://Assets/Styles/tab_styles/tab_unselected.tres" id="3_2hr16"]
@@ -26,8 +26,6 @@
 [ext_resource type="Texture2D" uid="uid://b5sluy8aohhcf" path="res://Assets/PNGs/GambleSprites/basket.png" id="17_lwbsw"]
 [ext_resource type="StyleBox" uid="uid://3emtmxyay1dr" path="res://Assets/Styles/block_buttons/yellow_resume_block_pressed.tres" id="18_0hpf0"]
 [ext_resource type="Texture2D" uid="uid://lcu3c05qkgs2" path="res://Assets/PNGs/UpgradeIcons/MeditateIcon.png" id="18_1kxdu"]
-[ext_resource type="Texture2D" uid="uid://stsg3w0n6ybt" path="res://Assets/PNGs/GambleSprites/PlusOne.png" id="18_p1goc"]
-[ext_resource type="Texture2D" uid="uid://0esr1nroxwci" path="res://Assets/PNGs/GambleSprites/MinusOne.png" id="19_0x031"]
 [ext_resource type="StyleBox" uid="uid://dmh4fpjetbw13" path="res://Assets/Styles/block_buttons/yellow_resume_block_normal.tres" id="19_02rna"]
 [ext_resource type="Texture2D" uid="uid://ietmw6cqcgjl" path="res://Assets/PNGs/UpgradeIcons/GardenWeaverIcon.png" id="19_3fdgn"]
 [ext_resource type="Texture2D" uid="uid://bpkn1wr8ua5m8" path="res://Assets/PNGs/UpgradeIcons/LiquidAssetsIcon.png" id="20_f675g"]
@@ -45,7 +43,6 @@
 [ext_resource type="Texture2D" uid="uid://bf1cnxj26v7wq" path="res://Assets/PNGs/UpgradeIcons/PatientGardenerIcon.png" id="31_j2qp1"]
 [ext_resource type="Texture2D" uid="uid://pmqen11x20x2" path="res://Assets/PNGs/UpgradeIcons/BananaBountyIcon.png" id="32_j2qp1"]
 [ext_resource type="Texture2D" uid="uid://cj231owmlh5xd" path="res://Assets/PNGs/UpgradeIcons/extendedreach.png" id="34_7tg6c"]
-[ext_resource type="Texture2D" uid="uid://be5qn3or4071w" path="res://Assets/PNGs/UpgradeIcons/GoldenSeedExtractIcon.png" id="34_dy1uq"]
 [ext_resource type="Texture2D" uid="uid://blc6o3rtrrkww" path="res://Assets/PNGs/UpgradeIcons/activegratification.png" id="35_v6u0p"]
 [ext_resource type="Texture2D" uid="uid://cejds41wnjyen" path="res://Assets/PNGs/UpgradeIcons/LassoLarryIcon.png" id="36_ymci1"]
 [ext_resource type="Texture2D" uid="uid://8qkyj6p6jwr4" path="res://Assets/PNGs/UpgradeIcons/doublelasso.png" id="37_sc3ha"]
@@ -57,6 +54,7 @@
 [ext_resource type="Texture2D" uid="uid://cnffb62xwudvy" path="res://Assets/PNGs/UpgradeIcons/CalculatedRiskIcon.png" id="49_h52a5"]
 [ext_resource type="Texture2D" uid="uid://b3geswlr1r31j" path="res://Assets/PNGs/UpgradeIcons/SlitherSauceIcon.png" id="50_vwbkp"]
 [ext_resource type="Texture2D" uid="uid://cwcdfp8qsqu70" path="res://Assets/PNGs/UpgradeIcons/TenderizerIcon.png" id="51_4i0w6"]
+[ext_resource type="Texture2D" uid="uid://bnpnyvgnxaacc" path="res://Assets/PNGs/UpgradeIcons/GoldenGlazeIcon.png" id="51_ymci1"]
 [ext_resource type="Texture2D" uid="uid://b23ywnxli004" path="res://Assets/PNGs/UpgradeIcons/JukeNJiveIcon.png" id="52_4i0w6"]
 [ext_resource type="Texture2D" uid="uid://cy3ypcp4md1j3" path="res://Assets/PNGs/UpgradeIcons/AfterburnerIcon.png" id="53_0sr15"]
 [ext_resource type="Texture2D" uid="uid://6kaywickcga0" path="res://Assets/PNGs/UpgradeIcons/PopRocksIcon.png" id="54_xcbkb"]
@@ -88,16 +86,10 @@
 [ext_resource type="Texture2D" uid="uid://bp6646o0h2u53" path="res://Assets/PNGs/UpgradeIcons/FoldSpaceIcon.png" id="81_8ybj1"]
 [ext_resource type="Texture2D" uid="uid://dttaheokqcher" path="res://Assets/PNGs/UpgradeIcons/ShatterRealityIcon.png" id="82_v6u0p"]
 [ext_resource type="Texture2D" uid="uid://bdd53eb7ltv4q" path="res://Assets/PNGs/UpgradeIcons/MastersBlueprintIcon.png" id="82_ymci1"]
-[ext_resource type="StyleBox" uid="uid://dmk5v3rjm25of" path="res://Assets/Styles/flat_borders/stock_buy_hovered.tres" id="93_rnjq3"]
 [ext_resource type="Texture2D" uid="uid://caeckwq0ybiql" path="res://Assets/PulpIconv2.png" id="93_v6u0p"]
-[ext_resource type="StyleBox" uid="uid://d043oa40f6ncv" path="res://Assets/Styles/flat_borders/stock_buy_disabled.tres" id="94_bkrv2"]
 [ext_resource type="Texture2D" uid="uid://b4bt0q6fc4lii" path="res://Assets/PNGs/UpgradeIcons/CoinFlipCuriousIcon.png" id="95_6plnu"]
-[ext_resource type="StyleBox" uid="uid://b6any80t45181" path="res://Assets/Styles/flat_borders/stock_buy_normal.tres" id="95_whqcf"]
 [ext_resource type="Texture2D" uid="uid://kq5s56v31o0r" path="res://Assets/PNGs/UpgradeIcons/PassiveIncomeIcon.png" id="96_l1y2w"]
-[ext_resource type="StyleBox" uid="uid://knpcvr2a5d4w" path="res://Assets/Styles/flat_borders/stock_sell_hovered.tres" id="97_t73xx"]
-[ext_resource type="StyleBox" uid="uid://c417cxfebmabm" path="res://Assets/Styles/flat_borders/stock_sell_disabled.tres" id="98_7tf0a"]
 [ext_resource type="Texture2D" uid="uid://ds4o12rm0f8qv" path="res://Assets/JuiceIcon.png" id="98_ymci1"]
-[ext_resource type="StyleBox" uid="uid://div6mqy3itqah" path="res://Assets/Styles/flat_borders/stock_sell_normal.tres" id="99_v4h5u"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6dxpo"]
 bg_color = Color(0.843137, 1, 0.678431, 0.431373)
@@ -165,15 +157,17 @@ expand_margin_bottom = 8.0
 shadow_color = Color(0.133333, 0.133333, 0.133333, 0.447059)
 shadow_size = 1
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_p1goc"]
-
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_og3kt"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xuba0"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ymci1"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lwbsw"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lwbsw"]
+bg_color = Color(0.403922, 0.388235, 0.368627, 0.752941)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 200
+corner_radius_bottom_left = 200
+shadow_color = Color(0.211765, 0.211765, 0.211765, 0.827451)
+shadow_size = 16
+shadow_offset = Vector2(-2, 12)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_l1y2w"]
 texture = ExtResource("76_ymci1")
@@ -207,22 +201,15 @@ modulate_color = Color(0.945098, 0.290196, 0.298039, 0.886275)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xbikd"]
 bg_color = Color(0.169245, 0.169245, 0.169245, 1)
+border_width_left = 8
+border_width_top = 4
+border_width_right = 8
+border_width_bottom = 4
+border_blend = true
 expand_margin_top = 10.0
 expand_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s71hj"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_o5sko"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lwbsw"]
-bg_color = Color(0.403922, 0.388235, 0.368627, 0.752941)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 200
-corner_radius_bottom_left = 200
-shadow_color = Color(0.211765, 0.211765, 0.211765, 0.827451)
-shadow_size = 16
-shadow_offset = Vector2(-2, 12)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kr3ym"]
 bg_color = Color(0.152941, 0, 0.176471, 1)
@@ -293,11 +280,10 @@ theme_override_styles/tab_selected = SubResource("StyleBoxFlat_m70ya")
 theme_override_styles/tab_hovered = ExtResource("3_mpwqm")
 theme_override_styles/tab_unselected = ExtResource("3_2hr16")
 tab_alignment = 1
-current_tab = 5
+current_tab = 0
 deselect_enabled = true
 
 [node name="Stats" type="Panel" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs"]
-visible = false
 custom_minimum_size = Vector2(1280, 640)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("5_m70ya")
@@ -570,23 +556,25 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 164
+theme_override_constants/separation = 160
 alignment = 1
-
-[node name="VSeparator" type="VSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain"]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_p1goc")
 
 [node name="IdleVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain"]
 layout_mode = 2
-theme_override_constants/separation = 48
+theme_override_constants/separation = 64
 alignment = 1
 
 [node name="IdleTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/IdleVBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.411765, 0.823529, 0.639216, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 8
+theme_override_constants/shadow_outline_size = 4
 theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 24
-text = "AFK Anonymous"
+theme_override_font_sizes/font_size = 48
+text = "Idle"
 horizontal_alignment = 1
 
 [node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/IdleVBox"]
@@ -599,16 +587,11 @@ alignment = 1
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 
-[node name="HSeparator2" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/IdleVBox"]
-layout_mode = 2
-theme_override_constants/separation = 32
-theme_override_styles/separator = SubResource("StyleBoxEmpty_og3kt")
-
 [node name="Tier2Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/IdleVBox"]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 5
-theme_override_constants/separation = 16
+theme_override_constants/separation = 32
 alignment = 1
 
 [node name="GetRichQuickNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/IdleVBox/Tier2Row" instance=ExtResource("12_hesgk")]
@@ -633,26 +616,126 @@ size_flags_vertical = 5
 theme_override_constants/separation = 32
 alignment = 1
 
-[node name="PulpReactorNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/IdleVBox/Tier3Row" instance=ExtResource("12_hesgk")]
+[node name="DifferentBreedNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/IdleVBox/Tier3Row" instance=ExtResource("12_hesgk")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
-icon = ExtResource("12_fhovb")
+icon = ExtResource("56_mterq")
 
 [node name="UnstableMetabolismNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/IdleVBox/Tier3Row" instance=ExtResource("12_hesgk")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 icon = ExtResource("13_d8bjv")
 
+[node name="PulpReactorNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/IdleVBox/Tier3Row" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+icon = ExtResource("12_fhovb")
+
+[node name="LedgerContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain"]
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="LedgerTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.960784, 0.65098, 0.137255, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 8
+theme_override_constants/shadow_outline_size = 4
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 48
+text = "Ledger"
+horizontal_alignment = 1
+
+[node name="LedgerPathContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer"]
+layout_mode = 2
+theme_override_constants/separation = 64
+alignment = 1
+
+[node name="LedgerPathAVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 48
+alignment = 2
+
+[node name="LiquidAssetsNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathAVBox" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_horizontal = 2
+size_flags_vertical = 2
+icon = ExtResource("20_f675g")
+
+[node name="GluttonsGreedNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathAVBox" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+icon = ExtResource("22_dm4i6")
+
+[node name="MarketCrashNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathAVBox" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+icon = ExtResource("23_dm4i6")
+
+[node name="LiquidationNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathAVBox" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+icon = ExtResource("27_kbnfh")
+
+[node name="LedgerPathBVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 48
+
+[node name="PrincipalPulpNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathBVBox" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_horizontal = 2
+size_flags_vertical = 2
+icon = ExtResource("24_o7au4")
+
+[node name="GoldenGoodsNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathBVBox" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+
+[node name="JuicePressNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathBVBox" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+icon = ExtResource("26_jj11i")
+
+[node name="GoldenHandshakeNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathBVBox" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+icon = ExtResource("25_a6n01")
+
 [node name="PlannerVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain"]
 layout_mode = 2
-theme_override_constants/separation = 48
+theme_override_constants/separation = 64
 alignment = 1
 
 [node name="PlannerTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/PlannerVBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.898039, 0.898039, 0.898039, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 8
+theme_override_constants/shadow_outline_size = 4
 theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 24
-text = "Constrictor"
+theme_override_font_sizes/font_size = 48
+text = "Planner"
 horizontal_alignment = 1
 
 [node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/PlannerVBox"]
@@ -666,16 +749,11 @@ custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 icon = ExtResource("14_8yb1c")
 
-[node name="HSeparator2" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/PlannerVBox"]
-layout_mode = 2
-theme_override_constants/separation = 32
-theme_override_styles/separator = SubResource("StyleBoxEmpty_og3kt")
-
 [node name="Tier2Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/PlannerVBox"]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 5
-theme_override_constants/separation = 16
+theme_override_constants/separation = 32
 alignment = 1
 
 [node name="FruitForesightNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/PlannerVBox/Tier2Row" instance=ExtResource("12_hesgk")]
@@ -697,7 +775,7 @@ icon = ExtResource("17_8yb1c")
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 5
-theme_override_constants/separation = 32
+theme_override_constants/separation = 48
 alignment = 1
 
 [node name="MeditateNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/PlannerVBox/Tier3Row" instance=ExtResource("12_hesgk")]
@@ -709,94 +787,6 @@ icon = ExtResource("18_1kxdu")
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 icon = ExtResource("19_3fdgn")
-
-[node name="LedgerContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain"]
-layout_mode = 2
-theme_override_constants/separation = 48
-alignment = 1
-
-[node name="IdleTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer"]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 24
-text = "It's an investment!"
-horizontal_alignment = 1
-
-[node name="LedgerPathContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer"]
-layout_mode = 2
-theme_override_constants/separation = 96
-alignment = 1
-
-[node name="LedgerPathAVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer"]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 32
-alignment = 2
-
-[node name="LiquidAssetsNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathAVBox" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-size_flags_horizontal = 2
-size_flags_vertical = 2
-icon = ExtResource("20_f675g")
-
-[node name="FastTrackNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathAVBox" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("21_u52jj")
-
-[node name="GluttonsGreedNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathAVBox" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
-icon = ExtResource("22_dm4i6")
-
-[node name="MarketCrashNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathAVBox" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
-icon = ExtResource("23_dm4i6")
-
-[node name="LedgerPathBVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer"]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 36
-
-[node name="PrincipalPulpNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathBVBox" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-size_flags_horizontal = 2
-size_flags_vertical = 2
-icon = ExtResource("24_o7au4")
-
-[node name="GoldenHandshakeNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathBVBox" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
-icon = ExtResource("25_a6n01")
-
-[node name="JuicePressNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathBVBox" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
-icon = ExtResource("26_jj11i")
-
-[node name="LiquidationNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathBVBox" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
-icon = ExtResource("27_kbnfh")
-
-[node name="VSeparator2" type="VSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core/CoreMain"]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_p1goc")
 
 [node name="ConnectionLines" type="Line2D" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Core"]
 width = 3.0
@@ -816,7 +806,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 80
+theme_override_constants/separation = 128
 alignment = 1
 
 [node name="GluttonVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain"]
@@ -824,23 +814,19 @@ layout_mode = 2
 theme_override_constants/separation = 64
 alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GluttonVBox"]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_xuba0")
-
 [node name="GluttonTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GluttonVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.952941, 0.478431, 0.137255, 1)
 theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 32
-text = "MORE MORE MORE"
+theme_override_font_sizes/font_size = 48
+text = "Glutton"
 horizontal_alignment = 1
 
 [node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GluttonVBox"]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 5
-theme_override_constants/separation = 16
+theme_override_constants/separation = 32
 alignment = 1
 
 [node name="ElephantSizedPortionsNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GluttonVBox/TopRow" instance=ExtResource("12_hesgk")]
@@ -857,7 +843,7 @@ icon = ExtResource("29_1t1dk")
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 5
-theme_override_constants/separation = 16
+theme_override_constants/separation = 64
 alignment = 1
 
 [node name="GoldenSeedsNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GluttonVBox/Tier2Row" instance=ExtResource("12_hesgk")]
@@ -876,13 +862,6 @@ size_flags_vertical = 5
 theme_override_constants/separation = 64
 alignment = 1
 
-[node name="GoldenSeedExtractNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GluttonVBox/Tier3Row" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 6
-icon = ExtResource("34_dy1uq")
-
 [node name="BananaBountyNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GluttonVBox/Tier3Row" instance=ExtResource("12_hesgk")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
@@ -890,25 +869,86 @@ size_flags_horizontal = 4
 size_flags_vertical = 6
 icon = ExtResource("32_j2qp1")
 
-[node name="VSeparator" type="VSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain"]
+[node name="GeodeContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_ymci1")
+theme_override_constants/separation = 48
+alignment = 1
+
+[node name="GeodeTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.545098, 0.341176, 0.164706, 1)
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 48
+text = "Geode"
+horizontal_alignment = 1
+
+[node name="GeodeHBox" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 48
+alignment = 1
+
+[node name="GeodeTier1Col" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 96
+
+[node name="FertileGroundNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GeodeTier1Col" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+icon = ExtResource("41_3lowy")
+
+[node name="MineralRichSoilNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GeodeTier1Col" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+icon = ExtResource("42_vj0ii")
+
+[node name="GedodeTier2Col" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 32
+
+[node name="RockmuncherNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GedodeTier2Col" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+icon = ExtResource("45_8af8k")
+
+[node name="GeodeCrackerNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GedodeTier2Col" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+icon = ExtResource("46_8af8k")
+
+[node name="GeodeTier3Col" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 96
+alignment = 1
+
+[node name="CalculatedRiskNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GeodeTier3Col" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+icon = ExtResource("49_h52a5")
+
+[node name="ScalesFavorNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GeodeTier3Col" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+icon = ExtResource("51_ymci1")
 
 [node name="WranglerVbox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain"]
 layout_mode = 2
 theme_override_constants/separation = 64
 alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/WranglerVbox"]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_og3kt")
-
 [node name="WranglerTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/WranglerVbox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.972549, 0.905882, 0.109804, 1)
 theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 32
-text = "Round 'em up!"
+theme_override_font_sizes/font_size = 48
+text = "Wrangler"
 horizontal_alignment = 1
 
 [node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/WranglerVbox"]
@@ -957,75 +997,6 @@ custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 icon = ExtResource("38_6plnu")
 
-[node name="GeodeContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain"]
-layout_mode = 2
-theme_override_constants/separation = 78
-alignment = 2
-
-[node name="GeodeTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.545098, 0.341176, 0.164706, 1)
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 32
-text = "I like 'em crunchy"
-horizontal_alignment = 1
-
-[node name="GeodeHBox" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer"]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 48
-alignment = 1
-
-[node name="GeodeTier1Col" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox"]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 64
-
-[node name="FertileGroundNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GeodeTier1Col" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("41_3lowy")
-
-[node name="MineralRichSoilNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GeodeTier1Col" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("42_vj0ii")
-
-[node name="GedodeTier2Col" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox"]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 32
-
-[node name="RockmuncherNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GedodeTier2Col" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("45_8af8k")
-
-[node name="GeodeCrackerNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GedodeTier2Col" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("46_8af8k")
-
-[node name="GeodeTier3Col" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox"]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 32
-alignment = 1
-
-[node name="CalculatedRiskNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GeodeTier3Col" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("49_h52a5")
-
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest/HarvestMain/GeodeContainer"]
-layout_mode = 2
-theme_override_constants/separation = 64
-theme_override_styles/separator = SubResource("StyleBoxEmpty_og3kt")
-
 [node name="ConnectionLines" type="Line2D" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Harvest"]
 width = 3.0
 default_color = Color(0.556863, 1, 0, 1)
@@ -1044,31 +1015,28 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 64
+theme_override_constants/separation = 96
 alignment = 1
 
 [node name="AcrobatVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain"]
 custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
-theme_override_constants/separation = 48
+theme_override_constants/separation = 64
 alignment = 1
-
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/AcrobatVBox"]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_xuba0")
 
 [node name="AcrobatLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/AcrobatVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.972549, 0.905882, 0.109804, 1)
 theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 32
-text = "If ya feel the need...."
+theme_override_font_sizes/font_size = 48
+text = "Acrobat"
 horizontal_alignment = 1
 
 [node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/AcrobatVBox"]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
+theme_override_constants/separation = 64
 alignment = 1
 
 [node name="SlitherSauceNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/AcrobatVBox/TopRow" instance=ExtResource("12_hesgk")]
@@ -1076,11 +1044,16 @@ custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 icon = ExtResource("50_vwbkp")
 
+[node name="GoldSplitNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/AcrobatVBox/TopRow" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+icon = ExtResource("25_a6n01")
+
 [node name="Tier2Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/AcrobatVBox"]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/separation = 32
+theme_override_constants/separation = 64
 alignment = 1
 
 [node name="TenderizerNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/AcrobatVBox/Tier2Row" instance=ExtResource("12_hesgk")]
@@ -1102,7 +1075,7 @@ icon = ExtResource("53_0sr15")
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/separation = 128
+theme_override_constants/separation = 48
 alignment = 1
 
 [node name="PopRocksNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/AcrobatVBox/Tier3Row" instance=ExtResource("12_hesgk")]
@@ -1115,22 +1088,79 @@ custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 icon = ExtResource("55_stkns")
 
-[node name="FrenzyVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain"]
+[node name="SurvivorVbox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain"]
 custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 theme_override_constants/separation = 48
 alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/FrenzyVBox"]
+[node name="SurvivorTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.556863, 0.556863, 0.576471, 1)
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 48
+text = "Survivor"
+horizontal_alignment = 1
+
+[node name="SurvivorPathContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 80
+
+[node name="SurvivorColL" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 32
+
+[node name="MulliganMunchieNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColL" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+icon = ExtResource("62_7m1o1")
+
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColL"]
 layout_mode = 2
 theme_override_styles/separator = SubResource("StyleBoxEmpty_og3kt")
+
+[node name="PhoenixDawnNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColL" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+icon = ExtResource("63_55di1")
+
+[node name="SurvivorColR" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 64
+
+[node name="LastStandNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColR" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+icon = ExtResource("65_2wxcq")
+
+[node name="DeathDefiedNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColR" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+icon = ExtResource("66_2wxcq")
+
+[node name="MartyrdomNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColR" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+icon = ExtResource("68_puhfl")
+
+[node name="FrenzyVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_override_constants/separation = 64
+alignment = 1
 
 [node name="FrenzyTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/FrenzyVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0, 1, 1)
 theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 32
-text = "oooo baby a TRIPLE"
+theme_override_font_sizes/font_size = 48
+text = "Frenzy"
 horizontal_alignment = 1
 
 [node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/FrenzyVBox"]
@@ -1168,6 +1198,11 @@ size_flags_vertical = 4
 theme_override_constants/separation = 64
 alignment = 1
 
+[node name="GoldenOpportunityNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/Tier3Row" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+icon = ExtResource("51_ymci1")
+
 [node name="ZenithNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/Tier3Row" instance=ExtResource("12_hesgk")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
@@ -1177,71 +1212,6 @@ icon = ExtResource("61_tnop2")
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 icon = ExtResource("58_55di1")
-
-[node name="SurvivorVbox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain"]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-theme_override_constants/separation = 48
-alignment = 1
-
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox"]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_og3kt")
-
-[node name="SurvivorTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.556863, 0.556863, 0.576471, 1)
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 32
-text = "You won't last!"
-horizontal_alignment = 1
-
-[node name="LedgerPathContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox"]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 64
-
-[node name="LedgerPathAVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/LedgerPathContainer"]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 32
-
-[node name="MulliganMunchieNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/LedgerPathContainer/LedgerPathAVBox" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("62_7m1o1")
-
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/LedgerPathContainer/LedgerPathAVBox"]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_og3kt")
-
-[node name="PhoenixDawnNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/LedgerPathContainer/LedgerPathAVBox" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("63_55di1")
-
-[node name="LedgerPathBVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/LedgerPathContainer"]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 64
-
-[node name="LastStandNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/LedgerPathContainer/LedgerPathBVBox" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("65_2wxcq")
-
-[node name="DeathDefiedNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/LedgerPathContainer/LedgerPathBVBox" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("66_2wxcq")
-
-[node name="MartyrdomNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/LedgerPathContainer/LedgerPathBVBox" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("68_puhfl")
 
 [node name="ConnectionLines" type="Line2D" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Redliner"]
 width = 3.0
@@ -1261,7 +1231,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 128
+theme_override_constants/separation = 160
 alignment = 1
 
 [node name="IllusionistContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain"]
@@ -1272,21 +1242,32 @@ alignment = 1
 [node name="IllusionistTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.313726, 0.890196, 0.760784, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/outline_size = 18
+theme_override_constants/shadow_outline_size = 8
 theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 32
-text = "Now you see me..."
+theme_override_font_sizes/font_size = 48
+text = "Illusionist"
 horizontal_alignment = 1
 
 [node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer"]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
+theme_override_constants/separation = 64
 alignment = 1
 
 [node name="GhostTailNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer/TopRow" instance=ExtResource("12_hesgk")]
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 icon = ExtResource("69_puhfl")
+
+[node name="EyeBeholderNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer/TopRow" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+icon = ExtResource("74_y3pwa")
 
 [node name="Tier2Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer"]
 layout_mode = 2
@@ -1314,13 +1295,20 @@ icon = ExtResource("72_i7e00")
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/separation = 96
+theme_override_constants/separation = 48
 alignment = 1
 
 [node name="FracturedSelfNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer/Tier3Row" instance=ExtResource("12_hesgk")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 icon = ExtResource("73_myfcn")
+
+[node name="FastTrackNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer/Tier3Row" instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+icon = ExtResource("21_u52jj")
 
 [node name="DazzlePieNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer/Tier3Row" instance=ExtResource("12_hesgk")]
 custom_minimum_size = Vector2(64, 64)
@@ -1335,9 +1323,14 @@ alignment = 1
 [node name="ArchitectLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.290196, 0.564706, 0.886275, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/outline_size = 18
+theme_override_constants/shadow_outline_size = 8
 theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 32
-text = "I AM an Architect"
+theme_override_font_sizes/font_size = 48
+text = "Architect"
 horizontal_alignment = 1
 
 [node name="TopRowLifestyle" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer"]
@@ -1353,7 +1346,7 @@ icon = ExtResource("75_i7e00")
 [node name="MiddleRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer"]
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_constants/separation = 48
+theme_override_constants/separation = 64
 alignment = 1
 
 [node name="BorderCzarNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer/MiddleRow" instance=ExtResource("12_hesgk")]
@@ -1377,7 +1370,7 @@ icon = ExtResource("75_vxegg")
 [node name="BottomRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 32
+theme_override_constants/separation = 48
 
 [node name="BurrowNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer/BottomRow" instance=ExtResource("12_hesgk")]
 custom_minimum_size = Vector2(64, 64)
@@ -1404,30 +1397,11 @@ width = 3.0
 default_color = Color(0.556863, 1, 0, 1)
 
 [node name="SnakeEyes" type="Panel" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs"]
+visible = false
 custom_minimum_size = Vector2(1280, 640)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("5_m70ya")
 metadata/_tab_index = 5
-
-[node name="SnakeEyesLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes"]
-layout_mode = 1
-anchors_preset = -1
-anchor_right = 1.0
-offset_bottom = 83.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.960784, 0.65098, 0.137255, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 5
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 16
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 40
-theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = " I'll take your bet"
-horizontal_alignment = 1
-vertical_alignment = 1
-text_direction = 1
 
 [node name="MainContent" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes"]
 layout_mode = 1
@@ -1437,242 +1411,46 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 16
-
-[node name="VSeparator" type="VSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent"]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_lwbsw")
-
-[node name="LeftColumn" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 16
 alignment = 1
 
-[node name="PassiveUpgradeContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn"]
+[node name="LeftColumn" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent"]
+custom_minimum_size = Vector2(448, 0)
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
 theme_override_constants/separation = 64
 alignment = 1
 
-[node name="CoinFlipCuriousNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/PassiveUpgradeContainer" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
+[node name="SnakeEyesLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.960784, 0.65098, 0.137255, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 5
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
+text = "Gamba?"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_direction = 1
+
+[node name="CoinFlipCuriousNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn" instance=ExtResource("12_hesgk")]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 icon = ExtResource("95_6plnu")
+expand_icon = false
 
-[node name="PassiveIncomeNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/PassiveUpgradeContainer" instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
+[node name="PassiveIncomeNode" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn" instance=ExtResource("12_hesgk")]
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 icon = ExtResource("96_l1y2w")
-
-[node name="SnakeCoinContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn"]
-layout_mode = 2
-alignment = 1
-
-[node name="SnakeCoinLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/SnakeCoinContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.960784, 0.65098, 0.137255, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 5
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 16
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = "SnakeCoin"
-horizontal_alignment = 1
-vertical_alignment = 1
-text_direction = 1
-
-[node name="WagerInputRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/SnakeCoinContainer"]
-layout_mode = 2
-theme_override_constants/separation = 16
-alignment = 1
-
-[node name="CallHeadsButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/SnakeCoinContainer/WagerInputRow"]
-custom_minimum_size = Vector2(160, 80)
-layout_mode = 2
-size_flags_vertical = 5
-theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 14
-theme_override_constants/line_spacing = 6
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
-theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
-theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
-theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
-theme_override_styles/normal = ExtResource("78_6plnu")
-text = "Heads
-(5000mL)"
-icon = ExtResource("13_xuba0")
-icon_alignment = 1
-vertical_icon_alignment = 0
-
-[node name="CallTailsButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/SnakeCoinContainer/WagerInputRow"]
-custom_minimum_size = Vector2(160, 80)
-layout_mode = 2
-size_flags_vertical = 5
-theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 14
-theme_override_constants/line_spacing = 6
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
-theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
-theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
-theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
-theme_override_styles/normal = ExtResource("78_6plnu")
-text = "Tails
-(5 mL)"
-icon = ExtResource("14_og3kt")
-icon_alignment = 1
-vertical_icon_alignment = 0
-
-[node name="WagerInputRow2" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/SnakeCoinContainer"]
-layout_mode = 2
-
-[node name="SnakeCoinSlider" type="HSlider" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/SnakeCoinContainer/WagerInputRow2"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_icons/grabber = ExtResource("14_o5sko")
-theme_override_icons/grabber_highlight = ExtResource("14_o5sko")
-theme_override_styles/slider = SubResource("StyleBoxFlat_xbikd")
-min_value = 1.0
-value = 1.0
-
-[node name="HouseSpecialContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn"]
-layout_mode = 2
-alignment = 1
-
-[node name="HouseSpecialLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.960784, 0.65098, 0.137255, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 5
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 16
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = "House Special"
-horizontal_alignment = 1
-vertical_alignment = 1
-text_direction = 1
-
-[node name="GuessRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer"]
-layout_mode = 2
-alignment = 1
-
-[node name="LeftArrowButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer/GuessRow"]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 32
-theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
-theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
-theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
-theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
-theme_override_styles/normal = ExtResource("78_6plnu")
-text = "<"
-
-[node name="GuessLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer/GuessRow"]
-custom_minimum_size = Vector2(80, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 5
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 16
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = "1"
-horizontal_alignment = 1
-vertical_alignment = 1
-text_direction = 1
-
-[node name="RightArrowButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer/GuessRow"]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 32
-theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
-theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
-theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
-theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
-theme_override_styles/normal = ExtResource("78_6plnu")
-text = ">"
-
-[node name="VSeparator" type="VSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer/GuessRow"]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_s71hj")
-
-[node name="RollDiceButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer/GuessRow"]
-custom_minimum_size = Vector2(176, 64)
-layout_mode = 2
-size_flags_vertical = 5
-theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 14
-theme_override_constants/line_spacing = 6
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
-theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
-theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
-theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
-theme_override_styles/normal = ExtResource("78_6plnu")
-text = "Roll Dice
-(3 mL)"
-icon = ExtResource("16_645ey")
-expand_icon = true
-
-[node name="HouseSpecialRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer"]
-layout_mode = 2
-
-[node name="HouseSpecialSlider" type="HSlider" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer/HouseSpecialRow"]
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_icons/grabber = ExtResource("14_o5sko")
-theme_override_icons/grabber_highlight = ExtResource("14_o5sko")
-theme_override_styles/slider = SubResource("StyleBoxFlat_xbikd")
-min_value = 1.0
-value = 1.0
-
-[node name="HSeparator2" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn"]
-layout_mode = 2
-theme_override_constants/separation = 16
-theme_override_styles/separator = SubResource("StyleBoxEmpty_o5sko")
+expand_icon = false
 
 [node name="PanelContainer" type="PanelContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent"]
-custom_minimum_size = Vector2(0, 512)
+custom_minimum_size = Vector2(0, 480)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -1725,19 +1503,154 @@ scale = Vector2(2, 2)
 texture = ExtResource("17_lwbsw")
 
 [node name="RightColumn" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent"]
+custom_minimum_size = Vector2(448, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 48
+alignment = 1
+
+[node name="SnakeCoinContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="SnakeCoinLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.960784, 0.65098, 0.137255, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 5
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
+text = "SnakeCoin 2:1"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_direction = 1
+
+[node name="WagerInputRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer"]
+layout_mode = 2
+theme_override_constants/separation = 64
+alignment = 1
+
+[node name="CallHeadsButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer/WagerInputRow"]
+custom_minimum_size = Vector2(160, 80)
+layout_mode = 2
+size_flags_vertical = 5
+theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 14
+theme_override_constants/line_spacing = 6
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
+theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
+theme_override_styles/normal = ExtResource("78_6plnu")
+text = "Heads
+(5000mL)"
+icon = ExtResource("13_xuba0")
+
+[node name="CallTailsButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer/WagerInputRow"]
+custom_minimum_size = Vector2(160, 80)
+layout_mode = 2
+size_flags_vertical = 5
+theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 14
+theme_override_constants/line_spacing = 6
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
+theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
+theme_override_styles/normal = ExtResource("78_6plnu")
+text = "Tails
+(5 mL)"
+icon = ExtResource("14_og3kt")
+icon_alignment = 2
+
+[node name="WagerInputRow2" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer"]
+layout_mode = 2
+
+[node name="SnakeCoinSlider" type="HSlider" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer/WagerInputRow2"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-alignment = 2
+theme_override_icons/grabber = ExtResource("14_o5sko")
+theme_override_icons/grabber_highlight = ExtResource("14_o5sko")
+theme_override_styles/slider = SubResource("StyleBoxFlat_xbikd")
+min_value = 1.0
+value = 1.0
 
-[node name="BlockMarketContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn"]
+[node name="HouseSpecialContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn"]
 layout_mode = 2
-theme_override_constants/separation = 0
+size_flags_horizontal = 4
+theme_override_constants/separation = 32
 alignment = 1
 
-[node name="BlockMarketLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer"]
-visible = false
+[node name="HouseSpecialLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.960784, 0.65098, 0.137255, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 5
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
+text = "House Special 6:1"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_direction = 1
+
+[node name="GuessRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="VSeparator" type="VSeparator" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer/GuessRow"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxEmpty_s71hj")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer/GuessRow"]
+layout_mode = 2
+
+[node name="LeftArrowButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer/GuessRow/HBoxContainer"]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
+theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
+theme_override_styles/normal = ExtResource("78_6plnu")
+text = "<"
+
+[node name="GuessLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer/GuessRow/HBoxContainer"]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+size_flags_horizontal = 4
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -1747,21 +1660,28 @@ theme_override_constants/outline_size = 16
 theme_override_fonts/font = ExtResource("13_ojj7b")
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = "Block Market"
+text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 text_direction = 1
 
-[node name="OrangeBlockRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer"]
+[node name="RightArrowButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer/GuessRow/HBoxContainer"]
+custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 8
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
+theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
+theme_override_styles/normal = ExtResource("78_6plnu")
+text = ">"
 
-[node name="BuyShareOrangeButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/OrangeBlockRow"]
-custom_minimum_size = Vector2(64, 64)
+[node name="RollDiceButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer/GuessRow"]
+custom_minimum_size = Vector2(176, 64)
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_vertical = 5
 theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
@@ -1773,275 +1693,30 @@ theme_override_constants/outline_size = 14
 theme_override_constants/line_spacing = 6
 theme_override_fonts/font = ExtResource("13_ojj7b")
 theme_override_font_sizes/font_size = 16
-theme_override_styles/focus = ExtResource("93_rnjq3")
-theme_override_styles/disabled = ExtResource("94_bkrv2")
-theme_override_styles/hover_pressed = ExtResource("93_rnjq3")
-theme_override_styles/hover = ExtResource("93_rnjq3")
-theme_override_styles/pressed = ExtResource("93_rnjq3")
-theme_override_styles/normal = ExtResource("95_whqcf")
-icon = ExtResource("18_p1goc")
+theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
+theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
+theme_override_styles/normal = ExtResource("78_6plnu")
+text = "Roll Dice
+(3 mL)"
+icon = ExtResource("16_645ey")
 expand_icon = true
 
-[node name="SellShareOrangeButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/OrangeBlockRow"]
-custom_minimum_size = Vector2(64, 64)
+[node name="HouseSpecialRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer"]
 layout_mode = 2
+
+[node name="HouseSpecialSlider" type="HSlider" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer/HouseSpecialRow"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 14
-theme_override_constants/line_spacing = 6
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/focus = ExtResource("97_t73xx")
-theme_override_styles/disabled = ExtResource("98_7tf0a")
-theme_override_styles/hover_pressed = ExtResource("97_t73xx")
-theme_override_styles/hover = ExtResource("97_t73xx")
-theme_override_styles/pressed = ExtResource("97_t73xx")
-theme_override_styles/normal = ExtResource("99_v4h5u")
-icon = ExtResource("19_0x031")
-expand_icon = true
-
-[node name="OrangeBlockLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/OrangeBlockRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.921569, 0.592157, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 5
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 16
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = "Extra Pulp Co.
-7 mg/share
-owned: 0"
-horizontal_alignment = 1
-vertical_alignment = 1
-text_direction = 1
-
-[node name="AppleBlockRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer"]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 8
-
-[node name="BuyShareAppleButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/AppleBlockRow"]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 14
-theme_override_constants/line_spacing = 6
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/focus = ExtResource("93_rnjq3")
-theme_override_styles/disabled = ExtResource("94_bkrv2")
-theme_override_styles/hover_pressed = ExtResource("93_rnjq3")
-theme_override_styles/hover = ExtResource("93_rnjq3")
-theme_override_styles/pressed = ExtResource("93_rnjq3")
-theme_override_styles/normal = ExtResource("95_whqcf")
-icon = ExtResource("18_p1goc")
-expand_icon = true
-
-[node name="SellShareAppleButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/AppleBlockRow"]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 14
-theme_override_constants/line_spacing = 6
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/focus = ExtResource("97_t73xx")
-theme_override_styles/disabled = ExtResource("98_7tf0a")
-theme_override_styles/hover_pressed = ExtResource("97_t73xx")
-theme_override_styles/hover = ExtResource("97_t73xx")
-theme_override_styles/pressed = ExtResource("97_t73xx")
-theme_override_styles/normal = ExtResource("99_v4h5u")
-icon = ExtResource("19_0x031")
-expand_icon = true
-
-[node name="AppleBlockLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/AppleBlockRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.407693, 0.334735, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 5
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 16
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = "Extra Pulp Co.
-7 mg/share
-owned: 0"
-horizontal_alignment = 1
-vertical_alignment = 1
-text_direction = 1
-
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/AppleBlockRow"]
-layout_mode = 2
-
-[node name="LightPulpRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer"]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 8
-
-[node name="BuyLightPulpShareButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/LightPulpRow"]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 14
-theme_override_constants/line_spacing = 6
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/focus = ExtResource("93_rnjq3")
-theme_override_styles/disabled = ExtResource("94_bkrv2")
-theme_override_styles/hover_pressed = ExtResource("93_rnjq3")
-theme_override_styles/hover = ExtResource("93_rnjq3")
-theme_override_styles/pressed = ExtResource("93_rnjq3")
-theme_override_styles/normal = ExtResource("95_whqcf")
-icon = ExtResource("18_p1goc")
-expand_icon = true
-
-[node name="SellShareLightButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/LightPulpRow"]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 14
-theme_override_constants/line_spacing = 6
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/focus = ExtResource("97_t73xx")
-theme_override_styles/disabled = ExtResource("98_7tf0a")
-theme_override_styles/hover_pressed = ExtResource("97_t73xx")
-theme_override_styles/hover = ExtResource("97_t73xx")
-theme_override_styles/pressed = ExtResource("97_t73xx")
-theme_override_styles/normal = ExtResource("99_v4h5u")
-icon = ExtResource("19_0x031")
-expand_icon = true
-
-[node name="LightPulpLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/LightPulpRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.670588, 0.945098, 0.611765, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 5
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 16
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = "Extra Pulp Co.
-7 mg/share
-owned: 0"
-horizontal_alignment = 1
-vertical_alignment = 1
-text_direction = 1
-
-[node name="ExtraPulpRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer"]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 8
-
-[node name="BuyExtraPulpShareButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/ExtraPulpRow"]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 14
-theme_override_constants/line_spacing = 6
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/focus = ExtResource("93_rnjq3")
-theme_override_styles/disabled = ExtResource("94_bkrv2")
-theme_override_styles/hover_pressed = ExtResource("93_rnjq3")
-theme_override_styles/hover = ExtResource("93_rnjq3")
-theme_override_styles/pressed = ExtResource("93_rnjq3")
-theme_override_styles/normal = ExtResource("95_whqcf")
-icon = ExtResource("18_p1goc")
-expand_icon = true
-
-[node name="SellSharePulpButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/ExtraPulpRow"]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 14
-theme_override_constants/line_spacing = 6
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/focus = ExtResource("97_t73xx")
-theme_override_styles/disabled = ExtResource("98_7tf0a")
-theme_override_styles/hover_pressed = ExtResource("97_t73xx")
-theme_override_styles/hover = ExtResource("97_t73xx")
-theme_override_styles/pressed = ExtResource("97_t73xx")
-theme_override_styles/normal = ExtResource("99_v4h5u")
-icon = ExtResource("19_0x031")
-expand_icon = true
-
-[node name="ExtraPulpLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/ExtraPulpRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
-theme_override_constants/shadow_offset_x = 5
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 10
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = "Extra Pulp Co.
-7 mg/share
-owned: 0"
-horizontal_alignment = 1
-vertical_alignment = 1
-text_direction = 1
+theme_override_icons/grabber = ExtResource("14_o5sko")
+theme_override_icons/grabber_highlight = ExtResource("14_o5sko")
+theme_override_styles/slider = SubResource("StyleBoxFlat_xbikd")
+min_value = 1.0
+value = 1.0
 
 [node name="BottomPanel" type="PanelContainer" parent="."]
 custom_minimum_size = Vector2(0, 84)

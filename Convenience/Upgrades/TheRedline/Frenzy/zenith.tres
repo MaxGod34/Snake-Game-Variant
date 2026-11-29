@@ -7,12 +7,14 @@
 script = ExtResource("2_ypbnu")
 id = "Zenith"
 display_name = "Zenith"
-description = "Active Ability: Instantly set your combo to 10 and freeze the timer."
+description = "Active Ability:
+Freeze Timer; Set Combo to MAX
+(max. 1)"
 icon = ExtResource("1_gcy75")
 path = "The Redline"
 sub_path = "Frenzy"
 type = "Keystone Ability"
-costs = Array[int]([32])
+costs = Array[int]([1])
 level_values = Array[float]([])
 prerequisites = {
 "Lingering Rush": 5

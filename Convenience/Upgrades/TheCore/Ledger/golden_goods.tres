@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://cdo2mphnvedbf"]
+
+[ext_resource type="Script" uid="uid://cufh03jas3moe" path="res://Scripts/UpgradeData.gd" id="1_bi3wt"]
+[ext_resource type="Texture2D" uid="uid://cmn63rffvkib4" path="res://Assets/PNGs/UpgradeIcons/SnakeClickerIcon.png" id="1_vhjao"]
+
+[resource]
+script = ExtResource("1_bi3wt")
+id = "Golden Goods"
+display_name = "Golden Goods"
+description = "Multiply Golden Fruit bonus
+at end of Garden."
+icon = ExtResource("1_vhjao")
+path = "The Core"
+sub_path = "Ledger"
+type = "Passive"
+costs = Array[int]([1, 1, 2])
+level_values = Array[float]([1.0, 2.0, 3.0, 4.0])
+prerequisites = {
+"Principal Pulp": 2
+}
+exlusivity_group = ""
+metadata/_custom_type_script = "uid://cufh03jas3moe"

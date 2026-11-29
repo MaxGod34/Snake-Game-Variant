@@ -11,7 +11,7 @@ You've been down too long
 in the midnight sea!"
 artwork_path = "res://Assets/ClassIcons/BlinkerClassIcon.png"
 icon_path = "res://Assets/ClassIcons/BlinkerClassIcon.png"
-fang_cost = 100
+fang_cost = 1000
 start_speed = 0.3
 speed_upgrade_mod = 0.9
 start_upgrades = {

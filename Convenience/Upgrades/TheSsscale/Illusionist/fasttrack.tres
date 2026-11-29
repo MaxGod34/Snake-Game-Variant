@@ -7,16 +7,17 @@
 script = ExtResource("1_45d5p")
 id = "Fast Track"
 display_name = "Fast Track"
-description = "Unlocks the 'Skip Garden' button in the Pulp stand.
-On skip, +5 mL juice."
+description = "Unlocks the 'Skip Garden' button 
+in the Pulp stand
+"
 icon = ExtResource("1_7mdso")
-path = "The Core"
-sub_path = "Ledger"
+path = "The Ssscale"
+sub_path = "Illusionist"
 type = "In-Active Ability"
-costs = Array[int]([4])
+costs = Array[int]([0])
 level_values = Array[float]([])
 prerequisites = {
-"Liquid Assets": 1
+"Blink": 1
 }
 exlusivity_group = ""
 metadata/_custom_type_script = "uid://cufh03jas3moe"

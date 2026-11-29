@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://dwvrcgrw2ogwk"]
+
+[ext_resource type="Script" uid="uid://cufh03jas3moe" path="res://Scripts/UpgradeData.gd" id="1_8ydlh"]
+[ext_resource type="Texture2D" uid="uid://pg1340v7aknm" path="res://Assets/PNGs/UpgradeIcons/DazzlePieIcon.png" id="1_w1uj7"]
+
+[resource]
+script = ExtResource("1_8ydlh")
+id = "Eye Beholder"
+display_name = "Eye Beholder"
+description = "Increase GOLDEN FRUIT reward"
+icon = ExtResource("1_w1uj7")
+path = "The Ssscale"
+sub_path = "Illusionist"
+type = "Passive"
+costs = Array[int]([1, 1, 1, 1, 1, 1, 1, 1, 1])
+level_values = Array[float]([])
+prerequisites = {}
+exlusivity_group = ""
+metadata/_custom_type_script = "uid://cufh03jas3moe"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://cwxt38snunhcn"]
+
+[ext_resource type="Script" uid="uid://cufh03jas3moe" path="res://Scripts/UpgradeData.gd" id="1_4morq"]
+[ext_resource type="Texture2D" uid="uid://dhvsn3ntcdvpf" path="res://Assets/PNGs/UpgradeIcons/GoldenHandshakeIcon.png" id="1_od4rb"]
+
+[resource]
+script = ExtResource("1_4morq")
+id = "Golden Opportunity"
+display_name = "Golden Opportunity"
+description = "GOLDEN FRUITS add +5 to combo
+How luxurious!"
+icon = ExtResource("1_od4rb")
+path = "The Redline"
+sub_path = "Frenzy"
+type = "Passive"
+costs = Array[int]([1])
+level_values = Array[float]([])
+prerequisites = {
+"Chain Reaction": 2
+}
+exlusivity_group = ""
+metadata/_custom_type_script = "uid://cufh03jas3moe"

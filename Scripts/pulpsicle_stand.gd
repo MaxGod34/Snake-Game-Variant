@@ -160,7 +160,7 @@ func update_rotating_item_display():
 	var node = rotating_item_node
 	match stand_state:
 		StandState.HIDDEN:
-			node.disabled = false
+			node.disabled = true
 			node.modulate = Color.WHITE
 			node.display_pulp_item(mystery_question_icon, Color("a3d5ff"), Color.WHITE, "Frosty")
 			reroll_cost_label.text = "Roll: FREE"

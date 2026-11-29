@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://8rg7rfslo84k"]
+
+[ext_resource type="Texture2D" uid="uid://bnpnyvgnxaacc" path="res://Assets/PNGs/UpgradeIcons/GoldenGlazeIcon.png" id="1_2lbts"]
+[ext_resource type="Script" uid="uid://cufh03jas3moe" path="res://Scripts/UpgradeData.gd" id="1_cu3xh"]
+
+[resource]
+script = ExtResource("1_cu3xh")
+id = "Scales Favor"
+display_name = "Scale's Favor"
+description = "Every rock increases 
+GoldenFruit chance"
+icon = ExtResource("1_2lbts")
+path = "The Harvest"
+sub_path = "Geode"
+type = "Passive"
+costs = Array[int]([1])
+level_values = Array[float]([])
+prerequisites = {}
+exlusivity_group = ""
+metadata/_custom_type_script = "uid://cufh03jas3moe"

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://cli031p4tdcgi"]
+
+[ext_resource type="Texture2D" uid="uid://dbfjpi08toraa" path="res://Assets/PNGs/UpgradeIcons/SugarRushIcon.png" id="1_11j07"]
+[ext_resource type="Script" uid="uid://cufh03jas3moe" path="res://Scripts/UpgradeData.gd" id="1_14gnp"]
+
+[resource]
+script = ExtResource("1_14gnp")
+id = "Different Breed"
+display_name = "Different Breed"
+description = "Double GPS when combo > 1"
+icon = ExtResource("1_11j07")
+path = "The Core"
+sub_path = "Idle"
+type = "Passive"
+costs = Array[int]([1])
+level_values = Array[float]([])
+prerequisites = {
+"Snake Clicker": 1
+}
+exlusivity_group = ""
+metadata/_custom_type_script = "uid://cufh03jas3moe"
