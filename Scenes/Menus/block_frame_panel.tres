@@ -1,0 +1,12 @@
+[gd_resource type="StyleBoxTexture" format=3 uid="uid://ypa3bdwtmidt"]
+
+[ext_resource type="Texture2D" uid="uid://c7s4ogavu7gfs" path="res://Assets/Icons/white_swatch.png" id="1_vinnd"]
+
+[resource]
+texture = ExtResource("1_vinnd")
+expand_margin_left = 32.0
+expand_margin_top = 32.0
+expand_margin_right = 32.0
+expand_margin_bottom = 32.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2

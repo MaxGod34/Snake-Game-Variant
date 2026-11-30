@@ -360,7 +360,7 @@ func uncover_screen_curtains():
 
 func cover_screen_explode_in():
 	var size = Vector2i(get_viewport().size / 32)
-	var center = size / 2
+	var center = Vector2i(size / 2.0)
 	var all_tiles = []
 
 	for y in range(size.y):
@@ -378,8 +378,8 @@ func cover_screen_explode_in():
 				tile_map.set_cell(0, all_tiles[i + j]["pos"], 0, Vector2i(0, 0))
 		await get_tree().process_frame
 func uncover_screen_explode_in():
-	var size = Vector2i(get_viewport().size / 32)
-	var center = size / 2
+	var size = Vector2i(get_viewport().size / 32.0)
+	var center = Vector2i(size / 2.0)
 	var all_tiles = []
 
 	for y in range(size.y):

@@ -4,23 +4,23 @@ extends Node
 signal pulp_changed(new_amount: int)
 signal pulp_bundle_recorded(bundle: PulpBundleData)
 signal ability_slots_changed(new_slots: int)
-signal market_recession_changed(is_active: bool)
 signal go_back_garden_requested
 
+const MIN_DIFFICULTY_TIER: int = -3
+const MAX_DIFFICULTY_TIER: int = 7
 
 # --- Pulp Stand State Machine ---
 var claimed_pulp_bundles: Dictionary = {}
 var pulp_bundle_history: Array[PulpBundleData] = []
 ## Curse / special-effect flags
 var controls_reversed: bool = false
-var market_in_recession: bool = false
 var chroma_scales_enabled: bool = true
 
 
 #------Session State---------#
-var chosen_difficulty = "viper"
+var chosen_difficulty = ""
 var current_difficulty_tier: int = 0
-var chosen_class = "speedster"
+var chosen_class = "Mulligan"
 var run_time: float = 0.0
 # --- RUN-SPECIFIC TRACKING ---
 var total_juice_earned_this_run: int = 0
@@ -52,18 +52,18 @@ var current_garden = 1
 var garden_data = {
 	# --- The Early Game ---
 	1: {"name": "The First Coil", "score_goal": 15, "obstacle_count": 0},
-	2: {"name": "The Juice Box", "score_goal": 60, "obstacle_count": 3},
-	3: {"name": "The Danger Noodle Den", "score_goal": 95, "obstacle_count": 5},
+	2: {"name": "The Juice Box", "score_goal": 30, "obstacle_count": 1},
+	3: {"name": "The Danger Noodle Den", "score_goal": 60, "obstacle_count": 3},
 	
 	# --- The Mid-Game ---
-	4: {"name": "The Forked Tongue Bistro", "score_goal": 140, "obstacle_count": 8},
-	5: {"name": "Rhythm & Haste", "score_goal": 180, "obstacle_count": 12},
-	6: {"name": "The Architect's Grid", "score_goal": 225, "obstacle_count": 18},
+	4: {"name": "The Forked Tongue Bistro", "score_goal": 150, "obstacle_count": 10},
+	5: {"name": "Rhythm & Haste", "score_goal": 300, "obstacle_count": 15},
+	6: {"name": "The Architect's Grid", "score_goal": 600, "obstacle_count": 20},
 
 	# --- The Endgame ---
-	7: {"name": "The Basilisk's Lair", "score_goal": 275, "obstacle_count": 25},
-	8: {"name": "The Kill Screen Quarry", "score_goal": 340, "obstacle_count": 35},
-	9: {"name": "The Garden of Eatin'", "score_goal": 420, "obstacle_count": 50},
+	7: {"name": "The Basilisk's Lair", "score_goal": 1200, "obstacle_count": 30},
+	8: {"name": "The Kill Screen Quarry", "score_goal": 1800, "obstacle_count": 40},
+	9: {"name": "The Garden of Eatin'", "score_goal": 4800, "obstacle_count": 99},
 	# --- The END ---
 	10: {"name": "Revelations", "score_goal": 2500, "obstacle_count": 66},
 	11: {"name": "The End", "score_goal": 10000, "obstacle_count": 150},
@@ -77,7 +77,8 @@ var garden_bonus_data = {
 	"no_death": {"reward": 250}, # 25 mg for a flawless, no-death garden
 	"ascetic": {"reward": 100}, # 100 mg if no upgrades were purchased this garden
 	"pacifist": {"reward": 100}, # 15 mg if no active abilities were used
-	"engagement": {"reward": 2} # +2 mg for every L spent on upgrades this garden
+	"engagement": {"reward": 2}, # +2 mg for every L spent on upgrades this garden
+	"golden_harvest": {"reward": 100}
 }
 
 
@@ -144,6 +145,7 @@ var segments_to_restore = 0
 var juice_spent_this_garden: int = 0
 var abilities_used_this_garden: int = 0
 var garden_start_time: float = 0.0
+var golden_fruits_eaten_this_garden: int = 0
 
 #----Upgrade Data Tracking----#
 var fruit_reward = 1
@@ -193,18 +195,18 @@ var garden_weaver_unlocked = false
 var garden_weaver_used_this_garden = false
 
 # --- The Ledger Path ---
-var chosen_ledger_path = ""
 # Path A (Juice Focus)
 var liquid_assets_level = 0
-var fast_track_unlocked = false
 var gluttons_greed_unlocked = false
 var market_crash_level = 0
+var liquidation_unlocked = false
 # Path B (Pulp Focus)
 var principal_pulp_level = 0
 var golden_handshake_level = 0
 var juice_press_used_this_garden: bool = false
+var golden_goods_level = 0
 # Juice Press is an active ability, so it will be handled by our hotbar system
-var liquidation_unlocked = false
+
 
 # --- Idle Path ---
 var snake_clicker_level = 0
@@ -213,6 +215,7 @@ var custom_aftertaste_unlocked = false
 var arcane_flow_unlocked = false
 var pulp_reactor_unlocked = false
 var unstable_metabolism_unlocked = false
+var different_breed_unlocked: bool = false
 # track the total passive GPS
 var passive_gps: float = 0.0
 
@@ -222,7 +225,6 @@ var es_portions_level: int = 0
 var more_mice_level: int = 0
 var golden_seeds_level = 0
 var patient_gardener_level = 0
-var golden_seed_extract_level = 0
 
 # --- Wrangler Path ---
 var extended_reach_level: int = 0
@@ -236,7 +238,7 @@ var mineral_rich_soil_level: int = 0
 var rockmuncher_unlocked: bool = false
 var geode_cracker_unlocked: bool = false
 var calculated_risk_unlocked: bool = false
-
+var scales_favor_level: int = 0
 #-------------------------------the redline(Acrobat, Frenzy, Survivor)-----------------------------#
 #----------ACROBAT PATH-----#
 var slither_sauce_level: int = 0 
@@ -245,7 +247,7 @@ var afterburner_level: int = 0
 var pop_rocks_unlocked: bool = false
 var autotomy_unlocked: bool = false
 var autotomy_used_this_garden: bool = false
-
+var gold_split_level: int = 0
 # --- Frenzy Path ---
 var sugar_rush_unlocked = false
 var chain_reaction_level = 0
@@ -254,7 +256,7 @@ var lingering_rush_level = 0
 # track the combo itself
 var current_combo = 0
 var combo_is_pure = true
-
+var golden_opportunity_unlocked: bool = false
 #---------SURVIVOR PATH----------#
 var extra_lives = 0
 var phoenix_dawn_unlocked = false
@@ -278,23 +280,17 @@ var shatter_reality_unlocked = false
 
 #-----------#illusionist------------#
 var ghost_tail_level = 0
+var eye_beholder_level = 0
 var three_card_monty_unlocked = false
 var fractured_self_unlocked = false
 var dazzle_pie_unlocked = false
-
-
+var fast_track_unlocked = false
 #------------------------------------snakeeyes(GAMBA)----------------------------------------------#
 #------------Gambler Path--------------
 var coin_flip_curious_unlocked = false
 var passive_income_unlocked = false
 var correct_bets_this_run = 0
-var block_market_portfolio: Dictionary = {} # Format: {"stock_name": shares_owned}
-var block_market_prices: Dictionary = {
-	"Orange Block": {"price": 10, "currency": "Juice"},
-	"Apple Block":  {"price": 10, "currency": "Juice"},
-	"Light Block":  {"price": 100, "currency": "Pulp"},
-	"Extra Block":  {"price": 100, "currency": "Pulp"}
-}
+
 
 var juice_spent_per_sub_path: Dictionary = {}
 
@@ -303,6 +299,9 @@ var juice_spent_per_sub_path: Dictionary = {}
 #________________||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||________________#
 #________________VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV________________#
 var difficulty_data = {
+	"Tier -3": preload("res://Convenience/Difficulty/diff_tier_neg3.tres"),
+	"Tier -2": preload("res://Convenience/Difficulty/diff_tier_neg2.tres"),
+	"Tier -1": preload("res://Convenience/Difficulty/diff_tier_neg1.tres"),
 	"Tier 0": preload("res://Convenience/Difficulty/diff_tier0.tres"),
 	"Tier 1": preload("res://Convenience/Difficulty/diff_tier1.tres"),
 	"Tier 2": preload("res://Convenience/Difficulty/diff_tier2.tres"),
@@ -311,8 +310,6 @@ var difficulty_data = {
 	"Tier 5": preload("res://Convenience/Difficulty/diff_tier5.tres"),
 	"Tier 6": preload("res://Convenience/Difficulty/diff_tier6.tres"),
 	"Tier 7": preload("res://Convenience/Difficulty/diff_tier7.tres"),
-	"Tier 8": preload("res://Convenience/Difficulty/diff_tier8.tres"),
-	"Tier 9": preload("res://Convenience/Difficulty/diff_tier9.tres"),
 }   #===================================================================================
 #---------CLASS PARAMETERS--------#
 var class_data = {#~1000 lines saved
@@ -348,12 +345,8 @@ var class_data = {#~1000 lines saved
 	"Sniper": preload("res://Convenience/Classes/class_Sniper.tres"),
 #| GeoSurvey(1) | obstacle_modifier: 1.50 | geological_survey_multiplies: true |
 	"Mineral": preload("res://Convenience/Classes/class_Mineral.tres"),
-#| ExoticSeeds(3) | CustomAftertaste(1) | SnakeClicker(3) |
-	"Gobble": preload("res://Convenience/Classes/class_Gobble.tres"),
 #| Double all fruit reward | only 1 fruit |
 	"Gluts": preload("res://Convenience/Classes/class_Gluts.tres"),
-#| JukenJive(1) | Mulligan(1) | GetRichQuick(1) | SnakeClicker(3) |
-	"Groove": preload("res://Convenience/Classes/class_Groove.tres"),
 #| 25% chance to get juice from fruit, not from leveling at all make cheaper stuff idk |
 	"Alchemist": preload("res://Convenience/Classes/class_Alchemist.tres")}
 # Dictionary for upgrades costs and rules
@@ -559,7 +552,7 @@ var cosmetic_data = {
 			"icon_path": "res://Assets/PNGs/snake_break.png",
 			"description": "The standard issue, reliable and clean.",
 			"type": "flat",
-			"bg_color": "#333333",
+			"bg_color": "#000000",
 			"border_color": "#FFFFFF"
 		},
 		"Gilded": {
@@ -818,6 +811,10 @@ func reset_for_new_garden():
 	score_needed_for_next_level = get_length_for_level(2)
 	
 	# Crucially, we do NOT reset juice, pulp, or any purchased upgrades.
+	
+	golden_fruits_eaten_this_garden = 0
+	is_zenith_active = false
+	current_combo = 0
 
 
 
@@ -829,21 +826,20 @@ func go_to_scene(scene_path):
 
 
 
-func get_golden_fruit_chance() -> float:
+func get_golden_fruit_chance(rock_count: int = 0) -> float:
 	if all_fruits_special:
 		return 1.0
 
 	var total_chance: float = 0.0
 	
-	var gs_rules = get_upgrade_rules("Golden Seeds") as DualStatUpgrade
-	if gs_rules:
-		total_chance += gs_rules.get_stat_a(golden_seeds_level, 0.0)
+	var gs_rules = get_upgrade_rules("Golden Seeds") as UpgradeData
+	total_chance += gs_rules.get_value_at_level(GameManager.golden_seeds_level, 0.0) if gs_rules else 0.0
 	
-	if golden_seed_extract_level > 0:
-		var gse_rules = get_upgrade_rules("Golden Seed Extract")
-		if gse_rules:
-			total_chance += gse_rules.get_value_at_level(golden_seed_extract_level, 0.0)
-	
+	if scales_favor_level > 0 and rock_count > 0:
+		var sf_rules = get_upgrade_rules("Scale's Favor")
+		var bonus_per_rock = sf_rules.get_value_at_level(scales_favor_level)
+		total_chance += rock_count * bonus_per_rock
+		
 	if special_fruit_chance_doubled:
 		total_chance *= 2.0
 	
@@ -906,7 +902,7 @@ func get_upgrade_level_from_key(upgrade_key: String) -> int:
 	if upgrade_key in ability_charges:
 		return ability_charges[upgrade_key].total
 
-	var clean_name = upgrade_key.to_snake_case().replace("'", "").replace("-", "_")
+	var clean_name = upgrade_key.replace("'", "").replace("-", "_").to_snake_case()
 	var var_name_level = clean_name + "_level"
 	if var_name_level in self:
 		return get(var_name_level)
@@ -922,28 +918,6 @@ func apply_esp_level_up():
 	var max_lvl = upgrade.max_level if upgrade else 20
 	if es_portions_level < max_lvl:
 		es_portions_level += 1
-
-
-func update_block_market():
-	print("Updating the Block Market!")
-	
-	# This loop goes through each stock and changes its price.
-	for stock_name in block_market_prices.keys():
-		var stock_data = block_market_prices[stock_name]
-		var current_price = stock_data.price
-		
-		# Calculate the volatility (how much the price can change).
-		var base_volatility = 0.50 # Base 50% swing
-		var volatility = base_volatility + (four_leaf_clover_level * 0.10)
-		
-		# Get a random change percentage.
-		var change_percent = randf_range(-volatility, volatility)
-		
-		# Calculate the new price and make sure it doesn't go below 1.
-		var new_price = max(1, roundi(current_price * (1 + change_percent)))
-		
-		block_market_prices[stock_name].price = new_price
-		print("%s new price: %s" % [stock_name, new_price])
 
 
 func get_total_juice_spent_in_path(path_upgrades: Array) -> int:
@@ -1006,6 +980,11 @@ func start_game(is_prestige_run: bool = false):
 		for upgrade_key in diff_data.start_upgrades:
 			_apply_starting_upgrade(upgrade_key, diff_data.start_upgrades[upgrade_key])
 	
+	# Tier -2 Modifier
+	if is_tier_active(-2):
+		max_fruits_on_screen += 5
+	
+	
 	# --- 4. Apply Modifiers from the chosen CLASS ---
 	if class_data_chosen:
 		for upgrade_key in class_data_chosen.start_upgrades:
@@ -1056,6 +1035,9 @@ func _reset_garden_variables():
 	segments_to_restore = 0
 	passive_gps = 0.0
 	
+	golden_fruits_eaten_this_garden = 0
+	is_zenith_active = false
+	current_combo = 0
 	
 	# Reset any "once per garden" flags
 	juice_press_used_this_garden = false
@@ -1095,7 +1077,7 @@ func _reset_career_variables():
 	juice = 0
 	pulp = 0
 	current_garden = 1
-	
+	golden_fruits_eaten_this_garden = 0
 	#--------Run Stat Tracking----------#
 	run_time = 0.0
 	total_juice_earned_this_run = 0
@@ -1126,6 +1108,7 @@ func _reset_career_variables():
 	arcane_flow_unlocked = false
 	pulp_reactor_unlocked = false
 	unstable_metabolism_unlocked = false
+	different_breed_unlocked = false
 		#Planner
 	diet_slith_level = 0
 	fruit_foresight_unlocked = false
@@ -1134,17 +1117,16 @@ func _reset_career_variables():
 	sovereign_trail_level = 0
 	garden_weaver_unlocked = false
 		#Ledger
-	chosen_ledger_path = ""
 			# Path A (Juice Focus)
 	liquid_assets_level = 0
-	fast_track_unlocked = false
 	gluttons_greed_unlocked = false
 	market_crash_level = 0
+	liquidation_unlocked = false
 			# Path B (Pulp Focus)
 	principal_pulp_level = 0
 	golden_handshake_level = 0
+	golden_goods_level = 0
 			# Juice Press is an active ability, so it will be handled by hotbar system
-	liquidation_unlocked = false
 	#-----------The Harvest-------------
 		#Glutton
 	es_portions_level = 0
@@ -1152,7 +1134,6 @@ func _reset_career_variables():
 	golden_seeds_level = 0
 	patient_gardener_level = 0
 	is_bounty_active = false
-	golden_seed_extract_level = 0
 		#Wrangler
 	extended_reach_level = 0
 	active_gratification_level = 0
@@ -1165,9 +1146,11 @@ func _reset_career_variables():
 	rockmuncher_unlocked = false
 	geode_cracker_unlocked = false
 	calculated_risk_unlocked = false
+	scales_favor_level = 0
 	#-----------The Redline-------------
 		#Acrobat
-	slither_sauce_level = 0 
+	slither_sauce_level = 0
+	gold_split_level = 0
 	juke_and_jive_unlocked = false
 	afterburner_level = 0
 	pop_rocks_unlocked = false
@@ -1182,6 +1165,7 @@ func _reset_career_variables():
 	is_zenith_active = false
 	current_combo = 0
 	combo_is_pure = true
+	golden_opportunity_unlocked = false
 		#SURVIVOR
 	extra_lives = 0
 	phoenix_dawn_unlocked = false
@@ -1199,20 +1183,15 @@ func _reset_career_variables():
 	shatter_reality_unlocked = false
 		#Magician/Illusionist
 	ghost_tail_level = 0
+	eye_beholder_level = 0
 	three_card_monty_unlocked = false
 	fractured_self_unlocked = false
 	dazzle_pie_unlocked = false
+	fast_track_unlocked = false
 	#-----------Snake Eyes-------------
 	coin_flip_curious_unlocked = false
 	passive_income_unlocked = false
 	correct_bets_this_run = 0
-	block_market_portfolio.clear()
-	block_market_prices = {
-		"Orange Block": {"price": 10, "currency": "Juice"},
-		"Apple Block":  {"price": 10, "currency": "Juice"},
-		"Light Block":  {"price": 25, "currency": "Pulp"},
-		"Extra Block":  {"price": 25, "currency": "Pulp"}
-	}
 	#-----Clear Abilities-----
 	ability_charges.clear()
 	equipped_abilities.clear()
@@ -1260,8 +1239,8 @@ func _apply_starting_upgrade(upgrade_key: String, levels_to_add: int):
 		elif upgrade_key == "Mulligan Munchie": extra_lives += 1
 		else:
 			# If it's a passive upgrade, we handle it directly.
-			var var_name_level = upgrade_key.to_snake_case().replace("'", "").replace("-", "_") + "_level"
-			var var_name_unlocked = upgrade_key.to_snake_case().replace("'", "").replace("-", "_") + "_unlocked"
+			var var_name_level = upgrade_key.replace("'", "").replace("-", "_").to_snake_case() + "_level"
+			var var_name_unlocked = upgrade_key.replace("'", "").replace("-", "_").to_snake_case() + "_unlocked"
 
 			if var_name_level in self:
 				set(var_name_level, get(var_name_level) + 1)
@@ -1290,25 +1269,22 @@ func get_length_for_level(target_level: int) -> int:
 	return max(2, (target_level * target_level) - discount)
 
 func is_tier_active(tier_num: int) -> bool:
+	if tier_num < 0:
+		return current_difficulty_tier <= tier_num
 	return current_difficulty_tier >= tier_num
 
 func get_effective_par_time() -> float:
-	var base_time: float = garden_bonus_data["par_time"]["time_limit"]
-	if is_tier_active(6):
-		return base_time * 0.5 # 30s
-	return base_time
+	return garden_bonus_data["par_time"]["time_limit"]
+
 
 func get_effective_garden_goal(garden_id: int) -> int:
-	var base_goal: int = garden_data[garden_id]["score_goal"]
-	if is_tier_active(7):
-		return ceili(base_goal * 1.5)
-	return base_goal
+	return garden_data[garden_id]["score_goal"]
+
 
 func reset_pulp_stand_run_state() -> void:
 	claimed_pulp_bundles.clear()
 	pulp_bundle_history.clear()
 	controls_reversed = false
-	market_in_recession = false
 	chroma_scales_enabled = true
 
 func is_larry_class() -> bool:
@@ -1380,7 +1356,7 @@ func add_upgrade_level(upgrade_key: String, delta: int) -> void:
 			juke_and_jive_unlocked = delta > 0
 			return
 
-	var clean_name = upgrade_key.to_snake_case().replace("'", "").replace("-", "_")
+	var clean_name = upgrade_key.replace("'", "").replace("-", "_").to_snake_case()
 	var var_name_level = clean_name + "_level"
 	var var_name_unlocked = clean_name + "_unlocked"
 
@@ -1416,6 +1392,26 @@ func travel_back_one_garden_immediately() -> void:
 func apply_reverse_controls() -> void:
 	controls_reversed = true
 
-func trigger_market_recession() -> void:
-	market_in_recession = true
-	market_recession_changed.emit(true)
+
+func get_difficulty_key_for_tier(tier: int) -> String:
+	for key in difficulty_data:
+		var data: DifficultyData = difficulty_data[key]
+		if data and data.tier == tier:
+			return key
+	return "Tier 0"
+
+func get_difficulty_for_tier(tier: int) -> DifficultyData:
+	var key := get_difficulty_key_for_tier(tier)
+	return difficulty_data.get(key)
+
+func get_highest_tier_beaten(class_key: String) -> int:
+	var progress: Dictionary = SaveManager.save_data.get("class_highest_tier_beaten", {})
+	return int(progress.get(class_key, -1))
+
+func get_max_unlocked_tier(class_key: String) -> int:
+	var highest_beaten := get_highest_tier_beaten(class_key)
+	return clampi(highest_beaten + 1, 0, MAX_DIFFICULTY_TIER)
+
+func set_selected_difficulty_tier(tier: int) -> void:
+	current_difficulty_tier = clampi(tier, MIN_DIFFICULTY_TIER, MAX_DIFFICULTY_TIER)
+	chosen_difficulty = get_difficulty_key_for_tier(current_difficulty_tier)

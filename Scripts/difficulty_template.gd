@@ -13,10 +13,11 @@ class_name DifficultyData extends Resource
 @export var start_juice: int = 30			# Early Upgrades
 @export var campaign_length: int = 9
 @export var has_rock_modifier: bool = false
+@export var house_special_modifier: bool = false
 
 @export_category("Upgrade_Lock/Unlock")
 @export var locked_paths: Array[String] = []
 @export var start_upgrades: Dictionary = {}
 
 @export_category("Meta_Progression")
-@export var xp_multiplier: float = 1.0
+@export var first_clear_reward: int = 100

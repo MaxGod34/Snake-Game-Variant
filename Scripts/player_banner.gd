@@ -1,16 +1,16 @@
 extends PanelContainer
 
 # --- NODE REFERENCES ---
-@onready var player_name_label = $HBox/StatsContainer/HBoxContainer/PlayerNameLabel
-@onready var level_label = $HBox/StatsContainer/HBoxContainer/LevelLabel
-@onready var xp_bar = $HBox/StatsContainer/XPProgressBar
-@onready var score_label = $HBox/StatsContainer/ScoreRow/HBoxContainer/ScoreLabel
-@onready var juice_label = $HBox/StatsContainer/ScoreRow/HBoxContainer/JuiceLabel
-@onready var upgrade_prompt_label = $HBox/StatsContainer/HBoxContainer2/UpgradePromptLabel
-@onready var pulp_label = $HBox/StatsContainer/HBoxContainer2/PulpLabel
+@onready var player_name_label = $HBoxMain/StatsVbox/NameLevelRow/PlayerNameLabel
+@onready var level_label = $HBoxMain/StatsVbox/NameLevelRow/LevelLabel
+@onready var xp_bar = $HBoxMain/StatsVbox/XPProgressBar
+@onready var score_label = $HBoxMain/StatsVbox/ScoreRow/ScoreHBox/ScoreLabel
+@onready var juice_label = $HBoxMain/CurrencyVbox/HBoxJuice/JuiceLabel
+@onready var upgrade_prompt_label = $HBoxMain/StatsVbox/ScoreRow/ScoreHBox/UpgradePromptLabel
+@onready var pulp_label = $HBoxMain/CurrencyVbox/HBoxPulp/PulpLabel
 
-@onready var avatar_texture_rect = $HBox/Panel/ProfilePicture
-@onready var frame_panel = $HBox/Panel
+@onready var avatar_texture_rect = $HBoxMain/ProfileFrame/ProfilePicture
+@onready var frame_panel = $HBoxMain/ProfileFrame
 
 var actual_score: int = 0
 var displayed_score_float: float = 0.0
@@ -57,7 +57,7 @@ func update_cosmetics(loadout: Dictionary):
 			new_stylebox = style_tex
 		else: # Default to "flat" style
 			var style_flat = StyleBoxFlat.new()
-			style_flat.bg_color = Color.TRANSPARENT # Make the panel itself clear
+			style_flat.bg_color = Color(frame_rules.color)
 			style_flat.border_width_bottom = 2
 			style_flat.border_width_top = 2
 			style_flat.border_width_left = 2
@@ -89,7 +89,7 @@ func update_display(data: Dictionary):
 	if actual_score == 0:
 		actual_score = new_score
 		displayed_score_float = float(new_score)
-		score_label.text = "Score: %d" % new_score
+		score_label.text = "Score: %d / %d" % [new_score, data["garden_goal"]]
 	
 	elif new_score > actual_score:
 		pending_popup_score += (new_score - actual_score)

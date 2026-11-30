@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://c5hi465wp8hjp"]
+[gd_scene format=3 uid="uid://c5hi465wp8hjp"]
 
 [ext_resource type="Texture2D" uid="uid://bss143c0o8jtj" path="res://Assets/Templates/basic_square_with_border.png" id="1_iynwa"]
 [ext_resource type="Script" uid="uid://c21l6h32qt6gg" path="res://Scripts/end_of_run_screen.gd" id="1_lrldd"]
@@ -11,7 +11,43 @@ axis_stretch_horizontal = 2
 axis_stretch_vertical = 2
 modulate_color = Color(0, 1, 0, 0.176471)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uqhfh"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_opew7"]
+bg_color = Color(1, 0, 0, 1)
+border_width_left = 12
+border_width_top = 8
+border_width_right = 4
+border_width_bottom = 12
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y3lxh"]
+bg_color = Color(1, 0.287307, 0.225237, 1)
+border_width_left = 12
+border_width_top = 8
+border_width_right = 4
+border_width_bottom = 12
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ald1s"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 12
+border_width_top = 8
+border_width_right = 4
+border_width_bottom = 12
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0hwn2"]
 bg_color = Color(0, 0, 0, 1)
 border_width_left = 12
 border_width_top = 8
@@ -35,7 +71,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0hwn2"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uqhfh"]
 bg_color = Color(0, 0, 0, 1)
 border_width_left = 12
 border_width_top = 8
@@ -47,43 +83,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ald1s"]
-bg_color = Color(0, 0, 0, 1)
-border_width_left = 12
-border_width_top = 8
-border_width_right = 4
-border_width_bottom = 12
-border_color = Color(0, 0, 0, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y3lxh"]
-bg_color = Color(1, 0.287307, 0.225237, 1)
-border_width_left = 12
-border_width_top = 8
-border_width_right = 4
-border_width_bottom = 12
-border_color = Color(0, 0, 0, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_opew7"]
-bg_color = Color(1, 0, 0, 1)
-border_width_left = 12
-border_width_top = 8
-border_width_right = 4
-border_width_bottom = 12
-border_color = Color(0, 0, 0, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[node name="EndOfRunScreen" type="Control"]
+[node name="EndOfRunScreen" type="Control" unique_id=640324095]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -93,7 +93,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_lrldd")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=323416054]
 modulate = Color(0.0605303, 0.0605304, 0.0605303, 1)
 layout_mode = 1
 anchors_preset = 15
@@ -104,7 +104,7 @@ grow_vertical = 2
 texture = ExtResource("1_iynwa")
 stretch_mode = 1
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=394955234]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -112,21 +112,21 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CardPanel" type="PanelContainer" parent="CenterContainer"]
+[node name="CardPanel" type="PanelContainer" parent="CenterContainer" unique_id=1299250765]
 custom_minimum_size = Vector2(0, 896)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_0hwn2")
 
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/CardPanel"]
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/CardPanel" unique_id=1964955724]
 custom_minimum_size = Vector2(960, 720)
 layout_mode = 2
 theme_override_constants/separation = 48
 alignment = 1
 
-[node name="HSeparator2" type="HSeparator" parent="CenterContainer/CardPanel/VBox"]
+[node name="HSeparator2" type="HSeparator" parent="CenterContainer/CardPanel/VBox" unique_id=1652530958]
 layout_mode = 2
 
-[node name="StampLabel" type="Label" parent="CenterContainer/CardPanel/VBox"]
+[node name="StampLabel" type="Label" parent="CenterContainer/CardPanel/VBox" unique_id=38839194]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
@@ -142,7 +142,7 @@ text = "ESCAPED THE GARDEN"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SubtitleLabel" type="Label" parent="CenterContainer/CardPanel/VBox"]
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/CardPanel/VBox" unique_id=19166640]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
@@ -158,7 +158,7 @@ text = "haha 2ez gg"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ClassPactLabel" type="Label" parent="CenterContainer/CardPanel/VBox"]
+[node name="ClassPactLabel" type="Label" parent="CenterContainer/CardPanel/VBox" unique_id=708176011]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
@@ -174,13 +174,13 @@ text = "Tycoon Pact 1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="StatsGrid" type="GridContainer" parent="CenterContainer/CardPanel/VBox"]
+[node name="StatsGrid" type="GridContainer" parent="CenterContainer/CardPanel/VBox" unique_id=1065298848]
 custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/h_separation = 64
 
-[node name="GardenLabel" type="Label" parent="CenterContainer/CardPanel/VBox/StatsGrid"]
+[node name="GardenLabel" type="Label" parent="CenterContainer/CardPanel/VBox/StatsGrid" unique_id=1603417444]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
@@ -196,7 +196,7 @@ text = "The Garden of Eatin'"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="ScoreLabel" type="Label" parent="CenterContainer/CardPanel/VBox/StatsGrid"]
+[node name="ScoreLabel" type="Label" parent="CenterContainer/CardPanel/VBox/StatsGrid" unique_id=1353687139]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
@@ -212,7 +212,7 @@ text = "Score: 1204"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="TimeLabel" type="Label" parent="CenterContainer/CardPanel/VBox/StatsGrid"]
+[node name="TimeLabel" type="Label" parent="CenterContainer/CardPanel/VBox/StatsGrid" unique_id=1225407124]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
@@ -228,12 +228,12 @@ text = "Time: 14:34.9"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="FangBanner" type="Control" parent="CenterContainer/CardPanel/VBox"]
+[node name="FangBanner" type="Control" parent="CenterContainer/CardPanel/VBox" unique_id=1213799430]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 
-[node name="FangAmountLabel" type="Label" parent="CenterContainer/CardPanel/VBox/FangBanner"]
+[node name="FangAmountLabel" type="Label" parent="CenterContainer/CardPanel/VBox/FangBanner" unique_id=589181278]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 0
 offset_right = 1.0
@@ -251,56 +251,56 @@ text = "Fangs"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ButtonRow" type="HBoxContainer" parent="CenterContainer/CardPanel/VBox"]
+[node name="ButtonRow" type="HBoxContainer" parent="CenterContainer/CardPanel/VBox" unique_id=360551674]
 layout_mode = 2
 theme_override_constants/separation = 128
 alignment = 1
 
-[node name="QuitButton" type="Button" parent="CenterContainer/CardPanel/VBox/ButtonRow"]
+[node name="QuitButton" type="Button" parent="CenterContainer/CardPanel/VBox/ButtonRow" unique_id=1685755924]
 custom_minimum_size = Vector2(256, 96)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
-theme_override_colors/font_disabled_color = Color(0.596078, 1, 0.596078, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.596078, 1, 0.596078, 1)
-theme_override_colors/font_hover_color = Color(0.596078, 1, 0.596078, 1)
 theme_override_colors/font_color = Color(0.596078, 1, 0.596078, 1)
 theme_override_colors/font_focus_color = Color(0.596078, 1, 0.596078, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(0.596078, 1, 0.596078, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.596078, 1, 0.596078, 1)
+theme_override_colors/font_disabled_color = Color(0.596078, 1, 0.596078, 1)
 theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_oi6uc")
 theme_override_font_sizes/font_size = 42
-theme_override_styles/focus = SubResource("StyleBoxFlat_uqhfh")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_oi6uc")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_0hwn2")
-theme_override_styles/hover = SubResource("StyleBoxFlat_ald1s")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_y3lxh")
 theme_override_styles/normal = SubResource("StyleBoxFlat_opew7")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_y3lxh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ald1s")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_0hwn2")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_oi6uc")
+theme_override_styles/focus = SubResource("StyleBoxFlat_uqhfh")
 text = "Quit to Main"
 icon_alignment = 1
 
-[node name="RestartButton" type="Button" parent="CenterContainer/CardPanel/VBox/ButtonRow"]
+[node name="RestartButton" type="Button" parent="CenterContainer/CardPanel/VBox/ButtonRow" unique_id=881272570]
 custom_minimum_size = Vector2(256, 96)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
-theme_override_colors/font_disabled_color = Color(0.596078, 1, 0.596078, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.596078, 1, 0.596078, 1)
-theme_override_colors/font_hover_color = Color(0.596078, 1, 0.596078, 1)
 theme_override_colors/font_color = Color(0.596078, 1, 0.596078, 1)
 theme_override_colors/font_focus_color = Color(0.596078, 1, 0.596078, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(0.596078, 1, 0.596078, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.596078, 1, 0.596078, 1)
+theme_override_colors/font_disabled_color = Color(0.596078, 1, 0.596078, 1)
 theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_oi6uc")
 theme_override_font_sizes/font_size = 42
-theme_override_styles/focus = SubResource("StyleBoxFlat_uqhfh")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_oi6uc")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_0hwn2")
-theme_override_styles/hover = SubResource("StyleBoxFlat_ald1s")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_y3lxh")
 theme_override_styles/normal = SubResource("StyleBoxFlat_opew7")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_y3lxh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ald1s")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_0hwn2")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_oi6uc")
+theme_override_styles/focus = SubResource("StyleBoxFlat_uqhfh")
 text = "Restart"
 icon_alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/CardPanel/VBox"]
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/CardPanel/VBox" unique_id=995234227]
 layout_mode = 2

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DifficultyData" format=3 uid="uid://dkq5cwr0molm7"]
+
+[ext_resource type="Script" uid="uid://fhivwwke6i6x" path="res://Scripts/difficulty_template.gd" id="1_cm74x"]
+
+[resource]
+script = ExtResource("1_cm74x")
+display_name = "Blue Raspberry"
+description = "+5 max fruits | + 15L"
+icon_path = "res://Assets/PNGs/UpgradeIcons/MoreMiceIcon.png"
+tier = -2
+start_juice = 15
+start_upgrades = {
+"Edge Lord": 2,
+"More Mice": 5
+}
+first_clear_reward = 0
+metadata/_custom_type_script = "uid://fhivwwke6i6x"

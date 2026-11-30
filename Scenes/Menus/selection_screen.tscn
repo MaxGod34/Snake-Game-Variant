@@ -1,45 +1,88 @@
-[gd_scene load_steps=15 format=3 uid="uid://ckt66paabxg4k"]
+[gd_scene format=3 uid="uid://ckt66paabxg4k"]
 
 [ext_resource type="Script" uid="uid://cuabka8c5vfyj" path="res://Scripts/selection_screen.gd" id="1_hrnev"]
-[ext_resource type="Texture2D" uid="uid://bss143c0o8jtj" path="res://Assets/Templates/basic_square_with_border.png" id="2_akwka"]
+[ext_resource type="StyleBox" uid="uid://ypa3bdwtmidt" path="res://Scenes/Menus/block_frame_panel.tres" id="3_fruoa"]
 [ext_resource type="PackedScene" uid="uid://dkrhbgusv7j3h" path="res://Scenes/UI/upgrade_node.tscn" id="3_u6nc0"]
 [ext_resource type="FontFile" uid="uid://cha75a3r45es6" path="res://Assets/Fonts/easvhs.ttf" id="4_dlmdu"]
-[ext_resource type="StyleBox" uid="uid://dlfl1jfmqdeth" path="res://Assets/Styles/block_buttons/yellow_resume_button_hover.tres" id="5_jfxvm"]
-[ext_resource type="Texture2D" uid="uid://dqkem6rp8x468" path="res://Assets/PNGs/RotatingItemIcons/handicap_icon.png" id="5_yklmt"]
+[ext_resource type="Texture2D" uid="uid://dxmuhmy4wk4uh" path="res://Assets/PNGs/GambleSprites/snake_poker_chip_white.png" id="4_y4nfc"]
+[ext_resource type="Texture2D" uid="uid://c7whfatb4n6in" path="res://Assets/PNGs/Dice/snake_dice_128_dice_1.png" id="5_gb254"]
 [ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="6_8eoh0"]
-[ext_resource type="StyleBox" uid="uid://cff583opi7pth" path="res://Assets/Styles/block_buttons/block_button_disabled.tres" id="6_yklmt"]
-[ext_resource type="StyleBox" uid="uid://dmh4fpjetbw13" path="res://Assets/Styles/block_buttons/yellow_resume_block_normal.tres" id="7_8eoh0"]
+[ext_resource type="Texture2D" uid="uid://n7xqfwl1xokb" path="res://Assets/PNGs/Dice/snake_dice_128_dice_2.png" id="6_fruoa"]
+[ext_resource type="PackedScene" uid="uid://bbrx5roev3qn3" path="res://Scenes/Menus/difficulty_dial.tscn" id="7_2uw0e"]
+[ext_resource type="Texture2D" uid="uid://chawbbmulfj5g" path="res://Assets/PNGs/Dice/snake_dice_128_dice_3.png" id="7_4sw14"]
+[ext_resource type="Texture2D" uid="uid://qbe2aa16svub" path="res://Assets/PNGs/Dice/snake_dice_128_dice_4.png" id="8_mdeug"]
+[ext_resource type="Texture2D" uid="uid://dxgn2xbxw4rny" path="res://Assets/PNGs/Dice/snake_dice_128_dice_5.png" id="9_jfd4i"]
 [ext_resource type="PackedScene" uid="uid://bdqnq8u7m75ue" path="res://Scenes/UI/description_panel.tscn" id="9_yklmt"]
+[ext_resource type="Texture2D" uid="uid://iftys6frogow" path="res://Assets/PNGs/Dice/snake_dice_128_dice_6.png" id="10_18txl"]
+[ext_resource type="Texture2D" uid="uid://c6w1o6h64vmci" path="res://Assets/PNGs/RotatingItemIcons/juice_box_icon.png" id="11_gb254"]
+[ext_resource type="Texture2D" uid="uid://fdtv3jgmg1b3" path="res://Assets/ClassIcons/MulliganClassIcon.png" id="12_p6g7l"]
+[ext_resource type="Texture2D" uid="uid://bem3ak7bdhuo0" path="res://Assets/ClassIcons/PhoenixCoilIcon.png" id="13_wx53i"]
+[ext_resource type="Texture2D" uid="uid://lrrjrept758a" path="res://Assets/ClassIcons/ComboisseurClassIcon.png" id="14_hpi0o"]
+[ext_resource type="Texture2D" uid="uid://bh5jvrfuyhfau" path="res://Assets/ClassIcons/TycoonClassIcon.png" id="15_b4iuk"]
+[ext_resource type="Texture2D" uid="uid://c4unjsxc4x8mf" path="res://Assets/ClassIcons/MineralClassIcon.png" id="16_i4qnq"]
+[ext_resource type="Texture2D" uid="uid://c3rc4k31yrbfy" path="res://Assets/ClassIcons/GhostClassIcon.png" id="17_0frvr"]
+[ext_resource type="Texture2D" uid="uid://bdlopf2d80vwx" path="res://Assets/ClassIcons/LarryClassIcon.png" id="18_5ey2d"]
+[ext_resource type="Texture2D" uid="uid://biarqt0bk0h8f" path="res://Assets/ClassIcons/GlutsClassIcon.png" id="19_wyvj7"]
+[ext_resource type="Texture2D" uid="uid://cymyrcaf4pox7" path="res://Assets/ClassIcons/ManagerClassIcon.png" id="20_62iko"]
+[ext_resource type="Texture2D" uid="uid://ddm2mcsm63gbw" path="res://Assets/ClassIcons/DayTraderClassIcon.png" id="21_3yowk"]
+[ext_resource type="Texture2D" uid="uid://dtjiv7ghiurlh" path="res://Assets/ClassIcons/PuristClassIcon.png" id="22_dpwvd"]
+[ext_resource type="Texture2D" uid="uid://c2jptdppwcwwj" path="res://Assets/ClassIcons/SniperClassIcon.png" id="23_ioae5"]
+[ext_resource type="Texture2D" uid="uid://ds7ed86x53qxo" path="res://Assets/ClassIcons/AlchemistClassIcon.png" id="24_y00ym"]
+[ext_resource type="Texture2D" uid="uid://03lwa27d63br" path="res://Assets/ClassIcons/BlinkerClassIcon.png" id="25_2vl87"]
+[ext_resource type="Texture2D" uid="uid://bdohwwh0rpk54" path="res://Assets/ClassIcons/CalculatorClassIcon.png" id="26_h6ysh"]
+[ext_resource type="Texture2D" uid="uid://pvmfv7a26rpg" path="res://Assets/ClassIcons/DoublesClassIcon.png" id="27_v5rdu"]
+[ext_resource type="Texture2D" uid="uid://d2ewunn0cpf11" path="res://Assets/ClassIcons/PsychicClassIcon.png" id="28_vjdvp"]
+[ext_resource type="Texture2D" uid="uid://5hrvuwqlxnc5" path="res://Assets/ClassIcons/SpaceClassIcon.png" id="29_4ysbm"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yklmt"]
 bg_color = Color(0.152941, 0, 0.176471, 1)
-border_width_left = 16
-border_width_top = 16
-border_width_right = 16
-border_width_bottom = 16
+border_width_left = 32
+border_width_top = 32
+border_width_right = 32
+border_width_bottom = 32
+border_color = Color(0, 0, 0, 1)
 border_blend = true
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8eoh0"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2uw0e"]
+bg_color = Color(0, 0, 0, 1)
+draw_center = false
+border_width_top = 16
+border_width_bottom = 16
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+expand_margin_left = 24.0
+expand_margin_right = 24.0
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jfxvm"]
 bg_color = Color(0.152941, 0, 0.176471, 1)
+border_width_left = 32
+border_width_top = 32
+border_width_right = 32
+border_width_bottom = 32
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dlmdu"]
+bg_color = Color(0.35686275, 0.8, 0.5647059, 0.8039216)
 border_width_left = 16
 border_width_top = 16
 border_width_right = 16
 border_width_bottom = 16
+border_color = Color(0, 0, 0, 1)
 border_blend = true
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2uw0e"]
-bg_color = Color(0, 0, 0, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h1opj"]
+bg_color = Color(0.15686275, 0.15686275, 0.15686275, 1)
+border_width_left = 16
+border_width_top = 16
+border_width_right = 16
+border_width_bottom = 16
+border_color = Color(0, 0, 0, 1)
 border_blend = true
-expand_margin_left = 20.0
-expand_margin_right = 18.0
 
-[node name="SelectionScreen" type="Control"]
+[node name="SelectionScreen" type="Control" unique_id=1750584107]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -49,45 +92,199 @@ grow_vertical = 2
 script = ExtResource("1_hrnev")
 placeholder_icon = ExtResource("6_8eoh0")
 
-[node name="Background" type="TextureRect" parent="."]
-modulate = Color(0.113725, 0.113725, 0.113725, 0.509804)
+[node name="Background" type="ColorRect" parent="." unique_id=1880325856]
+modulate = Color(0.15686275, 0.15686275, 0.15686275, 1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_akwka")
-stretch_mode = 1
+color = Color(1, 1, 0, 1)
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=495942984]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 12.0
-offset_bottom = 4.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MainLayout" type="HBoxContainer" parent="MarginContainer"]
+[node name="MainLayout" type="HBoxContainer" parent="MarginContainer" unique_id=618323747]
 layout_mode = 2
+theme_override_constants/separation = 0
+alignment = 1
 
-[node name="DifficultyPactPanel" type="PanelContainer" parent="MarginContainer/MainLayout"]
+[node name="DifficultyPactPanel" type="PanelContainer" parent="MarginContainer/MainLayout" unique_id=1943303819]
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_yklmt")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel" unique_id=1459097761]
 custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
 alignment = 1
 
-[node name="ClassNameLabel" type="Label" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer"]
+[node name="ClassTopRow" type="HBoxContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer" unique_id=455806828]
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="ClassInfoCol" type="VBoxContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow" unique_id=316257677]
+layout_mode = 2
+alignment = 2
+
+[node name="ClassArtworkFrame" type="PanelContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol" unique_id=1025648211]
+custom_minimum_size = Vector2(192, 192)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_styles/panel = ExtResource("3_fruoa")
+
+[node name="ClassArtwork" type="TextureRect" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol/ClassArtworkFrame" unique_id=1792825933]
+layout_mode = 2
+texture = ExtResource("6_8eoh0")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="HSeparator3" type="HSeparator" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol" unique_id=1987313065]
+layout_mode = 2
+theme_override_constants/separation = 64
+theme_override_styles/separator = SubResource("StyleBoxFlat_8eoh0")
+
+[node name="ClassNameLabel" type="Label" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol" unique_id=1787800826]
+custom_minimum_size = Vector2(256, 64)
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/line_spacing = 12
+theme_override_constants/shadow_offset_x = -4
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_outline_size = 12
+theme_override_fonts/font = ExtResource("4_dlmdu")
+theme_override_font_sizes/font_size = 42
+text = "Day Trader"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HSeparator2" type="HSeparator" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol" unique_id=2130241502]
+layout_mode = 2
+theme_override_constants/separation = 16
+theme_override_styles/separator = SubResource("StyleBoxFlat_8eoh0")
+
+[node name="ClassInfoCol2" type="VBoxContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow" unique_id=406599218]
+layout_mode = 2
+alignment = 1
+
+[node name="ClassDescriptionLabel" type="Label" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2" unique_id=1082237100]
+custom_minimum_size = Vector2(416, 320)
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/line_spacing = 12
+theme_override_constants/shadow_offset_x = -3
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 6
+theme_override_fonts/font = ExtResource("4_dlmdu")
+theme_override_font_sizes/font_size = 24
+text = "Starting Upgrades:
+| Coin Flip Curious |
+| Passive Income |
+
+Class Rules:
+| Locked: Planner |
+| Speed increases on lost bets |"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="IndicatorContainer" type="HBoxContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2" unique_id=940486761]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Tier0Icon" type="TextureRect" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2/IndicatorContainer" unique_id=131068145]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("4_y4nfc")
+expand_mode = 1
+
+[node name="Tier1Icon" type="TextureRect" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2/IndicatorContainer" unique_id=1424257303]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("5_gb254")
+expand_mode = 1
+
+[node name="Tier2Icon" type="TextureRect" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2/IndicatorContainer" unique_id=2006652088]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("6_fruoa")
+expand_mode = 1
+
+[node name="Tier3Icon" type="TextureRect" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2/IndicatorContainer" unique_id=495908871]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("7_4sw14")
+expand_mode = 1
+
+[node name="Tier4Icon" type="TextureRect" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2/IndicatorContainer" unique_id=457536864]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("8_mdeug")
+expand_mode = 1
+
+[node name="Tier5Icon" type="TextureRect" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2/IndicatorContainer" unique_id=1463994639]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("9_jfd4i")
+expand_mode = 1
+
+[node name="Tier6Icon" type="TextureRect" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2/IndicatorContainer" unique_id=245475404]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("10_18txl")
+expand_mode = 1
+
+[node name="Tier7Icon" type="TextureRect" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2/IndicatorContainer" unique_id=1201593582]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("11_gb254")
+expand_mode = 1
+
+[node name="HSeparator4" type="HSeparator" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer" unique_id=424112551]
+layout_mode = 2
+theme_override_constants/separation = 0
+theme_override_styles/separator = SubResource("StyleBoxFlat_2uw0e")
+
+[node name="ClassNameLabel" type="Label" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer" unique_id=1674317124]
 custom_minimum_size = Vector2(256, 128)
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(0, 1, 0, 1)
+theme_override_colors/font_color = Color(1, 0, 0, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/line_spacing = 12
 theme_override_constants/shadow_offset_x = 8
@@ -100,413 +297,215 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="ClassGrid" type="GridContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer"]
+[node name="ClassGrid" type="GridContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer" unique_id=1126459424]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/h_separation = 24
-theme_override_constants/v_separation = 32
-columns = 5
+theme_override_constants/h_separation = 32
+theme_override_constants/v_separation = 24
+columns = 6
 
-[node name="MulliganNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="MulliganNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=1830481372 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("12_p6g7l")
 vertical_icon_alignment = 1
 
-[node name="TycoonNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="PhoenixCoilNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=1701506768 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("13_wx53i")
 
-[node name="GhostNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="ComboisseurNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=490598438 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("14_hpi0o")
 
-[node name="DoublesNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="TycoonNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=154047733 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("15_b4iuk")
 
-[node name="GobbleNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="MineralNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=590890366 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("16_i4qnq")
 
-[node name="PuristNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="GhostNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=415434285 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("17_0frvr")
 
-[node name="LarryNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="LarryNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=2063935672 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("18_5ey2d")
 
-[node name="PhoenixCoilNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="GlutsNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=1000347312 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("19_wyvj7")
 
-[node name="DayTraderNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="ManagerNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=1212780074 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("20_62iko")
 
-[node name="ManagerNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="DayTraderNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=304034402 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("21_3yowk")
 
-[node name="CalculatorNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="PuristNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=277109499 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("22_dpwvd")
 
-[node name="SpaceNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="SniperNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=24487378 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("23_ioae5")
 
-[node name="BlinkerNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="AlchemistNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=1297761129 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("24_y00ym")
 
-[node name="PsychicNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="BlinkerNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=341948633 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("25_2vl87")
 
-[node name="ComboisseurNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="CalculatorNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=533509891 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("26_h6ysh")
 
-[node name="SniperNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="DoublesNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=62097665 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("27_v5rdu")
 
-[node name="MineralNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="PsychicNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=1830443854 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("28_vjdvp")
 
-[node name="GlutsNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
+[node name="SpaceNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=794761203 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
+icon = ExtResource("29_4ysbm")
 
-[node name="GrooveNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
-
-[node name="AlchemistNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("5_yklmt")
-
-[node name="HSeparator" type="HSeparator" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer"]
+[node name="HSeparator" type="HSeparator" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer" unique_id=540214238]
 layout_mode = 2
 theme_override_constants/separation = 48
 theme_override_styles/separator = SubResource("StyleBoxFlat_8eoh0")
 
-[node name="TierLabel" type="Label" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer"]
-custom_minimum_size = Vector2(256, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 8
-theme_override_colors/font_color = Color(0, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/line_spacing = 12
-theme_override_constants/shadow_offset_x = 8
-theme_override_constants/shadow_offset_y = 6
-theme_override_constants/shadow_outline_size = 12
-theme_override_fonts/font = ExtResource("4_dlmdu")
-theme_override_font_sizes/font_size = 48
-text = "Tier"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="TierRow" type="GridContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/h_separation = 48
-theme_override_constants/v_separation = 32
-columns = 5
-
-[node name="Tier0Node" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/TierRow" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-
-[node name="Tier1Node" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/TierRow" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-
-[node name="Tier2Node" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/TierRow" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-
-[node name="Tier3Node" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/TierRow" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-
-[node name="Tier4Node" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/TierRow" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 7
-size_flags_vertical = 5
-
-[node name="Tier5Node" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/TierRow" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 7
-size_flags_vertical = 5
-
-[node name="Tier6Node" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/TierRow" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 7
-size_flags_vertical = 5
-
-[node name="Tier7Node" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/TierRow" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 7
-size_flags_vertical = 5
-
-[node name="Tier8Node" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/TierRow" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 7
-size_flags_vertical = 5
-
-[node name="Tier9Node" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/TierRow" instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 7
-size_flags_vertical = 5
-
-[node name="HSeparator2" type="HSeparator" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer"]
+[node name="HSeparator2" type="HSeparator" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer" unique_id=1723478995]
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxFlat_8eoh0")
 
-[node name="LoadoutDisplayPanel" type="PanelContainer" parent="MarginContainer/MainLayout"]
+[node name="LoadoutDisplayPanel" type="PanelContainer" parent="MarginContainer/MainLayout" unique_id=1557302497]
+custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_jfxvm")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/MainLayout/LoadoutDisplayPanel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/MainLayout/LoadoutDisplayPanel" unique_id=2013440313]
 layout_mode = 2
+theme_override_constants/separation = 0
 alignment = 2
 
-[node name="ClassTopRow" type="HBoxContainer" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer"]
-custom_minimum_size = Vector2(128, 128)
+[node name="DifficultyDial" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer" unique_id=860615396 instance=ExtResource("7_2uw0e")]
 layout_mode = 2
-size_flags_vertical = 3
-alignment = 1
 
-[node name="ClassInfoCol" type="VBoxContainer" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/ClassTopRow"]
-layout_mode = 2
-alignment = 1
-
-[node name="ClassArtwork" type="TextureRect" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/ClassTopRow/ClassInfoCol"]
-custom_minimum_size = Vector2(256, 256)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-texture = ExtResource("6_8eoh0")
-
-[node name="ClassNameLabel" type="Label" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/ClassTopRow/ClassInfoCol"]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_vertical = 1
-theme_override_colors/font_color = Color(1, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/line_spacing = 12
-theme_override_constants/shadow_offset_x = -4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/shadow_outline_size = 12
-theme_override_fonts/font = ExtResource("4_dlmdu")
-theme_override_font_sizes/font_size = 36
-text = "Day Trader"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="ClassDescriptionLabel" type="Label" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/ClassTopRow"]
-custom_minimum_size = Vector2(320, 256)
-layout_mode = 2
-size_flags_vertical = 1
-theme_override_colors/font_color = Color(1, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/line_spacing = 12
-theme_override_constants/shadow_offset_x = -3
-theme_override_constants/shadow_offset_y = 2
-theme_override_constants/shadow_outline_size = 6
-theme_override_fonts/font = ExtResource("4_dlmdu")
-theme_override_font_sizes/font_size = 18
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="HSeparator4" type="HSeparator" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 16
-theme_override_styles/separator = SubResource("StyleBoxFlat_2uw0e")
-
-[node name="DifficultyNameLabel" type="Label" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer"]
-custom_minimum_size = Vector2(256, 64)
-layout_mode = 2
-size_flags_vertical = 8
-theme_override_colors/font_color = Color(1, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/line_spacing = 12
-theme_override_constants/shadow_offset_x = -4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/shadow_outline_size = 12
-theme_override_fonts/font = ExtResource("4_dlmdu")
-theme_override_font_sizes/font_size = 32
-text = "Juice Box"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="DifficultyDescriptionLabel" type="Label" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer"]
-custom_minimum_size = Vector2(480, 384)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 1
-theme_override_colors/font_color = Color(1, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/line_spacing = 12
-theme_override_constants/shadow_offset_x = -3
-theme_override_constants/shadow_offset_y = 2
-theme_override_constants/shadow_outline_size = 6
-theme_override_fonts/font = ExtResource("4_dlmdu")
-theme_override_font_sizes/font_size = 20
-text = "1 Move Faster
-2
-3
-4
-5
-6
-7
-8
-9"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="ButtonRow" type="HBoxContainer" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 72
-alignment = 1
-
-[node name="ExitButton" type="Button" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/ButtonRow"]
-modulate = Color(0.870588, 0.372549, 0.870588, 1)
-custom_minimum_size = Vector2(128, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_colors/font_disabled_color = Color(0.937255, 0.937255, 0, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.937255, 0.937255, 0, 1)
-theme_override_colors/font_hover_color = Color(0.937255, 0.937255, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_color = Color(0.938874, 0.938874, 1.54018e-06, 1)
-theme_override_colors/font_focus_color = Color(0.937255, 0.937255, 0, 1)
-theme_override_colors/font_pressed_color = Color(0.937255, 0.937255, 0, 1)
-theme_override_constants/outline_size = 12
-theme_override_fonts/font = ExtResource("4_dlmdu")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/focus = ExtResource("5_jfxvm")
-theme_override_styles/disabled = ExtResource("6_yklmt")
-theme_override_styles/hover_pressed = ExtResource("5_jfxvm")
-theme_override_styles/hover = ExtResource("5_jfxvm")
-theme_override_styles/pressed = ExtResource("5_jfxvm")
-theme_override_styles/normal = ExtResource("7_8eoh0")
-text = "Exit
-"
-
-[node name="BeginRunButton" type="Button" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/ButtonRow"]
-custom_minimum_size = Vector2(256, 104)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_colors/font_disabled_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 12
-theme_override_fonts/font = ExtResource("4_dlmdu")
-theme_override_font_sizes/font_size = 32
-theme_override_styles/focus = ExtResource("5_jfxvm")
-theme_override_styles/disabled = ExtResource("6_yklmt")
-theme_override_styles/hover_pressed = ExtResource("5_jfxvm")
-theme_override_styles/hover = ExtResource("5_jfxvm")
-theme_override_styles/pressed = ExtResource("5_jfxvm")
-theme_override_styles/normal = ExtResource("7_8eoh0")
-text = "Start Run
-"
-
-[node name="HSeparator2" type="HSeparator" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer"]
+[node name="HSeparator4" type="HSeparator" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer" unique_id=766303389]
 layout_mode = 2
 theme_override_constants/separation = 16
 theme_override_styles/separator = SubResource("StyleBoxFlat_8eoh0")
 
-[node name="DebugPanel" type="PanelContainer" parent="."]
+[node name="HSeparatorDouble" type="HSeparator" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer" unique_id=1209885975]
+layout_mode = 2
+theme_override_constants/separation = 32
+theme_override_styles/separator = SubResource("StyleBoxFlat_2uw0e")
+
+[node name="HSeparator2" type="HSeparator" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer" unique_id=119299688]
+layout_mode = 2
+theme_override_constants/separation = 16
+theme_override_styles/separator = SubResource("StyleBoxFlat_8eoh0")
+
+[node name="BeginRunButton" type="Button" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer" unique_id=1669794006]
+custom_minimum_size = Vector2(320, 128)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = ExtResource("4_dlmdu")
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("StyleBoxFlat_dlmdu")
+text = "Start"
+icon_alignment = 2
+
+[node name="HSeparator3" type="HSeparator" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer" unique_id=1787167809]
+layout_mode = 2
+theme_override_constants/separation = 16
+theme_override_styles/separator = SubResource("StyleBoxFlat_8eoh0")
+
+[node name="ExitButton" type="Button" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer" unique_id=719323783]
+custom_minimum_size = Vector2(160, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = ExtResource("4_dlmdu")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_h1opj")
+text = "Back"
+icon_alignment = 2
+
+[node name="DebugPanel" type="PanelContainer" parent="." unique_id=1605202968]
 visible = false
 custom_minimum_size = Vector2(256, 0)
 layout_mode = 1
@@ -517,24 +516,27 @@ anchor_right = 0.094
 anchor_bottom = 0.95
 grow_vertical = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="DebugPanel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="DebugPanel" unique_id=951526867]
 layout_mode = 2
 
-[node name="UnlockNextTierButton" type="Button" parent="DebugPanel/VBoxContainer"]
+[node name="UnlockNextTierButton" type="Button" parent="DebugPanel/VBoxContainer" unique_id=219140563]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_dlmdu")
 theme_override_font_sizes/font_size = 24
 text = "Unlock Next Tier"
 
-[node name="ResetSaveButton" type="Button" parent="DebugPanel/VBoxContainer"]
+[node name="ResetSaveButton" type="Button" parent="DebugPanel/VBoxContainer" unique_id=398442963]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_dlmdu")
 theme_override_font_sizes/font_size = 24
 text = "RESET ALL PROGRESS"
 
-[node name="DescriptionPanel" parent="." instance=ExtResource("9_yklmt")]
+[node name="DescriptionPanel" parent="." unique_id=1822187751 instance=ExtResource("9_yklmt")]
 visible = false
+layout_mode = 0
+grow_horizontal = 1
+grow_vertical = 1
 
-[node name="TooltipTimer" type="Timer" parent="."]
+[node name="TooltipTimer" type="Timer" parent="." unique_id=117452693]
 wait_time = 0.15
 one_shot = true

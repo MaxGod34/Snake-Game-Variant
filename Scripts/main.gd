@@ -31,10 +31,12 @@ var time_since_last_fruit: float = 0.0
 var fruit_eaten_in_first_minute: bool = false
 
 # ---UI References---
-@onready var last_fruit_label = $UI/MarginContainer/HBoxContainer/InformationPanel.get_node("HBoxContainer/GardenDataContainer/FrenzyMeter/ComboWindowLabel")
-@onready var ability_hotbar = $UI/MarginContainer/HBoxContainer/VBoxContainer/AbilityHotbar
-@onready var player_banner = $UI/MarginContainer/HBoxContainer/VBoxContainer/PlayerBanner
-@onready var information_panel = $UI/MarginContainer/HBoxContainer/InformationPanel
+@onready var banner_hud = $UI/BannerHUD
+@onready var ability_hotbar = banner_hud.get_node("HBox/VBox/AbilityHotbar")
+@onready var player_banner = banner_hud.get_node("HBox/VBox/PlayerBanner")
+@onready var information_panel = $UI/InformationPanel
+@onready var last_fruit_label = information_panel.get_node("VBoxMain/ComboMeter/ComboWindowLabel")
+
 @onready var ee_debug_panel = $UI/EasterEggDebugPanel
 @onready var credits_canvas = $UI/CreditsCanvas
 @onready var end_of_run_screen = $UI/EndOfRunScreen
@@ -139,7 +141,7 @@ func _ready():
 		# ---SCENE TRANSITION---
 	SceneTransition.transition_finished.connect(_on_transition_finished)
 		# ---FLOATING TEXT FOR SCORE ANIMATION
-	$UI/MarginContainer/HBoxContainer/VBoxContainer/PlayerBanner.floating_text_container = $UI/FloatingTextContainer
+	player_banner.floating_text_container = $UI/FloatingTextContainer
 	#---------EE Debuggin--------#
 	ee_debug_panel.get_node("VBoxContainer/CompleteCurrentStepButton").pressed.connect(_on_debug_complete_current_step)
 	ee_debug_panel.get_node("VBoxContainer/CompleteAllStepsButton").pressed.connect(_on_debug_complete_all_steps)
@@ -181,7 +183,7 @@ func _process(delta):
 
 	# ---------------Passive Growth Check-----------
 	if not head.move_timer.is_stopped():
-		# 1. First, calculate our current total GPS from all sources.
+		# 1. calculate our current total GPS 
 		_calculate_passive_gps()
 		# 2. Add this frame's worth of growth to our progress tracker.
 		growth_progress += GameManager.passive_gps * delta
@@ -197,12 +199,6 @@ func _process(delta):
 
 		# If either of those is true, the clock runs.
 		GameManager.run_time += delta
-		if GameManager.is_tier_active(9) and not garden_complete_is_pending:
-			var garden_elapsed: float = GameManager.run_time - GameManager.garden_start_time
-			if garden_elapsed >= GameManager.get_effective_par_time():
-				game_over()
-				return
-		
 		time_since_last_fruit += delta
 		
 		hud_refresh_timer += delta
@@ -210,7 +206,10 @@ func _process(delta):
 			hud_refresh_timer = 0.0
 			update_hud()
 		# ---COMBO TIMER LOGIC ---
-	if GameManager.sugar_rush_unlocked and not combo_timer.is_stopped():
+	if GameManager.sugar_rush_unlocked and GameManager.is_zenith_active:
+		last_fruit_label.visible = true
+		last_fruit_label.text = "Combo: FROZEN (MAX)"
+	elif GameManager.sugar_rush_unlocked and not combo_timer.is_stopped():
 		last_fruit_label.visible = true
 		combo_timer.paused = false
 		last_fruit_label.text = "Combo Window: %.1f" % combo_timer.time_left
@@ -436,21 +435,34 @@ func _calculate_garden_bonuses(p_score: int) -> Dictionary:
 	var garden_time = GameManager.run_time - GameManager.garden_start_time
 	var par_time_rules = GameManager.garden_bonus_data["par_time"]
 	if garden_time < GameManager.get_effective_par_time():
-		var reward = floori(par_time_rules["base_reward"] * bonus_multiplier)
+		var gold_split_mult: float = 1.0
+		if GameManager.gold_split_level > 0:
+			var split_rules = GameManager.get_upgrade_rules("Gold Split")
+			gold_split_mult = split_rules.get_value_at_level(GameManager.gold_split_level, 1.0 + GameManager.gold_split_level) if split_rules else (1.0 + GameManager.gold_split_level)
+		var reward = floori(par_time_rules["base_reward"] * bonus_multiplier * gold_split_mult)
 		bonuses.total_pulp += reward
 		bonuses.bonus_list.append("Par Time: +%s mg" % reward)
 	# No upgrade Bonus
 	if GameManager.juice_spent_this_garden == 0:
 		var reward = floori(bonus_data["ascetic"]["reward"] * bonus_multiplier)
 		bonuses.total_pulp += reward
-		bonuses.bonus_list.append("No Upgrade Bonus: + %s mg" % reward)
+		bonuses.bonus_list.append("No Juice Spent Bonus: + %s mg" % reward)
 	# No ability Bonus
 	if GameManager.abilities_used_this_garden == 0:
 		var reward = floori(bonus_data["pacifist"]["reward"] * bonus_multiplier)
 		bonuses.total_pulp += reward
 		bonuses.bonus_list.append("No Ability Bonus: + %s mg" % reward)
-	# Wrangler End-of-Garden Fruit Grab
 
+	# Golden Harvest Bonus (scaled by Golden Handshake + Golden Goods)
+	if GameManager.golden_fruits_eaten_this_garden > 0:
+		var base_golden_pulp: int = bonus_data["golden_harvest"]["reward"]
+		var golden_goods_mult: float = 1.0
+		if GameManager.golden_goods_level > 0:
+			var gg_rules = GameManager.get_upgrade_rules("Golden Goods")
+			golden_goods_mult = gg_rules.get_value_at_level(GameManager.golden_goods_level, 1.0 + GameManager.golden_goods_level) if gg_rules else (1.0 + GameManager.golden_goods_level)
+		var reward = floori(GameManager.golden_fruits_eaten_this_garden * base_golden_pulp * bonus_multiplier * golden_goods_mult)
+		bonuses.total_pulp += reward
+		bonuses.bonus_list.append("Golden Harvest (%d): +%s mg" % [GameManager.golden_fruits_eaten_this_garden, reward])
 	# Juice Spent This Garden
 	if GameManager.juice_spent_this_garden > 0:
 		var gratification_mult = 1.0
@@ -605,7 +617,7 @@ func update_hud():
 	data["run_time_string"] = "%d:%02d.%d" % [minutes, seconds, tenths] if minutes > 0 else "%02d.%d" % [seconds, tenths]
 	# Frenzy Stats --- Sugar Rush, Combo is active, Combo Window Time, Combo Count, Active Recipe, Recipe Progress
 	data["sugar_rush_unlocked"] = GameManager.sugar_rush_unlocked
-	data["combo_is_active"] = not $ComboTimer.is_stopped()
+	data["combo_is_active"] = GameManager.is_zenith_active or not $ComboTimer.is_stopped()
 	data["combo_window_time"] = $ComboTimer.time_left
 	data["combo_count"] = GameManager.current_combo
 	# Garden Info --- Garden Name, Garden Number, Current Score, Garden Goal
@@ -754,7 +766,7 @@ func spawn_fruit(spawn_position: Vector2):
 	if GameManager.last_stand_unlocked and GameManager.extra_lives == 0 and randf() < 0.4:
 		print("LAST STAND! A glimmer of hope appears...")
 		fruit_key = "GoldenFruit"
-	elif randf() < GameManager.get_golden_fruit_chance():
+	elif randf() < GameManager.get_golden_fruit_chance(spawned_obstacles.size()):
 		fruit_key = "GoldenFruit"
 	elif GameManager.border_czar_unlocked and is_on_border(spawn_position) and randf() < 0.5:
 		fruit_key = "GoldenFruit"
@@ -822,7 +834,7 @@ func update_grid_dimensions():
 		# If shattered, the world is a fixed super-grid.
 		grid_width = 80
 		grid_height = 60
-	elif GameManager.edge_lord_level == 0 and GameManager.is_tier_active(5):
+	elif GameManager.edge_lord_level == 0 and GameManager.is_tier_active(7):
 		grid_width = 8
 		grid_height = 6
 	else:
@@ -1044,7 +1056,7 @@ func level_up():
 	GameManager.score_at_level_start = GameManager.get_length_for_level(GameManager.player_level)
 	GameManager.score_needed_for_next_level = GameManager.get_length_for_level(GameManager.player_level + 1)
 	
-	if GameManager.is_tier_active(8):
+	if GameManager.is_tier_active(5):
 		call_deferred("spawn_level_up_rock")
 
 func spawn_level_up_rock():
@@ -1200,6 +1212,8 @@ func _on_garden_complete_continue_pressed():
 	# This is called by the results screen button.
 	# Note: It no longer needs to be async.
 	pass # The master sequence is already waiting for the signal.
+
+
 func _on_pulpsicle_stand_continue_pressed():
 	_go_to_next_garden()
 
@@ -1239,284 +1253,74 @@ func activate_tenderizer():
 	# Tenderizer is a passive "on-next-hit" ability, so it doesn't do anything
 	# when you press the key. Its logic is handled entirely in the collision check.
 	# We could play a small sound effect here to confirm the hotkey press.
-	print("Tenderizer is ready!")
+	print("Tenderizer is ready to rock! NEOWWWW")
 
-func _on_upgrade_menu_upgrade_selected(upgrade_name):
-	var active_abilities = [
-		"Burrow", "Phase Shift", "Blink", "Pocket Garden", "Banana Bounty",\
-		"Meditate", "Zenith", "Autotomy", "Tenderizer", "Lasso Larry"
-	]
+func _on_upgrade_menu_upgrade_selected(upgrade_name: String) -> void:
 	print("Player chose upgrade: ", upgrade_name)
-	
-	if upgrade_name in active_abilities:
-		GameManager.purchase_or_upgrade_ability(upgrade_name)
-		
-		
-	elif upgrade_name == "Mulligan Munchie":
-		# We handle this one directly.
-		# First, check if the player has an available ability slot.
-		if GameManager.equipped_abilities.size() < GameManager.max_ability_slots and not GameManager.extra_lives_are_capped:
-			print("Mulligan Munchie purchased! +1 Extra Life.")
-			# It directly increments the extra_lives variable.
-			GameManager.extra_lives += 1
-		else:
-			print("Purchase failed: Not enough ability slots!")
-			# We need to refund the Juice since the purchase failed.
+
+	if upgrade_name == "Mulligan Munchie":
+		if GameManager.equipped_abilities.size() >= GameManager.max_ability_slots or GameManager.extra_lives_are_capped:
+			print("Purchase failed: Not enough ability slots or lives capped!")
 			var cost = GameManager.calculate_upgrade_cost("Mulligan Munchie")
 			GameManager.juice += cost
-			GameManager.total_juice_earned_this_run -= cost	
-	else:
+			return
 
-#------Idle Path-----#
-		if upgrade_name == "Snake Clicker":
-			if GameManager.snake_clicker_level < 30:
-				GameManager.snake_clicker_level += 1
-		elif upgrade_name == "Get Rich Quick":
-			if not GameManager.get_rich_quick_unlocked:
-				GameManager.get_rich_quick_unlocked = true
-		elif upgrade_name == "Custom Aftertaste":
-			if not GameManager.custom_aftertaste_unlocked:
-				GameManager.custom_aftertaste_unlocked = true
-		elif upgrade_name == "Arcane Flow":
-			if not GameManager.arcane_flow_unlocked:
-				GameManager.arcane_flow_unlocked = true
-		elif upgrade_name == "Pulp Reactor":
-			if not GameManager.pulp_reactor_unlocked:
-				GameManager.pulp_reactor_unlocked = true
-		elif upgrade_name == "Unstable Metabolism":
-			if not GameManager.unstable_metabolism_unlocked:
-				GameManager.unstable_metabolism_unlocked = true
-#---------THE PLANNER-------#
-		elif upgrade_name == "Diet Slith":
-			if GameManager.diet_slith_level < 15:
-				GameManager.diet_slith_level += 1
-				head.move_timer.wait_time *= 1.05 
-				print("SNAKE SLOWED! New wait time: ", head.move_timer.wait_time)
-		elif upgrade_name == "Fruit Foresight":
-			if not GameManager.fruit_foresight_unlocked:
-				GameManager.fruit_foresight_unlocked = true
-				show_ghost_fruit()
-		elif upgrade_name == "Geological Survey":
-			if not GameManager.geological_survey_unlocked:
-				GameManager.geological_survey_unlocked = true
-		elif upgrade_name == "Sovereign Trail":
-			if GameManager.sovereign_trail_level < 2:
-				GameManager.sovereign_trail_level += 1
-				print("Sovereign Trail Upgraded 1 level!")
-		#----The Ledger Path----
-		elif upgrade_name == "Liquid Assets":
-			if GameManager.chosen_ledger_path == "" and GameManager.liquid_assets_level < 15:
-				GameManager.chosen_ledger_path = "Liquid Assets"
-				GameManager.liquid_assets_level += 1
-			elif GameManager.liquid_assets_level < 15:
-				GameManager.liquid_assets_level += 1
-		elif upgrade_name == "Fast Track":
-			if not GameManager.fast_track_unlocked:
-				GameManager.fast_track_unlocked = true
-		elif upgrade_name == "Gluttons Greed":
-			if not GameManager.gluttons_greed_unlocked:
-				var bonus = get_effective_max_fruits()
-				GameManager.fruit_reward += bonus
-				GameManager.gluttons_greed_unlocked = true
-				print("GLUTTON'S GREED Fruit Reward permanently increased by %s!" % bonus)
-		elif upgrade_name == "Market Crash":
-			if GameManager.market_crash_level < 10:
-				GameManager.market_crash_level += 1
-		elif upgrade_name == "Principal Pulp":
-			if GameManager.chosen_ledger_path == "" and GameManager.principal_pulp_level < 20:
-				GameManager.chosen_ledger_path = "Principal Pulp"
-				GameManager.principal_pulp_level += 1
-			elif GameManager.principal_pulp_level < 20:
-				GameManager.principal_pulp_level += 1
-		elif upgrade_name == "Golden Handshake":
-			if GameManager.golden_handshake_level < 10:
-				GameManager.golden_handshake_level += 1
-		elif upgrade_name == "Juice Press":
-			GameManager.purchase_or_upgrade_ability("Juice Press")
-		elif upgrade_name == "Liquidation": #FIXED FINALLY HOLY FK
-			if not GameManager.liquidation_unlocked:
-				GameManager.liquidation_unlocked = true
-				var diff1 = GameManager.juice
-				GameManager.juice *= 2
-				var diff2 = GameManager.juice
-				GameManager.total_juice_earned_this_run += diff2 - diff1
+	var prev_level := GameManager.get_upgrade_level_from_key(upgrade_name)
+	GameManager.add_upgrade_level(upgrade_name, 1)
 
-				# Need to add a cool effect
-#----------------------------Glutton-------------------------#
-			#---ESP---#
-		elif upgrade_name == "Elephant Sized Portions":
-			GameManager.apply_esp_level_up()
-			print("ESP bought! New Fruit Reward: ", get_effective_fruit_reward())
-			#---More Mice---#
-		elif upgrade_name == "More Mice":
-				if GameManager.more_mice_level < 10: # More Mice max level
-					GameManager.max_fruits_on_screen += 1
-					GameManager.more_mice_level += 1
-					
-					# Instead of just spawning one fruit, we now check how many are
-					# on screen vs. how many SHOULD be, and spawn the difference.
-					var current_fruit_count = get_tree().get_nodes_in_group("fruits").size()
-					var target_fruit_count = get_effective_max_fruits()
-					var fruits_to_spawn = target_fruit_count - current_fruit_count
-					
-					print("Player bought More Mice! Spawning %s new fruit." % fruits_to_spawn)
+	# Bail if the upgrade was already at max_level so one-time side effects never double-fire
+	if GameManager.get_upgrade_level_from_key(upgrade_name) == prev_level:
+		return
 
-					# This loop ensures that even if we spawn multiple fruits in the same frame,
-					# they won't spawn on top of each other.
-					var pending_positions = []
-					for i in range(fruits_to_spawn):
-						var new_pos = calculate_safe_spawn_position(pending_positions)
-						spawn_fruit(new_pos)
-						pending_positions.append(new_pos)
-					
-					# Update the ghost fruit prediction now that the board has changed.
-					update_fruit_prediction()
-		elif upgrade_name == "Golden Seeds":
-			if GameManager.golden_seeds_level < 4:
-				GameManager.golden_seeds_level += 1
-
-		elif upgrade_name == "Patient Gardener":
-			if GameManager.patient_gardener_level < 3:
-				GameManager.patient_gardener_level += 1
-				var pg_rules = GameManager.get_upgrade_rules("Patient Gardener") as DualStatUpgrade
-				var ripen_time = pg_rules.get_stat_a(GameManager.patient_gardener_level, 10.0) if pg_rules else 10.0
-				for fruit in get_tree().get_nodes_in_group("fruits"):
-					if not fruit.is_ripe and fruit.time_left_to_ripen < 0.0:
-						fruit.time_left_to_ripen = ripen_time
-				
-		elif upgrade_name == "Golden Seed Extract":
-			if GameManager.golden_seed_extract_level < 3:
-				GameManager.golden_seed_extract_level += 1
-#------------------Wrangler PATH------------------#
-		elif upgrade_name == "Extended Reach":
-			if GameManager.extended_reach_level < 3:
-				GameManager.extended_reach_level += 1
-				for fruit in get_tree().get_nodes_in_group("fruits"):
-					apply_fruit_pickup_area(fruit)
-		elif upgrade_name == "Active Gratification":
-			var rules = GameManager.get_upgrade_rules("Active Gratification")
-			var max_lvl = rules.max_level if rules else 3
-			if GameManager.active_gratification_level < max_lvl:
-				GameManager.active_gratification_level += 1
-		elif upgrade_name == "Double Lasso":
-			GameManager.double_lasso_unlocked = true
-		elif upgrade_name == "Lasso Rhythm":
-			GameManager.lasso_rhythm_unlocked = true
+	# Only upgrades with immediate mid-garden side effects need a case here;
+	# pure stat/level/unlock upgrades (including all 6 new ones) are already done.
+	match upgrade_name:
+		"Slither Sauce", "Diet Slith":
+			apply_persistent_upgrades()
+		"Fruit Foresight":
+			show_ghost_fruit()
+		"Gluttons Greed":
+			GameManager.fruit_reward += get_effective_max_fruits()
+		"Liquidation":
+			var pre_juice := GameManager.juice
+			GameManager.juice *= 2
+			GameManager.total_juice_earned_this_run += (GameManager.juice - pre_juice)
+		"More Mice":
+			var current_fruit_count := get_tree().get_nodes_in_group("fruits").size()
+			var fruits_to_spawn := get_effective_max_fruits() - current_fruit_count
+			var pending_positions := []
+			for i in range(fruits_to_spawn):
+				var new_pos := calculate_safe_spawn_position(pending_positions)
+				spawn_fruit(new_pos)
+				pending_positions.append(new_pos)
+			update_fruit_prediction()
+		"Patient Gardener":
+			var pg_rules := GameManager.get_upgrade_rules("Patient Gardener") as DualStatUpgrade
+			var ripen_time := pg_rules.get_stat_a(GameManager.patient_gardener_level, 10.0) if pg_rules else 10.0
+			for fruit in get_tree().get_nodes_in_group("fruits"):
+				if not fruit.is_ripe and fruit.time_left_to_ripen < 0.0:
+					fruit.time_left_to_ripen = ripen_time
+		"Extended Reach":
+			for fruit in get_tree().get_nodes_in_group("fruits"):
+				apply_fruit_pickup_area(fruit)
+		"Lasso Rhythm":
 			GameManager.lasso_rhythm_counter = 0
-
-# --- GEOMANCER PATH ---
-		elif upgrade_name == "Fertile Ground":
-			if GameManager.fertile_ground_level < 3:
-				GameManager.fertile_ground_level += 1
-				spawn_fruit(next_fruit_position)
-				# The cost is adding more obstacles to the world!
-		elif upgrade_name == "Mineral Rich Soil":
-			if GameManager.mineral_rich_soil_level < 3:
-				GameManager.mineral_rich_soil_level += 1
-
-		elif upgrade_name == "Rockmuncher":
-			GameManager.rockmuncher_unlocked = true
-
-		elif upgrade_name == "Geode Cracker":
-			GameManager.geode_cracker_unlocked = true
-
-		elif upgrade_name == "Calculated Risk":
-			if not GameManager.calculated_risk_unlocked:
-				GameManager.calculated_risk_unlocked = true		
-
-#---------ACROBAT----------#
-		elif upgrade_name == "Slither Sauce":
-			if GameManager.slither_sauce_level < 10:
-				GameManager.slither_sauce_level += 1
-				apply_persistent_upgrades()
-		elif upgrade_name == "Juke N Jive":
-			if not GameManager.juke_and_jive_unlocked:
-				GameManager.juke_and_jive_unlocked = true
-		elif upgrade_name == "Afterburner":
-			if GameManager.afterburner_level < 3:
-				GameManager.afterburner_level += 1
-		elif upgrade_name == "Pop Rocks":
-			if not GameManager.pop_rocks_unlocked:
-				GameManager.pop_rocks_unlocked = true
-#---------FRENZY------------#
-		elif upgrade_name == "Sugar Rush":
-			if not GameManager.sugar_rush_unlocked:
-				GameManager.sugar_rush_unlocked = true
-				#information_panel.update_display(["sugar_rush_unlocked", true])
-		elif upgrade_name == "Chain Reaction":
-			if GameManager.chain_reaction_level < 5:
-				GameManager.chain_reaction_level += 1
-		elif upgrade_name == "Overdrive":
-			if GameManager.overdrive_level < 2:
-				GameManager.overdrive_level += 1
-		elif upgrade_name == "Lingering Rush":
-			if GameManager.lingering_rush_level < 5:
-				GameManager.lingering_rush_level += 1
-#--------SURVIVOR--------#
-		elif upgrade_name == "Phoenix Dawn": 
-			if not GameManager.phoenix_dawn_unlocked:
-				GameManager.phoenix_dawn_unlocked = true
-		elif upgrade_name == "Last Stand":
-			if not GameManager.last_stand_unlocked:
-				GameManager.last_stand_unlocked = true
-		elif upgrade_name == "Death Defied": 
-			if not GameManager.death_defied_unlocked:
-				GameManager.death_defied_unlocked = true
-		elif upgrade_name == "Martyrdom": 
-			if not GameManager.martyrdom_unlocked:
-				GameManager.martyrdom_unlocked = true
-#-------------------------------Architect--------------------------#
-		elif upgrade_name == "Edge Lord":
-			if GameManager.edge_lord_level < 7:
-				GameManager.edge_lord_level += 1
-				rebuild_world_layout()
-		elif upgrade_name == "Zoning Ordinance":
-			if GameManager.zoning_ordinance_level < 4:
-				GameManager.zoning_ordinance_level += 1
-		elif upgrade_name == "Border Czar":
-			if not GameManager.border_czar_unlocked:
-				GameManager.border_czar_unlocked = true
-		elif upgrade_name == "Fold Space":
-			if not GameManager.fold_space_unlocked:
-				GameManager.fold_space_unlocked = true
-				update_boundary_visuals()
-		elif upgrade_name == "Shatter Reality":
-			if not GameManager.shatter_reality_unlocked:
-				GameManager.shatter_reality_unlocked = true
-				print("current: grid size pending...")
-				rebuild_world_layout()
-				print("currnet: grid size (w x h): ", grid_width, " x ", grid_height)
-		elif upgrade_name == "Masters Blueprint":
+		"Fertile Ground":
+			spawn_fruit(next_fruit_position)
+		"Edge Lord", "Shatter Reality":
+			rebuild_world_layout()
+		"Fold Space":
+			update_boundary_visuals()
+		"Masters Blueprint":
+			apply_cosmetic_upgrades()
+		"Dazzle Pie":
 			if not GameManager.masters_blueprint_unlocked:
-				GameManager.masters_blueprint_unlocked = true
 				apply_cosmetic_upgrades()
-		#--------------------------ILLUSIONIST--------------------#
-		elif upgrade_name == "Ghost Tail":
-			if GameManager.ghost_tail_level < 10:
-				GameManager.ghost_tail_level += 1
-				print("Ghost Tail Upgraded! New ghost length: ", get_ghost_segment_count())
-		elif upgrade_name == "3 Card Monty":
-			if not GameManager.three_card_monty_unlocked:
-				GameManager.three_card_monty_unlocked = true
-				print("3-Card Monty! Swindler's Discount! -1SP")
-		elif upgrade_name == "Fractured Self":
-			if not GameManager.fractured_self_unlocked:
-				GameManager.fractured_self_unlocked = true
-		elif upgrade_name == "Dazzle Pie":
-			if not GameManager.dazzle_pie_unlocked and not GameManager.masters_blueprint_unlocked:
-				GameManager.dazzle_pie_unlocked = true
-				print("Dazzle Pie loading...yum")
-				apply_cosmetic_upgrades()
-		#------SnakeEyes Path----#
-		elif upgrade_name == "Coin Flip Curious":
-			if not GameManager.coin_flip_curious_unlocked:
-				GameManager.coin_flip_curious_unlocked = true
-		elif upgrade_name == "Passive Income":
-			if not GameManager.passive_income_unlocked:
-				GameManager.passive_income_unlocked = true
-		#----------One last update HUD
-		update_ability_hotbar()
-		call_deferred("update_hud")
+
+	update_ability_hotbar()
+	call_deferred("update_hud")
+
+
 
 func _on_combo_timer_timeout():
 	print("Combo Dropped!")
@@ -1531,31 +1335,29 @@ func _on_zenith_timer_timeout():
 	head.reset_head_color() # A helper to safely reset the head's color
 	update_hud()
 
+func get_max_combo() -> int:
+	var cr_rules = GameManager.get_upgrade_rules("Chain Reaction")
+	return int(cr_rules.get_value_at_level(GameManager.chain_reaction_level, 1))
 
-
-func update_combo_meter():
-	# If the player hasn't unlocked the combo system, do nothing.
+func update_combo_meter(is_golden: bool = false):
 	if not GameManager.sugar_rush_unlocked:
 		return
 
-	# If the combo was at 0, this is a new chain. Reset the purity flag.
-	if GameManager.current_combo == 0:
-		GameManager.combo_is_pure = true
-		
-	# Increment the combo counter.
-	GameManager.current_combo += 1
-	
-	# Cap the combo based on the Chain Reaction upgrade level.
-	var cr_rules = GameManager.get_upgrade_rules("Chain Reaction") as UpgradeData
+	var max_combo = get_max_combo()
 
-	var max_combo = int(cr_rules.get_value_at_level(GameManager.chain_reaction_level, 1)) if cr_rules else 1
-	if GameManager.current_combo > max_combo:
+	if GameManager.is_zenith_active:
+		# First fruit eaten unfreezes Zenith and starts the normal countdown from max combo
+		GameManager.is_zenith_active = false
 		GameManager.current_combo = max_combo
-	
+	else:
+		if GameManager.current_combo == 0:
+			GameManager.combo_is_pure = true
+		var combo_gain = 5 if (is_golden and GameManager.golden_opportunity_unlocked) else 1
+		GameManager.current_combo = mini(GameManager.current_combo + combo_gain, max_combo)
+
 	if GameManager.current_combo > GameManager.highest_combo_this_garden:
 		GameManager.highest_combo_this_garden = GameManager.current_combo
-	
-	# Start the combo timer with the correct duration from the Lingering Rush upgrade.
+
 	var lr_rules = GameManager.get_upgrade_rules("Lingering Rush") as UpgradeData
 	var combo_duration = lr_rules.get_value_at_level(GameManager.lingering_rush_level, 5.0) if lr_rules else 5.0
 	$ComboTimer.start(combo_duration)
@@ -1632,18 +1434,20 @@ func on_snake_ate_food(fruit, is_lasso_grab: bool = false):
 		for f in get_tree().get_nodes_in_group("fruits"): f.queue_free()
 		return
 	
-	
-	
+
 	# 0. --- Check for Garden 8 Easter Egg Failure ---
 	if $Garden8EggTimer.is_stopped() == false:
 		print("Garden 8 Easter Egg Failed: Ate fruit too early!")
 		fruit_eaten_in_first_minute = true
 		$Garden8EggTimer.stop()
 	
+	var is_golden: bool = fruit is GoldenFruit
+	if is_golden:
+		GameManager.golden_fruits_eaten_this_garden += 1
 	
 	
 	# 1a. First, update combo meter.
-	update_combo_meter()
+	update_combo_meter(is_golden)
 	# 2. Next, calculate all the rewards from the fruit.
 	var rewards = calculate_fruit_rewards(fruit, is_lasso_grab)
 	# 3. Apply rewards
@@ -1679,65 +1483,58 @@ func on_snake_ate_food(fruit, is_lasso_grab: bool = false):
 		head.can_reverse = false
 	
 func calculate_fruit_rewards(fruit, is_lasso_grab: bool = false) -> Dictionary:
-	# This function calculates all rewards and returns them in a dictionary.
 	var rewards = {"segments_to_add": 0, "juice_reward": 0, "was_bounty_target": false}
-	
-	# First, check for the highest priority: a bounty.
+
 	if fruit.is_bounty_target:
 		rewards.segments_to_add = get_effective_max_fruits() * get_effective_fruit_reward()
 		rewards.was_bounty_target = true
 		GameManager.is_bounty_active = false
 		return rewards
-	
-	# If a bounty was active but we ate the wrong fruit...
+
 	if GameManager.is_bounty_active:
 		GameManager.is_bounty_active = false
-		# ...find and reset the real bounty target.
 		for f in get_tree().get_nodes_in_group("fruits"):
 			if f.is_bounty_target:
-				f.reset_from_bounty() # We'll create this small helper in the fruit scripts
+				f.reset_from_bounty()
 				break
-	if GameManager.juice_chance_on_eat > 0:
-		if randf() < GameManager.juice_chance_on_eat:
-			rewards.juice_reward += 1
-			
-	if fruit is GoldenFruit:
-		var gs_rules = GameManager.get_upgrade_rules("Golden Seeds") as DualStatUpgrade
-		var juice_from_golden = int(gs_rules.get_stat_b(GameManager.golden_seeds_level, 1.0)) if gs_rules else 1
-		rewards.juice_reward += juice_from_golden
-	# --- Calculate Normal & Special Rewards ---
-	var growth_multiplier = 1.0
 
+	var juice_total: float = 0.0
+	if GameManager.juice_chance_on_eat > 0 and randf() < GameManager.juice_chance_on_eat:
+		juice_total += 1.0
 
-			
-	# Handle Ripe property
-	if fruit.has_method("ripen") and fruit.is_ripe:
+	var growth_multiplier: float = 1.0
+	var is_ripe: bool = fruit.has_method("ripen") and fruit.is_ripe
+	if is_ripe:
 		var pg_rules = GameManager.get_upgrade_rules("Patient Gardener") as DualStatUpgrade
 		growth_multiplier = pg_rules.get_stat_b(GameManager.patient_gardener_level, 2.0) if pg_rules else 2.0
-		if fruit is GoldenFruit:
-			var gs_rules = GameManager.get_upgrade_rules("Golden Seeds") as DualStatUpgrade
-			var juice_from_golden = int(gs_rules.get_stat_b(GameManager.golden_seeds_level, 1.0)) if gs_rules else 1
-			rewards.juice_reward += juice_from_golden # Bonus SP for a rare Ripe Golden Fruit
+
+	if fruit is GoldenFruit:
+		# Base 1 Juice + Eye Beholder bonus (uses UpgradeData values if populated, otherwise +1/lvl)
+		var golden_juice: float = 1.0
+		if GameManager.eye_beholder_level > 0:
+			var eb_rules = GameManager.get_upgrade_rules("Eye Beholder")
+			var eb_bonus: float = float(GameManager.eye_beholder_level) if eb_rules else 0.0
+			golden_juice += eb_bonus
+
+		if is_ripe:
+			golden_juice *= growth_multiplier
+		if GameManager.current_combo > 1:
+			golden_juice *= GameManager.current_combo
+
+		juice_total += golden_juice
 
 	if is_lasso_grab and GameManager.double_lasso_unlocked:
 		growth_multiplier *= 2.0
-		rewards.juice_reward *= 2.0
-	#--------Coin Flip Curious--------#
+		juice_total *= 2.0
+
 	if GameManager.coin_flip_curious_unlocked:
-		print("Coin Flip Curious active! Risking it all...")
-		# Roll a 50/50 die.
 		if randf() < 0.5:
-			# On a win, double the growth multiplier!
 			growth_multiplier *= 2.0
-			print("WIN! Growth is doubled!")
 		else:
-			# On a loss, the multiplier becomes 0. No growth.
 			growth_multiplier = 0.0
-			print("LOSE! No growth this time.")
-			
-	# Reward calculation = Effective fruit reward * patient gardner * combo clamped at 1 cuz bugs at 0 lol
-	GameManager.total_juice_earned_this_run += rewards.juice_reward
-	rewards.segments_to_add = get_effective_fruit_reward() * growth_multiplier * max(1, GameManager.current_combo)
+
+	rewards.juice_reward = roundi(juice_total)
+	rewards.segments_to_add = roundi(get_effective_fruit_reward() * growth_multiplier * max(1, GameManager.current_combo))
 	return rewards
 
 func cleanup_and_respawn_fruit(eaten_fruit, was_bounty: bool):
@@ -1953,14 +1750,13 @@ func apply_cosmetic_upgrades():
 func apply_banner_style():
 	# 1. Get the key of the currently equipped banner.
 	var banner_key = SaveManager.save_data.equipped_cosmetics.get("banner", "Default")
-	var rules = GameManager.cosmetic_data.Banners.get(banner_key)
-	if not rules: return
-
+	var banner_rules = GameManager.cosmetic_data.Banners.get(banner_key)
+	if not banner_rules: return
 	# 2. Create the new StyleBox based on the rules.
 	var new_stylebox: StyleBox
-	if rules.type == "texture":
+	if banner_rules.type == "texture":
 		var style_tex = StyleBoxTexture.new()
-		style_tex.texture = load(rules.texture_path)
+		style_tex.texture = load(banner_rules.texture_path)
 		style_tex.texture_margin_left = 4
 		style_tex.texture_margin_right = 4
 		style_tex.texture_margin_top = 4
@@ -1970,14 +1766,17 @@ func apply_banner_style():
 		new_stylebox = style_tex
 	else: # Default to "flat" style
 		var style_flat = StyleBoxFlat.new()
-		style_flat.bg_color = Color(rules.bg_color)
+		style_flat.bg_color = Color(banner_rules.bg_color)
 		style_flat.border_width_bottom = 2
-		style_flat.border_color = Color(rules.border_color)
+		style_flat.border_color = Color(banner_rules.border_color)
 		new_stylebox = style_flat
 
-	# 3. Apply the new style to both the PlayerBanner and InformationPanel.
+	# 3. Apply the new style to both the PlayerBanner and frame
 	player_banner.add_theme_stylebox_override("panel", new_stylebox)
-	information_panel.add_theme_stylebox_override("panel", new_stylebox)
+	
+
+	
+	
 
 
 func _animate_lighthouse():
@@ -2004,7 +1803,7 @@ func update_gps_graph():
 	var current_gps = growth_in_last_5s / 5.0
 
 	# --- Update Visuals ---
-	var graph = $UI/MarginContainer/HBoxContainer/InformationPanel/HBoxContainer/GardenDataContainer/GPSTracker/GraphLine
+	var graph = $UI/InformationPanel/VBoxMain/GardenDataContainer/GPSTracker/GraphLine
 	
 	# Add a new point to the end of the line graph
 	graph.add_point(Vector2(graph.get_point_count() * 2, -current_gps * 10)) # We multiply to make the graph visible
@@ -2342,23 +2141,19 @@ func perform_garden_weave():
 	update_fruit_prediction()
 
 func activate_zenith():
-	print("ZENITH ACTIVATED!")
-	
-	# 1. Set the state
+	print("ZENITH ACTIVATED! fkn cheeseballs...lmao")
+
 	GameManager.is_zenith_active = true
-	GameManager.current_combo = 10 # Instantly set combo to 10
+	GameManager.current_combo = get_max_combo()
+	if GameManager.current_combo > GameManager.highest_combo_this_garden:
+		GameManager.highest_combo_this_garden = GameManager.current_combo
 	
-	update_hud()
-	
-	# 3. Stop any existing combo timer and start the new Zenith timer
 	$ComboTimer.stop()
-	$ZenithTimer.start(10.0) # 10-second duration
+	$ZenithTimer.stop()
 	
-	# 4. Give some awesome visual feedback
 	play_screen_flash(Color.MAGENTA)
-	
-	if snake_body_segments.size() + 1 >= GameManager.get_effective_garden_goal(GameManager.current_garden):
-		$ZenithTimer.stop()
+	update_hud()
+
 
 func activate_banana_bounty():
 	var all_fruits = get_tree().get_nodes_in_group("fruits")
@@ -2626,13 +2421,15 @@ func _calculate_passive_gps():
 		total_gps += pulp_bonus
 
 	
-	
+	## MULTERS
 	# --- NEW: Unstable Metabolism Logic ---
 	# Finally, check if we should double the total.
 	#    This is applied last to make it as powerful as possible.
 	if GameManager.unstable_metabolism_unlocked:
 		total_gps *= 2.0
 	
+	if GameManager.different_breed_unlocked and GameManager.sugar_rush_unlocked and GameManager.current_combo > 0 and GameManager.current_combo >= get_max_combo():
+		total_gps *= 2.0
 	
 	# Store the final, calculated value in our global manager.
 	GameManager.passive_gps = total_gps
@@ -2707,6 +2504,15 @@ func handle_upgrade_purchase(upgrade_key: String):
 		#--T0-DO-- Add a rejection notification
 		#--			Add a delay on the animation and rejection with a wanh
 		print("Cannot afford upgrade: ", upgrade_key)
+
+
+
+
+
+
+
+
+
 
 func _check_for_easter_egg_step_completion():
 	# 1. The quest is only active in New Game S+.
@@ -3065,7 +2871,7 @@ func _on_boss_defeated():
 		SaveManager.save_data.unlocked_cosmetics.patterns.append("Ouroboros Scales")
 		SaveManager.save_data.unlocked_cosmetics.frames.append("Corrupted Frame")
 		SaveManager.save_data.pantheon_entries[GameManager.chosen_class] = "Conquered the Final Coil"
-		if  GameManager.current_difficulty_tier == 9:
+		if  GameManager.current_difficulty_tier == 7:
 			GameManager.free_upgrades_unlocked = true
 			GameManager.roll_credits_unlocked = true
 			_start_garden_13()
@@ -3358,7 +3164,7 @@ func _transition_garden(garden_delta: int):
 	GameManager.juice_press_used_this_garden = false
 	GameManager.reset_for_new_garden()
 	_recharge_all_abilities()
-	GameManager.update_block_market()
+
 	
 	#tycoon
 	if GameManager.juice_tax_rate > 0:

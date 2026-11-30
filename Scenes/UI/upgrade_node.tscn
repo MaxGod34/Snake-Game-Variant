@@ -1,10 +1,10 @@
-[gd_scene load_steps=4 format=3 uid="uid://dkrhbgusv7j3h"]
+[gd_scene format=3 uid="uid://dkrhbgusv7j3h"]
 
 [ext_resource type="Texture2D" uid="uid://cmn63rffvkib4" path="res://Assets/PNGs/UpgradeIcons/SnakeClickerIcon.png" id="1_42kbl"]
 [ext_resource type="Script" uid="uid://bk4c83ax0mlol" path="res://Scripts/upgrade_node.gd" id="1_j0ere"]
 [ext_resource type="FontFile" uid="uid://cha75a3r45es6" path="res://Assets/Fonts/easvhs.ttf" id="1_u0o7o"]
 
-[node name="UpgradeNode" type="Button"]
+[node name="UpgradeNode" type="Button" unique_id=2017498284]
 custom_minimum_size = Vector2(128, 128)
 anchors_preset = 8
 anchor_left = 0.5
@@ -31,7 +31,7 @@ vertical_icon_alignment = 0
 expand_icon = true
 script = ExtResource("1_j0ere")
 
-[node name="IndicatorContainer" type="HBoxContainer" parent="."]
+[node name="IndicatorContainer" type="HBoxContainer" parent="." unique_id=788788404]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 1.0
@@ -41,6 +41,6 @@ offset_bottom = 16.0
 grow_horizontal = 2
 alignment = 1
 
-[node name="ColorRect" type="ColorRect" parent="IndicatorContainer"]
+[node name="ColorRect" type="ColorRect" parent="IndicatorContainer" unique_id=169113140]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2

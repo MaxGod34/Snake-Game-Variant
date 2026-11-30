@@ -121,3 +121,42 @@ func display_pulp_item(icon_tex: Texture2D, main_color: Color, _accent_color: Co
 	add_theme_stylebox_override("focus", style_hovered)
 	add_theme_stylebox_override("pressed", style_pressed)
 	add_theme_stylebox_override("disabled", style_disabled)
+
+
+func display_class_node(icon_tex: Texture2D, is_unlocked: bool, is_selected: bool, highest_tier: int) -> void:
+	icon = icon_tex
+	$IndicatorContainer.visible = false
+
+	var hover_color := Color("a3d5ff") # Uniform base hover color across all classes
+	var has_clear := highest_tier >= 0
+	var tier_color: Color = DifficultyDial.TIER_COLORS.get(highest_tier, Color.WHITE) if has_clear else Color(0.3, 0.3, 0.3, 0.5)
+
+	# Unhovered border: highest tier color if beaten; deep sky blue if selected unbeaten; subtle gray if unbeaten & unselected
+	var normal_border: Color = tier_color
+	if not has_clear and is_selected:
+		normal_border = Color.DEEP_SKY_BLUE
+
+	var style_normal := StyleBoxFlat.new()
+	style_normal.set_corner_radius_all(8)
+	style_normal.set_border_width_all(6 if is_selected else 4)
+	style_normal.border_color = normal_border
+	style_normal.bg_color = Color(normal_border.r, normal_border.g, normal_border.b, 0.18) if is_selected else Color(0, 0, 0, 0.4)
+
+	var style_hovered := style_normal.duplicate()
+	style_hovered.border_color = hover_color
+
+	var style_pressed := style_normal.duplicate()
+	style_pressed.border_color = hover_color.lightened(0.25)
+
+	var style_disabled := style_normal.duplicate()
+	style_disabled.border_color = Color(0.2, 0.2, 0.2, 0.4)
+	style_disabled.bg_color = Color(0, 0, 0, 0.4)
+
+	add_theme_stylebox_override("normal", style_normal)
+	add_theme_stylebox_override("hover", style_hovered)
+	add_theme_stylebox_override("focus", style_normal)
+	add_theme_stylebox_override("pressed", style_pressed)
+	add_theme_stylebox_override("disabled", style_disabled)
+
+	disabled = not is_unlocked
+	modulate = Color.WHITE if is_unlocked else Color.DARK_GRAY

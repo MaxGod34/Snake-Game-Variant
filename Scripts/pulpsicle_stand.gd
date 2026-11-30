@@ -44,7 +44,7 @@ const TIER_COLORS: Dictionary = {
 @onready var reroll_button: Button = $AnimationContainer/MainContainer/VBox/RouletteContainer/RotatingItemRow/VBoxContainer/RerollButton
 @export var mystery_question_icon: Texture2D
 @export var base_reroll_cost: int = 10
-@export var reroll_multiplier: float = 10.0
+@export var reroll_multiplier: float = 5.0
 var rolls_this_visit: int = 0
 
 var pool := PulpStandPool.new()
@@ -382,8 +382,8 @@ func _apply_bundle(bundle: PulpBundleData):
 			GameManager.add_juice(GameManager.juice)
 		PulpBundleData.SpecialEffect.REVERSE_CONTROLS:
 			GameManager.apply_reverse_controls()
-		PulpBundleData.SpecialEffect.BLOCK_MARKET_RECESSION:
-			GameManager.trigger_market_recession()
+		#PulpBundleData.SpecialEffect.BLOCK_MARKET_RECESSION:
+			#GameManager.trigger_market_recession()
 		PulpBundleData.SpecialEffect.DISABLE_CHROMA_SCALES:
 			GameManager.chroma_scales_enabled = false
 
@@ -402,4 +402,6 @@ func _on_reroll_button_pressed():
 func _get_current_reroll_cost() -> int:
 	if rolls_this_visit == 0:
 		return 0
-	return roundi(base_reroll_cost * pow(reroll_multiplier, rolls_this_visit - 1))
+	var start_cost := base_reroll_cost * (2 if GameManager.is_tier_active(6) else 1)
+	var mult := reroll_multiplier * (2 if GameManager.is_tier_active(6) else 1)
+	return roundi(start_cost * pow(mult, rolls_this_visit - 1))

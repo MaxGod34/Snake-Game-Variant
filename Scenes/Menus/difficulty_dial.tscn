@@ -1,0 +1,169 @@
+[gd_scene format=3 uid="uid://bbrx5roev3qn3"]
+
+[ext_resource type="Script" uid="uid://eaqpkhm5o2nc" path="res://Scripts/difficulty_dial.gd" id="1_d2r5y"]
+[ext_resource type="FontFile" uid="uid://cha75a3r45es6" path="res://Assets/Fonts/easvhs.ttf" id="1_qjrxd"]
+[ext_resource type="Texture2D" uid="uid://dxmuhmy4wk4uh" path="res://Assets/PNGs/GambleSprites/snake_poker_chip_white.png" id="4_rp4jp"]
+[ext_resource type="FontFile" uid="uid://dkdf2stefbca7" path="res://Assets/Fonts/Early GameBoy.ttf" id="6_rklg4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_woipg"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_g6miv"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2uw0e"]
+bg_color = Color(1, 0, 0, 1)
+border_width_left = 16
+border_width_top = 16
+border_width_right = 16
+border_width_bottom = 16
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+
+[node name="DifficultyDial" type="Control" unique_id=860615396]
+custom_minimum_size = Vector2(448, 320)
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -224.0
+offset_top = -640.0
+offset_right = 224.0
+offset_bottom = -320.0
+grow_horizontal = 2
+grow_vertical = 0
+size_flags_vertical = 3
+script = ExtResource("1_d2r5y")
+
+[node name="VBoxMain" type="VBoxContainer" parent="." unique_id=44031358]
+custom_maximum_size = Vector2(480, 640)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 2
+
+[node name="TierModifierLabel" type="RichTextLabel" parent="VBoxMain" unique_id=456415069]
+custom_minimum_size = Vector2(288, 320)
+custom_maximum_size = Vector2(480, -1)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/line_separation = 12
+theme_override_constants/shadow_outline_size = 7
+theme_override_constants/shadow_offset_x = -2
+theme_override_constants/shadow_offset_y = -2
+theme_override_constants/outline_size = 8
+theme_override_fonts/normal_font = ExtResource("1_qjrxd")
+theme_override_fonts/bold_font = ExtResource("1_qjrxd")
+theme_override_fonts/bold_italics_font = ExtResource("1_qjrxd")
+theme_override_fonts/italics_font = ExtResource("1_qjrxd")
+theme_override_fonts/mono_font = ExtResource("1_qjrxd")
+theme_override_font_sizes/normal_font_size = 28
+theme_override_font_sizes/bold_font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxEmpty_woipg")
+bbcode_enabled = true
+text = "1	Increase Speed 15%
+2	Double Rocks
+3	No Starting Ability Slots
+4	Curses Appear in Pulp Stand
+5	On lvl up, spawn a rock
+6	Rerolls Scale Faster
+7	Smaller Starting Area"
+vertical_alignment = 2
+
+[node name="TierStatusLabel" type="RichTextLabel" parent="VBoxMain" unique_id=581116844]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_outline_size = 8
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 12
+theme_override_fonts/normal_font = ExtResource("1_qjrxd")
+theme_override_fonts/bold_font = ExtResource("6_rklg4")
+theme_override_fonts/bold_italics_font = ExtResource("1_qjrxd")
+theme_override_fonts/italics_font = ExtResource("1_qjrxd")
+theme_override_fonts/mono_font = ExtResource("1_qjrxd")
+theme_override_font_sizes/normal_font_size = 28
+bbcode_enabled = true
+text = "New Challenge"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TierIcon" type="TextureRect" parent="VBoxMain" unique_id=1929388720]
+custom_minimum_size = Vector2(96, 96)
+custom_maximum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("4_rp4jp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HSeparator" type="HSeparator" parent="VBoxMain" unique_id=2129585693]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxEmpty_g6miv")
+
+[node name="HBoxButtons" type="HBoxContainer" parent="VBoxMain" unique_id=489044855]
+layout_mode = 2
+alignment = 1
+
+[node name="PrevTierButton" type="Button" parent="VBoxMain/HBoxButtons" unique_id=856037599]
+custom_minimum_size = Vector2(80, 64)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("1_qjrxd")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_2uw0e")
+text = "<"
+icon_alignment = 2
+
+[node name="TierTitleLabel" type="RichTextLabel" parent="VBoxMain/HBoxButtons" unique_id=629833612]
+custom_minimum_size = Vector2(256, 96)
+layout_mode = 2
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/line_separation = 4
+theme_override_constants/shadow_outline_size = 8
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 12
+theme_override_fonts/normal_font = ExtResource("1_qjrxd")
+theme_override_fonts/bold_font = ExtResource("6_rklg4")
+theme_override_fonts/bold_italics_font = ExtResource("1_qjrxd")
+theme_override_fonts/italics_font = ExtResource("1_qjrxd")
+theme_override_fonts/mono_font = ExtResource("1_qjrxd")
+theme_override_font_sizes/normal_font_size = 32
+bbcode_enabled = true
+text = "Tier 0
+Cake-Walk"
+fit_content = true
+autowrap_mode = 0
+horizontal_alignment = 1
+
+[node name="NextTierButton" type="Button" parent="VBoxMain/HBoxButtons" unique_id=737084724]
+custom_minimum_size = Vector2(80, 64)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("1_qjrxd")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_2uw0e")
+text = ">"
+icon_alignment = 2

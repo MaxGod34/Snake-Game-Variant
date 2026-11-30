@@ -69,6 +69,10 @@ func _roll_internal(run_state: Object, exclude_id: StringName) -> PulpBundleData
 	var total_weight := 0.0
 
 	for tier in tier_weights:
+		## KEEP CURSES IN TIER 4 BUDDY
+		if tier == PulpBundleData.Tier.CURSE and not run_state.is_tier_active(4):
+			continue
+		## QUIT USING THE BRIGHT COMMENTS ASSHOLE!
 		var eligible: Array[PulpBundleData] = []
 		for bundle: PulpBundleData in bundles_by_tier[tier]:
 			if (exclude_id == &"" or bundle.id != exclude_id) and is_eligible(bundle, run_state):
@@ -76,7 +80,7 @@ func _roll_internal(run_state: Object, exclude_id: StringName) -> PulpBundleData
 		if not eligible.is_empty():
 			valid_by_tier[tier] = eligible
 			total_weight += tier_weights[tier]
-
+	# have you lost height? you look short asf shawty
 	if total_weight <= 0.0:
 		return null
 

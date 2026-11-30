@@ -19,7 +19,11 @@ func _get_default_save_data() -> Dictionary:
 		"garden_master_rank": 0,
 		# --- Currencies & Unlocks --- #
 		"serpent_fangs": 0,
-		"unlocked_classes": ["Mulligan", "Ghost", "Tycoon", "Doubles", "Gobble"],
+		"unlocked_classes": [
+			"Mulligan", "Larry", "Phoenix Coil","Comboisseur", 
+			"Ghost", "Tycoon", "Mineral", "Sniper",
+			"Gluts", "Manager", "Day Trader", "Purist"
+			],
 		"unlocked_cosmetics": {
 			"colors": ["Default White", "Default Purple", "Default Lime"],
 			"patterns": ["Default"],
@@ -37,8 +41,9 @@ func _get_default_save_data() -> Dictionary:
 			"frame": "Default",
 			"banner": "Default"
 		},
-		# --- {er-Class Difficulty Progression ---
+		# --- {Per-Class Difficulty Progression ---
 		"class_progression": {},
+		"class_highest_tier_beaten": {},
 		# --- Career Statistics & Milestones ---
 		"high_score": 0,
 		"total_pulp_earned": 0,
@@ -114,17 +119,25 @@ func record_end_of_run(did_win: bool, final_score: int, total_pulp: int, upgrade
 		save_data.high_score = final_score
 
 	if did_win:
-		var progress = get_progress_for_class(class_key)
 		var tier: int = GameManager.current_difficulty_tier
-		var cleared_tiers: Array = progress["cleared_tiers"]
+		if tier >= 0:
+			var progress = get_progress_for_class(class_key)
+			var cleared_tiers: Array = progress["cleared_tiers"]
 
-		if not (tier in cleared_tiers):
-			cleared_tiers.append(tier)
-			fangs_earned = get_first_clear_fang_reward(tier)
-			save_data.serpent_fangs += fangs_earned
+			if not (tier in cleared_tiers):
+				cleared_tiers.append(tier)
+				fangs_earned = get_first_clear_fang_reward(tier)
+				save_data.serpent_fangs += fangs_earned
 
 		if GameManager.new_game_s_plus_active:
 			save_data.milestone_progress.prestiges_completed += 1
+		
+		if not save_data.has("class_highest_tier_beaten"):
+			save_data["class_highest_tier_beaten"] = {}
+		var prev_best: int = int(save_data["class_highest_tier_beaten"].get(GameManager.chosen_class, -1))
+		if GameManager.current_difficulty_tier > prev_best:
+			save_data["class_highest_tier_beaten"][GameManager.chosen_class] = GameManager.current_difficulty_tier
+		
 	else:
 		save_data.milestone_progress.total_deaths += 1
 
@@ -215,4 +228,6 @@ func get_difficulty_xp_multiplier(difficulty_key: String) -> float:
 
 
 func get_first_clear_fang_reward(tier: int) -> int:
+	if tier < 0:
+		return 0
 	return clampi(50 + (tier * 50), 50, 500)

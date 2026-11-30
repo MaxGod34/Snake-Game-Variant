@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3 uid="uid://8jgmx7q20qg5"]
+[gd_scene format=3 uid="uid://8jgmx7q20qg5"]
 
 [ext_resource type="Texture2D" uid="uid://bss143c0o8jtj" path="res://Assets/Templates/basic_square_with_border.png" id="1_7n2mm"]
 [ext_resource type="Script" uid="uid://5fvyox6vh06u" path="res://Scripts/pulpsicle_stand.gd" id="1_i1qs4"]
@@ -50,7 +50,33 @@ content_margin_bottom = 4.0
 bg_color = Color(0.6, 1, 0.0470588, 1)
 draw_center = false
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qwxgx"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4mq75"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(1, 1, 1, 1)
+border_blend = true
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_imelw"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(1, 0, 0, 1)
+border_blend = true
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5y0h1"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
 border_width_left = 8
 border_width_top = 8
@@ -76,39 +102,13 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5y0h1"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qwxgx"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
 border_width_left = 8
 border_width_top = 8
 border_width_right = 8
 border_width_bottom = 8
 border_color = Color(1, 1, 0, 1)
-border_blend = true
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_imelw"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
-border_color = Color(1, 0, 0, 1)
-border_blend = true
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4mq75"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
-border_color = Color(1, 1, 1, 1)
 border_blend = true
 corner_radius_top_left = 8
 corner_radius_top_right = 8
@@ -125,13 +125,13 @@ expand_margin_bottom = 16.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hr8up"]
 
-[node name="PulpsicleStand" type="CanvasLayer"]
+[node name="PulpsicleStand" type="CanvasLayer" unique_id=1265079705]
 visible = false
 script = ExtResource("1_i1qs4")
 ng_plus_data = ExtResource("2_qwxgx")
 mystery_question_icon = ExtResource("3_qwxgx")
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1798226216]
 modulate = Color(0.11287, 2.31659e-05, 0.131169, 1)
 anchors_preset = 15
 anchor_right = 1.0
@@ -141,7 +141,7 @@ grow_vertical = 2
 texture = ExtResource("1_7n2mm")
 stretch_mode = 1
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="ColorRect" type="ColorRect" parent="." unique_id=365394058]
 modulate = Color(1, 1, 1, 0.854902)
 anchors_preset = -1
 anchor_left = 0.4
@@ -152,7 +152,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.890196, 0.780392, 0.65098, 1)
 
-[node name="AnimationContainer" type="Control" parent="."]
+[node name="AnimationContainer" type="Control" parent="." unique_id=1829721505]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -160,7 +160,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MainContainer" type="MarginContainer" parent="AnimationContainer"]
+[node name="MainContainer" type="MarginContainer" parent="AnimationContainer" unique_id=2139718464]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.25
@@ -173,21 +173,21 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 theme_override_constants/margin_top = 4
 
-[node name="Panel" type="Panel" parent="AnimationContainer/MainContainer"]
+[node name="Panel" type="Panel" parent="AnimationContainer/MainContainer" unique_id=735225551]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_830n4")
 
-[node name="VBox" type="VBoxContainer" parent="AnimationContainer/MainContainer"]
+[node name="VBox" type="VBoxContainer" parent="AnimationContainer/MainContainer" unique_id=1076926321]
 layout_mode = 2
 theme_override_constants/separation = 0
 alignment = 1
 
-[node name="HSeparator2" type="HSeparator" parent="AnimationContainer/MainContainer/VBox"]
+[node name="HSeparator2" type="HSeparator" parent="AnimationContainer/MainContainer/VBox" unique_id=1463577128]
 layout_mode = 2
 theme_override_constants/separation = 8
 theme_override_styles/separator = SubResource("StyleBoxEmpty_4qtpl")
 
-[node name="TitleLabel" type="Label" parent="AnimationContainer/MainContainer/VBox"]
+[node name="TitleLabel" type="Label" parent="AnimationContainer/MainContainer/VBox" unique_id=2076082290]
 custom_minimum_size = Vector2(0, 128)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.936798, 0.865842, 1)
@@ -199,138 +199,138 @@ text = "The Pulpsicle Stand"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SynapseRow" type="HBoxContainer" parent="AnimationContainer/MainContainer/VBox"]
+[node name="SynapseRow" type="HBoxContainer" parent="AnimationContainer/MainContainer/VBox" unique_id=269760320]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 32
 alignment = 1
 
-[node name="SynapseSlotNode" parent="AnimationContainer/MainContainer/VBox/SynapseRow" instance=ExtResource("4_ky7o8")]
+[node name="SynapseSlotNode" parent="AnimationContainer/MainContainer/VBox/SynapseRow" unique_id=1275775977 instance=ExtResource("4_ky7o8")]
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 6
-theme_override_styles/focus = ExtResource("5_ycri4")
-theme_override_styles/disabled = ExtResource("6_k06tx")
-theme_override_styles/hover_pressed = ExtResource("5_ycri4")
-theme_override_styles/hover = ExtResource("5_ycri4")
-theme_override_styles/pressed = ExtResource("5_ycri4")
 theme_override_styles/normal = ExtResource("7_cmugl")
+theme_override_styles/pressed = ExtResource("5_ycri4")
+theme_override_styles/hover = ExtResource("5_ycri4")
+theme_override_styles/hover_pressed = ExtResource("5_ycri4")
+theme_override_styles/disabled = ExtResource("6_k06tx")
+theme_override_styles/focus = ExtResource("5_ycri4")
 icon = ExtResource("5_1juo5")
 autowrap_mode = 0
 vertical_icon_alignment = 1
 
-[node name="ColorRect" type="TextureRect" parent="AnimationContainer/MainContainer/VBox/SynapseRow"]
+[node name="ColorRect" type="TextureRect" parent="AnimationContainer/MainContainer/VBox/SynapseRow" unique_id=977992208]
 custom_minimum_size = Vector2(640, 160)
 layout_mode = 2
 size_flags_horizontal = 4
 texture = ExtResource("6_2goil")
 
-[node name="HSeparator8" type="HSeparator" parent="AnimationContainer/MainContainer/VBox"]
+[node name="HSeparator8" type="HSeparator" parent="AnimationContainer/MainContainer/VBox" unique_id=1849705041]
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_4qtpl")
 
-[node name="PillarsContainer" type="HBoxContainer" parent="AnimationContainer/MainContainer/VBox"]
+[node name="PillarsContainer" type="HBoxContainer" parent="AnimationContainer/MainContainer/VBox" unique_id=2075820281]
 custom_minimum_size = Vector2(1080, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 alignment = 1
 
-[node name="ChromaScalesNode" parent="AnimationContainer/MainContainer/VBox/PillarsContainer" instance=ExtResource("4_ky7o8")]
+[node name="ChromaScalesNode" parent="AnimationContainer/MainContainer/VBox/PillarsContainer" unique_id=2123137558 instance=ExtResource("4_ky7o8")]
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 6
-theme_override_styles/focus = ExtResource("5_ycri4")
-theme_override_styles/disabled = ExtResource("6_k06tx")
-theme_override_styles/hover_pressed = ExtResource("5_ycri4")
-theme_override_styles/hover = ExtResource("5_ycri4")
-theme_override_styles/pressed = ExtResource("5_ycri4")
 theme_override_styles/normal = ExtResource("7_cmugl")
+theme_override_styles/pressed = ExtResource("5_ycri4")
+theme_override_styles/hover = ExtResource("5_ycri4")
+theme_override_styles/hover_pressed = ExtResource("5_ycri4")
+theme_override_styles/disabled = ExtResource("6_k06tx")
+theme_override_styles/focus = ExtResource("5_ycri4")
 icon = ExtResource("6_6w6tv")
 autowrap_mode = 0
 vertical_icon_alignment = 1
 
-[node name="ThemedTickersNode" parent="AnimationContainer/MainContainer/VBox/PillarsContainer" instance=ExtResource("4_ky7o8")]
+[node name="ThemedTickersNode" parent="AnimationContainer/MainContainer/VBox/PillarsContainer" unique_id=606483131 instance=ExtResource("4_ky7o8")]
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 6
-theme_override_styles/focus = ExtResource("5_ycri4")
-theme_override_styles/disabled = ExtResource("6_k06tx")
-theme_override_styles/hover_pressed = ExtResource("5_ycri4")
-theme_override_styles/hover = ExtResource("5_ycri4")
-theme_override_styles/pressed = ExtResource("5_ycri4")
 theme_override_styles/normal = ExtResource("7_cmugl")
+theme_override_styles/pressed = ExtResource("5_ycri4")
+theme_override_styles/hover = ExtResource("5_ycri4")
+theme_override_styles/hover_pressed = ExtResource("5_ycri4")
+theme_override_styles/disabled = ExtResource("6_k06tx")
+theme_override_styles/focus = ExtResource("5_ycri4")
 icon = ExtResource("12_hr8up")
 autowrap_mode = 0
 vertical_icon_alignment = 1
 
-[node name="TheGambitNode" parent="AnimationContainer/MainContainer/VBox/PillarsContainer" instance=ExtResource("4_ky7o8")]
+[node name="TheGambitNode" parent="AnimationContainer/MainContainer/VBox/PillarsContainer" unique_id=1713242146 instance=ExtResource("4_ky7o8")]
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 6
-theme_override_styles/focus = ExtResource("5_ycri4")
-theme_override_styles/disabled = ExtResource("6_k06tx")
-theme_override_styles/hover_pressed = ExtResource("5_ycri4")
-theme_override_styles/hover = ExtResource("5_ycri4")
-theme_override_styles/pressed = ExtResource("5_ycri4")
 theme_override_styles/normal = ExtResource("7_cmugl")
+theme_override_styles/pressed = ExtResource("5_ycri4")
+theme_override_styles/hover = ExtResource("5_ycri4")
+theme_override_styles/hover_pressed = ExtResource("5_ycri4")
+theme_override_styles/disabled = ExtResource("6_k06tx")
+theme_override_styles/focus = ExtResource("5_ycri4")
 text = "change"
 icon = ExtResource("13_qwxgx")
 autowrap_mode = 0
 vertical_icon_alignment = 1
 
-[node name="FourLeafCloverNode" parent="AnimationContainer/MainContainer/VBox/PillarsContainer" instance=ExtResource("4_ky7o8")]
+[node name="FourLeafCloverNode" parent="AnimationContainer/MainContainer/VBox/PillarsContainer" unique_id=799302763 instance=ExtResource("4_ky7o8")]
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 6
-theme_override_styles/focus = ExtResource("5_ycri4")
-theme_override_styles/disabled = ExtResource("6_k06tx")
-theme_override_styles/hover_pressed = ExtResource("5_ycri4")
-theme_override_styles/hover = ExtResource("5_ycri4")
-theme_override_styles/pressed = ExtResource("5_ycri4")
 theme_override_styles/normal = ExtResource("7_cmugl")
+theme_override_styles/pressed = ExtResource("5_ycri4")
+theme_override_styles/hover = ExtResource("5_ycri4")
+theme_override_styles/hover_pressed = ExtResource("5_ycri4")
+theme_override_styles/disabled = ExtResource("6_k06tx")
+theme_override_styles/focus = ExtResource("5_ycri4")
 icon = ExtResource("14_6na3d")
 autowrap_mode = 0
 vertical_icon_alignment = 1
 
-[node name="CompoundInterestNode" parent="AnimationContainer/MainContainer/VBox/PillarsContainer" instance=ExtResource("4_ky7o8")]
+[node name="CompoundInterestNode" parent="AnimationContainer/MainContainer/VBox/PillarsContainer" unique_id=1669316302 instance=ExtResource("4_ky7o8")]
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 6
-theme_override_styles/focus = ExtResource("5_ycri4")
-theme_override_styles/disabled = ExtResource("6_k06tx")
-theme_override_styles/hover_pressed = ExtResource("5_ycri4")
-theme_override_styles/hover = ExtResource("5_ycri4")
-theme_override_styles/pressed = ExtResource("5_ycri4")
 theme_override_styles/normal = ExtResource("7_cmugl")
+theme_override_styles/pressed = ExtResource("5_ycri4")
+theme_override_styles/hover = ExtResource("5_ycri4")
+theme_override_styles/hover_pressed = ExtResource("5_ycri4")
+theme_override_styles/disabled = ExtResource("6_k06tx")
+theme_override_styles/focus = ExtResource("5_ycri4")
 icon = ExtResource("15_8tvup")
 autowrap_mode = 0
 vertical_icon_alignment = 1
 
-[node name="HSeparator4" type="HSeparator" parent="AnimationContainer/MainContainer/VBox"]
+[node name="HSeparator4" type="HSeparator" parent="AnimationContainer/MainContainer/VBox" unique_id=303223039]
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_4qtpl")
 
-[node name="HSeparator9" type="HSeparator" parent="AnimationContainer/MainContainer/VBox"]
+[node name="HSeparator9" type="HSeparator" parent="AnimationContainer/MainContainer/VBox" unique_id=631962536]
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_4qtpl")
 
-[node name="RouletteContainer" type="VBoxContainer" parent="AnimationContainer/MainContainer/VBox"]
+[node name="RouletteContainer" type="VBoxContainer" parent="AnimationContainer/MainContainer/VBox" unique_id=308676710]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 theme_override_constants/separation = 16
 
-[node name="RouletteTitle" type="Label" parent="AnimationContainer/MainContainer/VBox/RouletteContainer"]
+[node name="RouletteTitle" type="Label" parent="AnimationContainer/MainContainer/VBox/RouletteContainer" unique_id=1127217675]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.992157, 0.960784, 0.901961, 1)
 theme_override_colors/font_outline_color = Color(1, 0.298098, 0.253889, 1)
@@ -342,7 +342,7 @@ text = "Today's Special:"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="RotatingItemRow" type="HBoxContainer" parent="AnimationContainer/MainContainer/VBox/RouletteContainer"]
+[node name="RotatingItemRow" type="HBoxContainer" parent="AnimationContainer/MainContainer/VBox/RouletteContainer" unique_id=636951706]
 custom_minimum_size = Vector2(960, 0)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -350,34 +350,34 @@ size_flags_vertical = 4
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="RotatingItemNode" parent="AnimationContainer/MainContainer/VBox/RouletteContainer/RotatingItemRow" instance=ExtResource("4_ky7o8")]
+[node name="RotatingItemNode" parent="AnimationContainer/MainContainer/VBox/RouletteContainer/RotatingItemRow" unique_id=863604007 instance=ExtResource("4_ky7o8")]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
-theme_override_styles/focus = ExtResource("5_ycri4")
-theme_override_styles/disabled = ExtResource("6_k06tx")
-theme_override_styles/hover_pressed = ExtResource("5_ycri4")
-theme_override_styles/hover = ExtResource("5_ycri4")
-theme_override_styles/pressed = ExtResource("5_ycri4")
 theme_override_styles/normal = ExtResource("7_cmugl")
+theme_override_styles/pressed = ExtResource("5_ycri4")
+theme_override_styles/hover = ExtResource("5_ycri4")
+theme_override_styles/hover_pressed = ExtResource("5_ycri4")
+theme_override_styles/disabled = ExtResource("6_k06tx")
+theme_override_styles/focus = ExtResource("5_ycri4")
 icon = ExtResource("12_hr8up")
 autowrap_mode = 0
 vertical_icon_alignment = 1
 
-[node name="VBoxContainer" type="VBoxContainer" parent="AnimationContainer/MainContainer/VBox/RouletteContainer/RotatingItemRow"]
+[node name="VBoxContainer" type="VBoxContainer" parent="AnimationContainer/MainContainer/VBox/RouletteContainer/RotatingItemRow" unique_id=109853575]
 layout_mode = 2
 alignment = 1
 
-[node name="RerollCostLabel" type="RichTextLabel" parent="AnimationContainer/MainContainer/VBox/RouletteContainer/RotatingItemRow/VBoxContainer"]
+[node name="RerollCostLabel" type="RichTextLabel" parent="AnimationContainer/MainContainer/VBox/RouletteContainer/RotatingItemRow/VBoxContainer" unique_id=1781187200]
 custom_minimum_size = Vector2(128, 64)
 layout_mode = 2
 theme_override_colors/default_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_constants/shadow_offset_y = 3
-theme_override_constants/shadow_offset_x = -2
 theme_override_constants/shadow_outline_size = 3
+theme_override_constants/shadow_offset_x = -2
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 8
 theme_override_fonts/normal_font = ExtResource("3_4da1l")
 theme_override_font_sizes/normal_font_size = 20
 text = "1000000
@@ -385,32 +385,32 @@ mg"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="RerollButton" type="Button" parent="AnimationContainer/MainContainer/VBox/RouletteContainer/RotatingItemRow/VBoxContainer"]
+[node name="RerollButton" type="Button" parent="AnimationContainer/MainContainer/VBox/RouletteContainer/RotatingItemRow/VBoxContainer" unique_id=480926183]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 focus_mode = 0
-theme_override_styles/focus = SubResource("StyleBoxFlat_qwxgx")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_8tvup")
-theme_override_styles/hover = SubResource("StyleBoxFlat_5y0h1")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_imelw")
 theme_override_styles/normal = SubResource("StyleBoxFlat_4mq75")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_imelw")
+theme_override_styles/hover = SubResource("StyleBoxFlat_5y0h1")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_8tvup")
+theme_override_styles/focus = SubResource("StyleBoxFlat_qwxgx")
 icon = ExtResource("16_ycri4")
 expand_icon = true
 
-[node name="NewGameSPlusButton" type="Button" parent="AnimationContainer/MainContainer/VBox/RouletteContainer/RotatingItemRow"]
+[node name="NewGameSPlusButton" type="Button" parent="AnimationContainer/MainContainer/VBox/RouletteContainer/RotatingItemRow" unique_id=987958268]
 visible = false
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
-theme_override_colors/font_disabled_color = Color(0, 1, 0, 1)
-theme_override_colors/font_hover_pressed_color = Color(0, 1, 0, 1)
-theme_override_colors/font_hover_color = Color(0, 1, 0, 1)
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_colors/font_focus_color = Color(0, 1, 0, 1)
 theme_override_colors/font_pressed_color = Color(0, 1, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 1, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 1, 0, 1)
+theme_override_colors/font_disabled_color = Color(0, 1, 0, 1)
 theme_override_fonts/font = ExtResource("3_4da1l")
 text = "new game s+"
 icon = ExtResource("14_k06tx")
@@ -418,46 +418,46 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="SkipGardenButton" type="Button" parent="AnimationContainer/MainContainer/VBox/RouletteContainer/RotatingItemRow"]
+[node name="SkipGardenButton" type="Button" parent="AnimationContainer/MainContainer/VBox/RouletteContainer/RotatingItemRow" unique_id=1512362781]
 visible = false
 custom_minimum_size = Vector2(192, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_colors/font_disabled_color = Color(1.39579e-06, 0.453443, 0.594383, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.223529, 0.788235, 1, 1)
-theme_override_colors/font_hover_color = Color(0.223529, 0.788235, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_colors/font_color = Color(0.225337, 0.789171, 1, 1)
 theme_override_colors/font_focus_color = Color(0.223529, 0.788235, 1, 1)
 theme_override_colors/font_pressed_color = Color(0.223529, 0.788235, 1, 1)
+theme_override_colors/font_hover_color = Color(0.223529, 0.788235, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.223529, 0.788235, 1, 1)
+theme_override_colors/font_disabled_color = Color(1.39579e-06, 0.453443, 0.594383, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 12
 theme_override_constants/line_spacing = 6
 theme_override_fonts/font = ExtResource("3_4da1l")
 theme_override_font_sizes/font_size = 24
-theme_override_styles/focus = ExtResource("4_4da1l")
-theme_override_styles/disabled = ExtResource("5_7hsrk")
-theme_override_styles/hover_pressed = ExtResource("4_4da1l")
-theme_override_styles/hover = ExtResource("4_4da1l")
-theme_override_styles/pressed = ExtResource("4_4da1l")
 theme_override_styles/normal = ExtResource("6_7gmkh")
+theme_override_styles/pressed = ExtResource("4_4da1l")
+theme_override_styles/hover = ExtResource("4_4da1l")
+theme_override_styles/hover_pressed = ExtResource("4_4da1l")
+theme_override_styles/disabled = ExtResource("5_7hsrk")
+theme_override_styles/focus = ExtResource("4_4da1l")
 text = "Fast
 Track
 Skip"
 
-[node name="HSeparator5" type="HSeparator" parent="AnimationContainer/MainContainer/VBox"]
+[node name="HSeparator5" type="HSeparator" parent="AnimationContainer/MainContainer/VBox" unique_id=801889409]
 layout_mode = 2
 theme_override_constants/separation = 64
 theme_override_styles/separator = SubResource("StyleBoxEmpty_4qtpl")
 
-[node name="BottomPanel" type="PanelContainer" parent="AnimationContainer/MainContainer/VBox"]
+[node name="BottomPanel" type="PanelContainer" parent="AnimationContainer/MainContainer/VBox" unique_id=1647698905]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6na3d")
 
-[node name="BottomHBox" type="HBoxContainer" parent="AnimationContainer/MainContainer/VBox/BottomPanel"]
+[node name="BottomHBox" type="HBoxContainer" parent="AnimationContainer/MainContainer/VBox/BottomPanel" unique_id=1733894752]
 layout_mode = 2
 alignment = 1
 
-[node name="PulpIconL" type="TextureRect" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox"]
+[node name="PulpIconL" type="TextureRect" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox" unique_id=544075720]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -465,7 +465,7 @@ size_flags_vertical = 4
 texture = ExtResource("21_hr8up")
 expand_mode = 1
 
-[node name="CurrentPulpLabel" type="Label" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox"]
+[node name="CurrentPulpLabel" type="Label" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox" unique_id=1793842378]
 custom_minimum_size = Vector2(160, 64)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -482,7 +482,7 @@ text = "15000 mg"
 horizontal_alignment = 1
 vertical_alignment = 2
 
-[node name="PulpIconR" type="TextureRect" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox"]
+[node name="PulpIconR" type="TextureRect" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox" unique_id=1895445660]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -490,41 +490,41 @@ size_flags_vertical = 4
 texture = ExtResource("21_hr8up")
 expand_mode = 1
 
-[node name="VSeparator" type="VSeparator" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox"]
+[node name="VSeparator" type="VSeparator" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox" unique_id=1330973495]
 layout_mode = 2
 theme_override_constants/separation = 48
 theme_override_styles/separator = SubResource("StyleBoxEmpty_hr8up")
 
-[node name="ContinueButton" type="Button" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox"]
+[node name="ContinueButton" type="Button" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox" unique_id=1738722623]
 custom_minimum_size = Vector2(256, 104)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_colors/font_disabled_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 12
 theme_override_fonts/font = ExtResource("3_4da1l")
 theme_override_font_sizes/font_size = 32
-theme_override_styles/focus = ExtResource("7_cy6vt")
-theme_override_styles/disabled = ExtResource("5_7gmkh")
-theme_override_styles/hover_pressed = ExtResource("7_cy6vt")
-theme_override_styles/hover = ExtResource("7_cy6vt")
-theme_override_styles/pressed = ExtResource("7_cy6vt")
 theme_override_styles/normal = ExtResource("8_b641q")
+theme_override_styles/pressed = ExtResource("7_cy6vt")
+theme_override_styles/hover = ExtResource("7_cy6vt")
+theme_override_styles/hover_pressed = ExtResource("7_cy6vt")
+theme_override_styles/disabled = ExtResource("5_7gmkh")
+theme_override_styles/focus = ExtResource("7_cy6vt")
 text = "Continue
 "
 
-[node name="VSeparator2" type="VSeparator" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox"]
+[node name="VSeparator2" type="VSeparator" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox" unique_id=1789556693]
 layout_mode = 2
 theme_override_constants/separation = 48
 theme_override_styles/separator = SubResource("StyleBoxEmpty_hr8up")
 
-[node name="JuiceIconL" type="TextureRect" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox"]
+[node name="JuiceIconL" type="TextureRect" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox" unique_id=1843508341]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -532,7 +532,7 @@ size_flags_vertical = 4
 texture = ExtResource("25_qwxgx")
 expand_mode = 1
 
-[node name="CurrentJuiceLabel" type="Label" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox"]
+[node name="CurrentJuiceLabel" type="Label" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox" unique_id=1853169242]
 custom_minimum_size = Vector2(160, 64)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -549,7 +549,7 @@ text = "200 L"
 horizontal_alignment = 1
 vertical_alignment = 2
 
-[node name="JuiceIconR" type="TextureRect" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox"]
+[node name="JuiceIconR" type="TextureRect" parent="AnimationContainer/MainContainer/VBox/BottomPanel/BottomHBox" unique_id=109390557]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -557,16 +557,16 @@ size_flags_vertical = 4
 texture = ExtResource("25_qwxgx")
 expand_mode = 1
 
-[node name="HSeparator6" type="HSeparator" parent="AnimationContainer/MainContainer/VBox"]
+[node name="HSeparator6" type="HSeparator" parent="AnimationContainer/MainContainer/VBox" unique_id=1652526835]
 layout_mode = 2
 theme_override_constants/separation = 16
 theme_override_styles/separator = SubResource("StyleBoxEmpty_4qtpl")
 
-[node name="DescriptionDelayTimer" type="Timer" parent="."]
+[node name="DescriptionDelayTimer" type="Timer" parent="." unique_id=18433598]
 wait_time = 0.1
 one_shot = true
 
-[node name="PanelControl" type="Control" parent="."]
+[node name="PanelControl" type="Control" parent="." unique_id=612110519]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -575,7 +575,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="DescriptionPanel" parent="PanelControl" instance=ExtResource("12_p3c4b")]
+[node name="DescriptionPanel" parent="PanelControl" unique_id=1807512092 instance=ExtResource("12_p3c4b")]
 visible = false
 layout_mode = 1
 offset_left = -270.0

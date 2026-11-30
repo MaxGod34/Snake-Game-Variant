@@ -4,72 +4,50 @@ extends Control
 #--- DEBUGGING ---
 @onready var debug_panel = $DebugPanel
 
+
+@onready var loadout_display_panel = $MarginContainer/MainLayout/LoadoutDisplayPanel
+@onready var begin_run_button: Button = $MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/BeginRunButton
+@onready var exit_button: Button = $MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/ExitButton
+@onready var class_artwork: TextureRect = $MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol/ClassArtworkFrame/ClassArtwork
+@onready var class_artwork_frame: PanelContainer = $MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol/ClassArtworkFrame
+@onready var class_name_label = $MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol/ClassNameLabel
+@onready var class_description_label = $MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2/ClassDescriptionLabel
+@onready var class_tier_indicators = $MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2/IndicatorContainer
+@onready var difficulty_dial = $MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/DifficultyDial
+
 @onready var tooltip_panel = $DescriptionPanel
 @onready var tooltip_timer: Timer = $TooltipTimer
 
 var hovered_type: String = ""
 var hovered_key: String = ""
 
-# --- NODE REFERENCES ---
-# We'll get references to our main panels and the "Begin Run" button.
-@onready var loadout_display_panel = $MarginContainer/MainLayout/LoadoutDisplayPanel
-@onready var begin_run_button = $MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/ButtonRow/BeginRunButton
-@onready var exit_button = $MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/ButtonRow/ExitButton
-@onready var class_artwork = $MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/ClassTopRow/ClassInfoCol/ClassArtwork
-@onready var class_name_label = $MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/ClassTopRow/ClassInfoCol/ClassNameLabel
-@onready var class_description_label = $MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/ClassTopRow/ClassDescriptionLabel
-@onready var difficulty_name_label = $MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/DifficultyNameLabel
-@onready var difficulty_description_label = $MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer/DifficultyDescriptionLabel
-
-
-# This dictionary will store a reference to every single class node.
 var class_nodes: Dictionary = {}
-
 var difficulty_nodes: Dictionary = {}
 
-
-# These variables will store the player's current choices.
 var selected_class_key: String = ""
 var selected_difficulty_key: String = ""
 
 func _ready():
-	# When the screen is ready, we build our node dictionary and connect the signals.
 	_build_class_node_dictionary()
 	_connect_all_class_nodes()
-	_build_difficulty_node_dictionary()
-	_connect_all_difficulty_nodes()
+	difficulty_dial.tier_changed.connect(_on_difficulty_tier_changed)
 	begin_run_button.pressed.connect(_on_begin_run_button_pressed)
 	exit_button.pressed.connect(_on_exit_button_pressed)
-	#---debug panel---
+
+	# --- Debug Panel ---
 	debug_panel.get_node("VBoxContainer/UnlockNextTierButton").pressed.connect(_on_debug_unlock_next_pact)
 	debug_panel.get_node("VBoxContainer/ResetSaveButton").pressed.connect(_on_debug_reset_save)
-	# We'll also want to update the display to its initial state.
-	update_all_displays()
+
 	tooltip_panel.visible = false
 	tooltip_timer.timeout.connect(_on_tooltip_timer_timeout)
+
+	# Default to Mulligan and sync both the dial and the loadout display
+	_on_class_node_pressed("Mulligan")
 
 func _unhandled_input(event: InputEvent):
 	if event.is_action_pressed("ui_F1"):
 		debug_panel.visible = not debug_panel.visible
 
-
-func _build_difficulty_node_dictionary():
-	difficulty_nodes.clear()
-	var diff_row = $MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/TierRow
-	for i in range(0, 10):
-		var tier_key = "Tier %d" % i
-		var node = diff_row.find_child("Tier%dNode" % i, true, false)
-		if is_instance_valid(node):
-			difficulty_nodes[tier_key] = node
-		else:
-			print_debug("Warning: Could not find difficulty node: Tier%dNode" % i)
-		
-	
-func _connect_all_difficulty_nodes():
-	for pact_key in difficulty_nodes:
-		var node = difficulty_nodes[pact_key]
-		if is_instance_valid(node):
-			node.pressed.connect(_on_difficulty_node_pressed.bind(pact_key))
 
 
 
@@ -94,48 +72,28 @@ func _connect_all_class_nodes():
 			node.mouse_entered.connect(_on_node_mouse_entered.bind("class", class_key))
 			node.mouse_exited.connect(_on_node_mouse_exited)
 
-
 func update_all_displays():
 	update_class_roster()
-	update_difficulty_pacts()
 	update_loadout_display()
 	begin_run_button.disabled = (selected_class_key == "" or selected_difficulty_key == "")
+
 
 func update_class_roster():
 	for class_key in class_nodes:
 		var node = class_nodes[class_key]
 		var class_data = GameManager.class_data[class_key]
 		var is_unlocked = class_key in SaveManager.save_data.unlocked_classes
+		var icon_tex: Texture2D = load(class_data.icon_path) if ResourceLoader.exists(class_data.icon_path) else placeholder_icon
+		var highest_tier: int = GameManager.get_highest_tier_beaten(class_key)
 
-		# We now get the icon path directly from the data.
-		if ResourceLoader.exists(class_data.icon_path):
-			node.icon = load(class_data.icon_path)
-		var dot_container = node.get_node_or_null("IndicatorContainer")
-		dot_container.visible = false
-		# We can use our UpgradeNode's update function for this!
-		# We'll use a special theme color to show selection.
-		var stylebox = StyleBoxFlat.new()
-		stylebox.set_border_width_all(4)
-		stylebox.bg_color = Color(0, 0, 0, 0)
-		if class_key == selected_class_key:
-			stylebox.border_color = Color.DEEP_SKY_BLUE
-		else:
-			stylebox.border_color = Color.TRANSPARENT # No border if not selected
-		node.add_theme_stylebox_override("normal", stylebox)
-		
-		# Dim the icon if it's locked
-		node.disabled = not is_unlocked
-		if not is_unlocked:
-			node.modulate = Color.DARK_GRAY
-		else:
-			node.modulate = Color.WHITE
+		node.display_class_node(icon_tex, is_unlocked, class_key == selected_class_key, highest_tier)
+
 
 func _on_class_node_pressed(class_key: String):
-	print("Player selected class: ", class_key)
-	# Set the new selected class.
 	selected_class_key = class_key
-	selected_difficulty_key = ""
-	# And immediately update all the displays to reflect the change.
+	GameManager.chosen_class = class_key
+	difficulty_dial.sync_to_class(class_key)
+	selected_difficulty_key = GameManager.chosen_difficulty
 	update_all_displays()
 
 func update_loadout_display():
@@ -143,8 +101,8 @@ func update_loadout_display():
 		class_name_label.text = "Select a Class"
 		class_description_label.text = "Choose your path for this run."
 		class_artwork.texture = placeholder_icon
-		difficulty_name_label.text = "Select a Tier"
-		difficulty_description_label.text = "Choose a class first."
+		_update_class_artwork_frame(-1)
+		_update_class_tier_badges(-1)
 		return
 
 	var class_data = GameManager.class_data.get(selected_class_key)
@@ -152,7 +110,6 @@ func update_loadout_display():
 		class_name_label.text = class_data.display_name
 		class_description_label.text = _format_class_loadout(class_data)
 
-		# Use custom artwork if it exists, otherwise fall back to the class icon
 		if class_data.artwork_path != "" and ResourceLoader.exists(class_data.artwork_path):
 			class_artwork.texture = load(class_data.artwork_path)
 		elif class_data.icon_path != "" and ResourceLoader.exists(class_data.icon_path):
@@ -160,14 +117,70 @@ func update_loadout_display():
 		else:
 			class_artwork.texture = placeholder_icon
 
-	if selected_difficulty_key == "":
-		difficulty_name_label.text = "Select a Tier"
-		difficulty_description_label.text = "Choose your challenge for this run."
+	var highest_beaten: int = GameManager.get_highest_tier_beaten(selected_class_key)
+	_update_class_artwork_frame(highest_beaten)
+	_update_class_tier_badges(highest_beaten)
+
+func _update_class_artwork_frame(highest_beaten: int) -> void:
+	if not is_instance_valid(class_artwork_frame):
+		return
+
+	var style := StyleBoxTexture.new()
+	style = preload("res://Scenes/Menus/block_frame_panel.tres")
+	#style.set_corner_radius_all(0)
+	#style.set_content_margin_all(0)
+	#style.set_expand_margin_all(64)
+	#style.border_color = Color.BLACK
+	#style.set_border_width_all(32)
+	#style.border_blend = true
+
+	if highest_beaten < 0:
+		var zero_color := DifficultyDial.TIER_COLORS[0]
+		# Unbeaten: muted starter frame
+		#style.border_color = zero_color
+		style.modulate_color = zero_color
+		#style.set_border_width_all(4)
+	elif highest_beaten >= GameManager.MAX_DIFFICULTY_TIER:
+		# T7 (Juice Box Hero): thick gold champion frame with warm inner glow
+		var gold: Color = DifficultyDial.TIER_COLORS[7]
+		#style.border_color = gold
+		style.modulate_color = gold
+		#style.set_border_width_all(8)
 	else:
-		var diff_data = GameManager.difficulty_data.get(selected_difficulty_key)
-		if diff_data:
-			difficulty_name_label.text = "T%d: %s" % [diff_data.tier, diff_data.display_name]
-			difficulty_description_label.text = _format_stacked_modifiers(diff_data.tier)
+		# T0 (White Belt) through T6: tier-matched border + subtle tint
+		var tier_color: Color = DifficultyDial.TIER_COLORS.get(highest_beaten, Color.WHITE)
+		#style.border_color = tier_color
+		style.modulate_color = tier_color
+		#style.set_border_width_all(6)
+
+	class_artwork_frame.add_theme_stylebox_override("panel", style)
+
+func _update_class_tier_badges(highest_beaten: int) -> void:
+	if not is_instance_valid(class_tier_indicators):
+		return
+
+	# Auto-populate the 8 TextureRects if the container is empty; otherwise reuse your placed children
+	if class_tier_indicators.get_child_count() == 0:
+		for t in range(8):
+			var badge := TextureRect.new()
+			badge.custom_minimum_size = Vector2(24, 24)
+			badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			var diff_data := GameManager.get_difficulty_for_tier(t)
+			if diff_data and diff_data.icon_path != "" and ResourceLoader.exists(diff_data.icon_path):
+				badge.texture = load(diff_data.icon_path)
+			class_tier_indicators.add_child(badge)
+
+	var count := mini(8, class_tier_indicators.get_child_count())
+	for t in range(count):
+		var badge := class_tier_indicators.get_child(t) as Control
+		if not is_instance_valid(badge):
+			continue
+		if t <= highest_beaten:
+			badge.modulate = DifficultyDial.TIER_COLORS.get(t, Color.WHITE)
+		else:
+			badge.modulate = Color(0.25, 0.25, 0.25, 0.55)
+
 			
 
 func _format_stacked_modifiers(max_tier: int) -> String:
@@ -273,50 +286,6 @@ func _on_difficulty_node_pressed(pact_key: String):
 func _on_exit_button_pressed():
 	SceneTransition.transition_to("res://Scenes/Menus/main_menu.tscn")
 
-func _on_begin_run_button_pressed():
-	# safety check to make sure both a class and difficulty are selected.
-	if selected_class_key == "" or selected_difficulty_key == "":
-		print("ERROR: Cannot start run without a class and difficulty selected.")
-		print("-1 FOCUS!")
-		return
-
-	print("Starting run with Class: %s and Difficulty: %s" % [selected_class_key, selected_difficulty_key])
-	
-	# --- THIS IS THE MOST IMPORTANT PART ---
-	# set the chosen class and difficulty in GameManager
-	GameManager.chosen_class = selected_class_key
-	GameManager.chosen_difficulty = selected_difficulty_key
-	GameManager.start_game()
-	#    Now that the choices are locked in, we call the master start_game function.
-	#    GameManager will handle the rest, including applying all the modifiers
-	#    and transitioning to the main game scene.
-	
-
-func _on_debug_unlock_next_pact():
-	if selected_class_key == "": return
-	var progress = SaveManager.get_progress_for_class(selected_class_key)
-	var cleared: Array = progress.get("cleared_tiers", [])
-	for t in range(0, 10):
-		if not (t in cleared):
-			cleared.append(t)
-			break
-	progress["cleared_tiers"] = cleared
-	SaveManager.save_game()
-	update_all_displays()
-
-func _on_debug_complete_seals():
-	if selected_class_key == "": return
-	var progress = SaveManager.get_progress_for_class(selected_class_key)
-	progress.seals_broken = ["Trial of the Harvest", "Trial of the Core", "Trial of the Redline"]
-	SaveManager.save_game()
-	update_all_displays()
-
-func _on_debug_unlock_next_cursed_pact():
-	if selected_class_key == "": return
-	var progress = SaveManager.get_progress_for_class(selected_class_key)
-	progress.highest_cursed_pact_completed += 1
-	SaveManager.save_game()
-	update_all_displays()
 
 func _on_debug_reset_save():
 	SaveManager.reset_save_data()
@@ -362,4 +331,29 @@ func _on_tooltip_timer_timeout() -> void:
 		#20,
 		#viewport_size.y - description_panel.size.y - 20
 	#)description_panel.visible = true
-	tooltip_panel.visible = true
+	tooltip_panel.visible = false ##CHANGE BACK IF YOU WANT TOOLTIP LOADOUT
+
+
+func _on_difficulty_tier_changed(_new_tier: int, _diff_data: DifficultyData) -> void:
+	selected_difficulty_key = GameManager.chosen_difficulty
+	begin_run_button.disabled = (selected_class_key == "" or selected_difficulty_key == "")
+
+func _on_begin_run_button_pressed():
+	if selected_class_key == "" or selected_difficulty_key == "":
+		return
+
+	GameManager.chosen_class = selected_class_key
+	GameManager.chosen_difficulty = selected_difficulty_key
+	GameManager.start_game()
+
+func _on_debug_unlock_next_pact():
+	if selected_class_key == "":
+		return
+	var current_best := GameManager.get_highest_tier_beaten(selected_class_key)
+	if current_best < GameManager.MAX_DIFFICULTY_TIER:
+		if not SaveManager.save_data.has("class_highest_tier_beaten"):
+			SaveManager.save_data["class_highest_tier_beaten"] = {}
+		SaveManager.save_data["class_highest_tier_beaten"][selected_class_key] = current_best + 1
+		SaveManager.save_game()
+		difficulty_dial.sync_to_class(selected_class_key)
+		update_all_displays()

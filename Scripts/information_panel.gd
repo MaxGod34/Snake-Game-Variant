@@ -3,14 +3,13 @@ extends PanelContainer
 # --- NODE REFERENCES ---
 # Get references to all the labels and containers we need to update.
 # Make sure these paths match THIS scene tree exactly!
-@onready var run_timer_label = $HBoxContainer/GardenDataContainer/GardenStatus/UIRow/RunTimerLabel
-@onready var combo_window_label = $HBoxContainer/GardenDataContainer/FrenzyMeter/ComboWindowLabel
-@onready var combo_counter_label = $HBoxContainer/GardenDataContainer/FrenzyMeter/ComboCounterLabel
-@onready var frenzy_meter_container = $HBoxContainer/GardenDataContainer/FrenzyMeter
-@onready var garden_name_label = $HBoxContainer/GardenDataContainer/GardenStatus/GardenNameLabel
-@onready var garden_goal_label = $HBoxContainer/GardenDataContainer/GardenStatus/UIRow/GardenGoalLabel
-@onready var gps_graph = $HBoxContainer/GardenDataContainer/GPSTracker/GraphLine
-@onready var gps_label = $HBoxContainer/GardenDataContainer/GPSTracker/GPS
+@onready var run_timer_label = $VBoxMain/GardenDataContainer/GardenStatus/RunTimerLabel
+@onready var combo_window_label = $VBoxMain/ComboMeter/ComboWindowLabel
+@onready var combo_counter_label = $VBoxMain/ComboMeter/ComboCounterLabel
+@onready var frenzy_meter_container = $VBoxMain/ComboMeter
+@onready var garden_name_label = $VBoxMain/GardenDataContainer/GardenStatus/GardenNameLabel
+@onready var gps_graph = $VBoxMain/GardenDataContainer/GPSTracker/GraphLine
+@onready var gps_label = $VBoxMain/GardenDataContainer/GPSTracker/GPS
 
 
 
@@ -75,11 +74,6 @@ func update_display(data: Dictionary):
 	else:
 		frenzy_meter_container.visible = false
 
-		
-	# --- Update Garden Status ---
-	garden_name_label.text = "%s (Garden %s)" % [data["garden_name"], data["garden_number"]]
-	var goal_text = "%s / %s <- Goal" % [data["current_score"], data["garden_goal"]]
-	garden_goal_label.text = goal_text
 	
 	
 	

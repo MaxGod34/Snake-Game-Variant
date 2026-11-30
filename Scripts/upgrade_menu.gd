@@ -18,8 +18,7 @@ var current_hoard_guess: int = 1
 
 # === UI References ===
 # -- Top-Level UI --
-@onready var top_tabs = $CenterContainer/PanelContainer/VBoxContainer/TopTabs
-@onready var description_label = $DescriptionText
+@onready var top_tabs = $CenterContainer/PanelContainer/VBoxMain/TopTabs
 @onready var description_panel = $PanelControl/DescriptionPanel
 @onready var juice_label = $BottomPanel/BottomRowHBox/BottomJuiceLabel
 @onready var pulp_label = $BottomPanel/BottomRowHBox/BottomPulpLabel
@@ -27,9 +26,9 @@ var current_hoard_guess: int = 1
 @onready var description_delay_timer = $DescriptionDelayTimer
 
 # -- Stats Panel --
-@onready var stats_panel = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/Stats/VBoxContainer/StatsHBox
-@onready var side_stats_panel = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/Stats/VBoxContainer/MainRow/LevelUpStatsContainer/VBoxStats
-@onready var pulp_loot_grid: GridContainer = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/Stats/VBoxContainer/MainRow/ScrollContainer/PulpLootGrid
+@onready var stats_panel = $CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/StatsHBOX
+@onready var side_stats_panel = $CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats
+@onready var pulp_loot_grid: GridContainer = $CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/ScrollContainer/PulpLootGrid
 
 # -- Ticker Labels --
 @onready var headline_label_a = $TickerPanel/TickerContainer/HeadlineStage/TopTickerLabelA
@@ -40,33 +39,16 @@ var current_hoard_guess: int = 1
 
 # === Snake Eyes UI ===
 # -- Snake Coin Wager --
-@onready var snake_coin_wager_slider = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/SnakeCoinContainer/WagerInputRow2/SnakeCoinSlider
-@onready var snake_coin_heads_button = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/SnakeCoinContainer/WagerInputRow/CallHeadsButton
-@onready var snake_coin_tails_button = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/SnakeCoinContainer/WagerInputRow/CallTailsButton
+@onready var snake_coin_wager_slider = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer/WagerInputRow2/SnakeCoinSlider
+@onready var snake_coin_heads_button = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer/WagerInputRow/CallHeadsButton
+@onready var snake_coin_tails_button = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer/WagerInputRow/CallTailsButton
 
 # -- Dice Wager --
-@onready var dice_wager_slider = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer/HouseSpecialRow/HouseSpecialSlider
-@onready var dice_roll_button = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer/GuessRow/RollDiceButton
-@onready var dice_guess_label = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer/GuessRow/GuessLabel
-
-
-
-# === Block Market UI ===
-@onready var orange_block_label = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/OrangeBlockRow/OrangeBlockLabel
-@onready var buy_orange_block_button = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/OrangeBlockRow/BuyShareOrangeButton
-@onready var sell_orange_block_button = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/OrangeBlockRow/SellShareOrangeButton
-
-@onready var apple_block_label = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/AppleBlockRow/AppleBlockLabel
-@onready var buy_apple_block_button = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/AppleBlockRow/BuyShareAppleButton
-@onready var sell_apple_block_button = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/AppleBlockRow/SellShareAppleButton
-
-@onready var light_pulp_block_label = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/LightPulpRow/LightPulpLabel
-@onready var buy_light_block_button = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/LightPulpRow/BuyLightPulpShareButton
-@onready var sell_light_block_button = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/LightPulpRow/SellShareLightButton
-
-@onready var extra_pulp_block_label = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/ExtraPulpRow/ExtraPulpLabel
-@onready var buy_extra_block_button = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/ExtraPulpRow/BuyExtraPulpShareButton
-@onready var sell_extra_block_button = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/RightColumn/BlockMarketContainer/ExtraPulpRow/SellSharePulpButton
+@onready var dice_wager_slider = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer/HouseSpecialRow/HouseSpecialSlider
+@onready var dice_roll_button = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer/GuessRow/RollDiceButton
+@onready var dice_guess_label = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer/GuessRow/HBoxContainer/GuessLabel
+@onready var dice_left_btn = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer/GuessRow/HBoxContainer/LeftArrowButton
+@onready var dice_right_btn = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/HouseSpecialContainer/GuessRow/HBoxContainer/RightArrowButton
 
 
 # === Data: Upgrade UI & Tabs ===
@@ -93,7 +75,7 @@ var headlines = [ # Add pools for defcon 1-5 with 5 being base
 	"Weather forecast: Partly cloudy with a 30% chance of Ghost Peppers.",
 	"Anarchists claim responsibility for latest rock slide in Garden 6.",
 	"The Snake Cup was claimed last night by the Cincinatti Slith marking back-to-back SnakeBall championships.",
-	"Block Market futures slip on shaky jobs report. Plum Block collapse may have ripple effects. More next...",
+	"Rock Market futures slip on shaky jobs report. Plum Block collapse may have ripple effects. More next...",
 	"Oil at an all time low, AI scams are better than Snake Oil; new study shows.",
 	"Garden 7 under construction still, do not, I repeat, do NOT go in there!",
 	"Loading Round 2...It's not round 2 Larry, we use GARDENS, GARDENS, got it?!",
@@ -111,7 +93,13 @@ var headlines = [ # Add pools for defcon 1-5 with 5 being base
 	"Snake bites own tail, judge's decision could set a new precedent for autotomy law for decades to come",
 	"Study finds upgrades do very little. Developer considering further constriction...",
 	"How many apples does it take to feed a snake? Put your guess in the comments below and don't forget to LIKE and SUBSCRIBE!",
-	"Snake McDoogle has passed away at 95 weeks of age. He was a good one, but...oh...nvm he's still good. BUY SOMETHING"
+	"Snake McDoogle has passed away at 95 weeks of age. He was a good one, but...oh...nvm he's still good. BUY SOMETHING!",
+	"Awh man! I ran out of tokens again!",
+	"Fourteen women were massacred in Tier 9 last night. Their stories, after a word from our sponsors: Raid Shadow Legends!",
+	"You're that lazy? You'd rather be reading this than playing the game?! Yeah I would as well, honestly. I'm wiped.",
+	"National Translator goes missing abroad. Bad travel directions seem to have landed him 4000 km off-course. If you have any information on the matter. Don't report it, I owe him $17.",
+	"What sports do we even play?",
+	"It's as if a gold printer is in your hands! It's right there! Get all of your Juice Boxes graded and the 10s will go for THOUSANDS! Just don't ask about the criteria..."
 ]
 ## Pulp Container Stuff
 const PULP_TIER_BORDERS: Dictionary = {
@@ -120,7 +108,6 @@ const PULP_TIER_BORDERS: Dictionary = {
 	PulpBundleData.Tier.LEGENDARY: Color("#ffd700"),
 	PulpBundleData.Tier.CURSE: Color("#ff4d4d"),
 }
-
 
 
 func _ready():
@@ -132,17 +119,6 @@ func initialize(p_main_game):
 	self.main_game = p_main_game
 	_build_node_dictionary()
 	_connect_all_signals()
-	var buy_icon = preload("res://Assets/PNGs/GambleSprites/PlusOne.png")
-	var sell_icon = preload("res://Assets/PNGs/GambleSprites/MinusOne.png")
-	buy_orange_block_button.icon = buy_icon
-	sell_orange_block_button.icon = sell_icon
-	buy_apple_block_button.icon = buy_icon
-	sell_apple_block_button.icon = sell_icon
-	buy_light_block_button.icon = buy_icon
-	sell_light_block_button.icon = sell_icon
-	buy_extra_block_button.icon = buy_icon
-	sell_extra_block_button.icon = sell_icon
-
 
 
 
@@ -175,8 +151,7 @@ func _build_node_dictionary():
 		if not matches.is_empty():
 			all_upgrade_nodes[upgrade_key] = matches
 
-
-# This is our master function for setting up all connections.
+# Master function for setting up all connections.
 func _connect_all_signals():
 	# Connect signals for tabs and the main resume button.
 	top_tabs.tab_selected.connect(_on_tab_selected)
@@ -186,44 +161,34 @@ func _connect_all_signals():
 	# Now, connect the signals from every single UpgradeNode we found.
 	for upgrade_key in all_upgrade_nodes:
 		for node in all_upgrade_nodes[upgrade_key]:
-			# We connect the button's own 'pressed' signal, not a custom one.
+			# connect the button's own 'pressed' signal, not a custom one.
 			node.pressed.connect(_on_any_node_pressed.bind(upgrade_key))
 			node.mouse_entered.connect(_on_any_node_mouse_entered.bind(upgrade_key))
 			node.mouse_exited.connect(_on_any_node_mouse_exited)
+
 	#---CONNECT ALL SNAKEEYES WAGER STUFF---
 	snake_coin_wager_slider.value_changed.connect(_on_snake_coin_slider_changed)
 	snake_coin_heads_button.pressed.connect(_on_snake_coin_flip_pressed.bind("Heads"))
 	snake_coin_tails_button.pressed.connect(_on_snake_coin_flip_pressed.bind("Tails"))
 	dice_wager_slider.value_changed.connect(_on_dice_slider_changed)
 	dice_roll_button.pressed.connect(_on_roll_dice_button_pressed)
-	#---CONNECT ALL BLOCK/STOCK MARKET BUTTONS
-	buy_apple_block_button.pressed.connect(_on_buy_stock_pressed.bind("Apple Block"))
-	buy_extra_block_button.pressed.connect(_on_buy_stock_pressed.bind("Extra Block"))
-	buy_light_block_button.pressed.connect(_on_buy_stock_pressed.bind("Light Block"))
-	buy_orange_block_button.pressed.connect(_on_buy_stock_pressed.bind("Orange Block"))
-	sell_apple_block_button.pressed.connect(_on_sell_stock_pressed.bind("Apple Block"))
-	sell_extra_block_button.pressed.connect(_on_sell_stock_pressed.bind("Extra Block"))
-	sell_light_block_button.pressed.connect(_on_sell_stock_pressed.bind("Light Block"))
-	sell_orange_block_button.pressed.connect(_on_sell_stock_pressed.bind("Orange Block"))
 
-	# --- Connect Dice Stepper Buttons ---
-	$CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer/GuessRow/LeftArrowButton.pressed.connect(_on_dice_arrow_pressed.bind(-1))
-	$CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/LeftColumn/HouseSpecialContainer/GuessRow/RightArrowButton.pressed.connect(_on_dice_arrow_pressed.bind(1))
+	# Connect Dice Stepper Buttons 
+	dice_left_btn.pressed.connect(_on_dice_arrow_pressed.bind(-1))
+	dice_right_btn.pressed.connect(_on_dice_arrow_pressed.bind(1))
 
 
-# This function is called from main.gd right before the menu appears.
 func set_initial_state_and_update():
-	top_tabs.current_tab = 0 # Default to the first tab
+	top_tabs.current_tab = 0 # default: first tab, stellar
 	update_all_displays()
 
-# This function refreshes every piece of information in the menu.
+##DONT FORGET, QUIT MILKING CHEAP Ws
 func update_all_displays():
 	update_juice_and_pulp_label()
 	update_stats_tab()
 	
 	var disabled_paths = GameManager.disabled_paths
-	
-	# This one loop now updates every single upgrade node in the game.
+
 	for i in range(top_tabs.get_tab_count()):
 		var tab_title = top_tabs.get_tab_title(i)
 		if tab_title in disabled_paths or (tab_title == "Snake Eyes" and GameManager.gambling_disabled):
@@ -383,7 +348,7 @@ func update_snake_eyes_tab():
 	
 	main_game.update_ability_hotbar()
 	update_juice_and_pulp_label()
-	update_block_market_display()
+
 
 func update_juice_and_pulp_label():
 	juice_label.text = str(GameManager.juice) + " L"
@@ -457,8 +422,8 @@ func _on_snake_coin_flip_pressed(player_choice: String):
 	print("The result is... ", outcome)
 
 	# 4. Play the coin flip animation.
-	var coin = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/PanelContainer/CoinContainerControl
-	var coin_sprite = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/PanelContainer/CoinContainerControl/CoinSprite
+	var coin = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/PanelContainer/CoinContainerControl
+	var coin_sprite = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/PanelContainer/CoinContainerControl/CoinSprite
 	var head_texture = preload("res://Assets/PNGs/GambleSprites/snake_poker_chip_heads - Copy.png")
 	var tails_texture = preload("res://Assets/PNGs/GambleSprites/snake_poker_chip_tails.png")
 	coin.visible = true
@@ -529,7 +494,7 @@ func _on_roll_dice_button_pressed():
 	update_juice_and_pulp_label()
 	
 	# 4. Play the dice roll animation.
-	var die_sprite = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/PanelContainer/DieSprite
+	var die_sprite = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/PanelContainer/DieContainerControl/DieSprite
 	die_sprite.visible = true
 	# A quick "tumbling" effect
 	for i in range(10):
@@ -537,7 +502,7 @@ func _on_roll_dice_button_pressed():
 		await get_tree().create_timer(0.05).timeout
 	
 	# 5. Determine the outcome.
-	var outcome = randi() % 6 + 1 # A random number from 1 to 6
+	var outcome: int = 2 if GameManager.is_tier_active(-3) else (randi() % 6 + 1)
 	die_sprite.texture = die_faces[outcome - 1] # Set the final face
 	print("The result is... ", outcome)
 	
@@ -570,7 +535,7 @@ func _on_roll_dice_button_pressed():
 
 
 func play_result_animation(is_win: bool, custom_message: String = ""):
-	var result_label = $CenterContainer/PanelContainer/VBoxContainer/TopTabs/SnakeEyes/MainContent/PanelContainer/ResultControl/ResultLabel
+	var result_label = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/PanelContainer/ResultControl/ResultLabel
 	
 	# 1. Set the text and color based on the outcome.
 	if is_win:
@@ -604,93 +569,6 @@ func play_result_animation(is_win: bool, custom_message: String = ""):
 	await get_tree().create_timer(0.25).timeout
 	result_label.visible = false
 
-func update_block_market_display():
-	_update_stock_row("Orange Block", orange_block_label, buy_orange_block_button, sell_orange_block_button)
-	_update_stock_row("Apple Block", apple_block_label, buy_apple_block_button, sell_apple_block_button)
-	_update_stock_row("Light Block", light_pulp_block_label, buy_light_block_button, sell_light_block_button)
-	_update_stock_row("Extra Block", extra_pulp_block_label, buy_extra_block_button, sell_extra_block_button)
-
-func _update_stock_row(stock_key, info_label, buy_button, sell_button):
-	var stock_data = GameManager.block_market_prices[stock_key]
-	
-	var price = stock_data.price
-	var currency = stock_data.currency
-	
-	var shares_owned = GameManager.block_market_portfolio.get(stock_key, 0)
-	# --- THIS IS THE NEW LOGIC ---
-	# We combine all the info into one string for the main label.
-	var display_text = "%s\nPrice: %s %s\nOwned: %s" % [stock_key, price, currency, shares_owned]
-	info_label.text = display_text
-	
-	# Disable the buy button if you can't afford it
-	var player_currency = GameManager.juice if currency == "Juice" else GameManager.pulp
-	buy_button.disabled = (player_currency < price)
-	
-	# Disable the sell button if you don't own any shares
-	sell_button.disabled = (shares_owned == 0)
-
-func _on_buy_stock_pressed(stock_key: String):
-	var stock_data = GameManager.block_market_prices[stock_key]
-	var price = stock_data.price
-	var currency = stock_data.currency
-	
-	# Check if we can afford it
-	var can_afford = (GameManager.juice >= price) if currency == "Juice" else (GameManager.pulp >= price)
-	if not can_afford: return
-
-	# Check if we have an ability slot for a NEW investment
-	var is_new_investment = not stock_key in GameManager.block_market_portfolio
-	if is_new_investment and GameManager.equipped_abilities.size() >= GameManager.max_ability_slots:
-		print("Not enough ability slots to make a new investment!")
-		return
-	
-		
-	# Process the transaction
-	if currency == "Juice":
-		GameManager.juice -= price
-	else:
-		GameManager.pulp -= price
-		
-	
-	
-	# If it was a new investment, add it to the hotbar
-	if is_new_investment:
-		GameManager.equipped_abilities.append(stock_key)
-		
-	GameManager.block_market_portfolio[stock_key] = GameManager.block_market_portfolio.get(stock_key, 0) + 1
-		
-	# Refresh everything
-	update_all_displays()
-	main_game.update_hud()
-	update_juice_and_pulp_label()
-
-func _on_sell_stock_pressed(stock_key: String):
-	var shares_owned = GameManager.block_market_portfolio.get(stock_key, 0)
-	if shares_owned <= 0: return
-
-	var stock_data = GameManager.block_market_prices[stock_key]
-	var price = stock_data.price
-	var currency = stock_data.currency
-	
-	# Process the transaction
-	if currency == "Juice":
-		GameManager.juice += price
-		GameManager.total_juice_earned_this_run += price
-	else:
-		GameManager.pulp += price
-		GameManager.total_pulp_earned_this_run += price
-		
-	GameManager.block_market_portfolio[stock_key] -= 1
-	
-	# If we just sold our last share, free up the ability slot
-	if GameManager.block_market_portfolio.get(stock_key, 0) == 0:
-		GameManager.block_market_portfolio.erase(stock_key)
-		GameManager.equipped_abilities.erase(stock_key)
-		
-	# Refresh everything
-	update_all_displays()
-	main_game.update_hud()
-	update_juice_and_pulp_label()
 
 
 func _setup_ticker(label_a: Label, label_b: Label, text_pool: Array):
@@ -742,10 +620,6 @@ func _get_new_ticker_text(text_pool: Array) -> String:
 			"MAX FRUITS: %s" % GameManager.max_fruits_on_screen,
 			"ABILITY SLOTS STILL LOCKED: %s" % [(10 - GameManager.max_ability_slots)],
 			"NUMBER OF OBSTACLES NEXT GARDEN: %s" % [(GameManager.garden_data[min(9, GameManager.current_garden + 1)])["obstacle_count"]],
-			"ORANGE BLOCK: %s L/share" % GameManager.block_market_prices["Orange Block"]["price"],
-			"APPLE BLOCK: %s L/share" % GameManager.block_market_prices["Apple Block"]["price"],
-			"LIGHT BLOCK: %s mg/share" % GameManager.block_market_prices["Light Block"]["price"],
-			"EXTRA BLOCK: %s mg/share" % GameManager.block_market_prices["Extra Block"]["price"]
 		]
 		stats.shuffle()
 		return "  •••  ".join(stats)

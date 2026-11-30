@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3 uid="uid://ypc1vna0wora"]
+[gd_scene format=3 uid="uid://ypc1vna0wora"]
 
 [ext_resource type="Script" uid="uid://ej1fucvealik" path="res://Scripts/main.gd" id="1_jjgbg"]
 [ext_resource type="Texture2D" uid="uid://dfc0pa2sc2vn0" path="res://Assets/Templates/snake_fill.png" id="2_21xkr"]
@@ -11,7 +11,6 @@
 [ext_resource type="PackedScene" uid="uid://u2l27qdcge0g" path="res://Scenes/UI/player_banner.tscn" id="10_6iyac"]
 [ext_resource type="Shader" uid="uid://cb162chj1y1rf" path="res://Shaders/dazzle_effect.gdshader" id="10_d1ilt"]
 [ext_resource type="Texture2D" uid="uid://6o6bur1ea26j" path="res://Assets/Templates/grid_tile.png" id="10_hptm8"]
-[ext_resource type="Texture2D" uid="uid://bss143c0o8jtj" path="res://Assets/Templates/basic_square_with_border.png" id="11_fdnlq"]
 [ext_resource type="PackedScene" uid="uid://cy78aj0eaeuv2" path="res://Scenes/UI/information_panel.tscn" id="12_jkdf5"]
 [ext_resource type="PackedScene" uid="uid://8jgmx7q20qg5" path="res://Scenes/Menus/pulpsicle_stand.tscn" id="13_jkdf5"]
 [ext_resource type="PackedScene" uid="uid://c5hi465wp8hjp" path="res://Scenes/Menus/end_of_run_screen.tscn" id="14_h1bgf"]
@@ -54,12 +53,6 @@ sources/0 = SubResource("TileSetAtlasSource_344ge")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6iyac"]
 shader = ExtResource("10_d1ilt")
 shader_parameter/offset_strength = 0.005
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wsu2k"]
-texture = ExtResource("11_fdnlq")
-axis_stretch_horizontal = 2
-axis_stretch_vertical = 2
-modulate_color = Color(0.703808, 0.703808, 0.703808, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wsu2k"]
 bg_color = Color(0.490243, 0.000401988, 0.551919, 0.745098)
@@ -123,14 +116,14 @@ color = Color(0.639216, 0.835294, 1, 0.686275)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h1bgf"]
 
-[node name="Main" type="Node2D"]
+[node name="Main" type="Node2D" unique_id=1313138391]
 process_mode = 3
 script = ExtResource("1_jjgbg")
 
-[node name="TrailContainer" type="Node2D" parent="."]
+[node name="TrailContainer" type="Node2D" parent="." unique_id=1973846561]
 z_index = -5
 
-[node name="Background-Color-Rect" type="ColorRect" parent="."]
+[node name="Background-Color-Rect" type="ColorRect" parent="." unique_id=1628334374]
 z_index = -10
 custom_minimum_size = Vector2(1280, 960)
 anchors_preset = 15
@@ -144,12 +137,12 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 color = Color(0.133333, 0.133333, 0.133333, 1)
 
-[node name="BlueprintGridTileMap" type="TileMap" parent="."]
+[node name="BlueprintGridTileMap" type="TileMap" parent="." unique_id=1051781455]
 tile_set = SubResource("TileSet_6iyac")
 rendering_quadrant_size = 32
 format = 2
 
-[node name="AtmosphereParticles" type="CPUParticles2D" parent="."]
+[node name="AtmosphereParticles" type="CPUParticles2D" parent="." unique_id=1590030236]
 visible = false
 position = Vector2(640, 480)
 amount = 25
@@ -170,19 +163,19 @@ scale_amount_max = 0.14
 color = Color(0.8, 0.878431, 0, 1)
 color_ramp = SubResource("Gradient_6bp64")
 
-[node name="BoundaryIndicator" type="Panel" parent="."]
+[node name="BoundaryIndicator" type="Panel" parent="." unique_id=1742982356]
 theme_override_styles/panel = SubResource("StyleBoxFlat_21xkr")
 
-[node name="UI" type="CanvasLayer" parent="."]
+[node name="UI" type="CanvasLayer" parent="." unique_id=197928118]
 layer = 0
 
-[node name="GameOverScreen" parent="UI" instance=ExtResource("2_bo1nx")]
+[node name="GameOverScreen" parent="UI" unique_id=1641374039 instance=ExtResource("2_bo1nx")]
 
-[node name="UpgradeMenu" parent="UI" instance=ExtResource("3_jjvhh")]
+[node name="UpgradeMenu" parent="UI" unique_id=1614028100 instance=ExtResource("3_jjvhh")]
 
-[node name="GardenCompleteScreen" parent="UI" instance=ExtResource("4_kry3j")]
+[node name="GardenCompleteScreen" parent="UI" unique_id=1270649660 instance=ExtResource("4_kry3j")]
 
-[node name="ShopTransitionRect" type="ColorRect" parent="UI"]
+[node name="ShopTransitionRect" type="ColorRect" parent="UI" unique_id=1750006196]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
@@ -195,7 +188,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.152941, 0, 0.176471, 1)
 
-[node name="CountdownLabel" type="Label" parent="UI"]
+[node name="CountdownLabel" type="Label" parent="UI" unique_id=225650868]
 visible = false
 z_index = 11
 clip_contents = true
@@ -217,13 +210,13 @@ theme_override_font_sizes/font_size = 48
 text = "SNAKE OFF!"
 horizontal_alignment = 1
 
-[node name="ShopTransitionTileMap" type="TileMap" parent="UI"]
+[node name="ShopTransitionTileMap" type="TileMap" parent="UI" unique_id=793601913]
 z_index = 9
 tile_set = SubResource("TileSet_hptm8")
 rendering_quadrant_size = 32
 format = 2
 
-[node name="InputBlocker" type="ColorRect" parent="UI"]
+[node name="InputBlocker" type="ColorRect" parent="UI" unique_id=2034536082]
 visible = false
 z_index = 10
 anchors_preset = 15
@@ -233,14 +226,14 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(1, 1, 1, 0)
 
-[node name="SpiralTextureRect" type="TextureRect" parent="UI"]
+[node name="SpiralTextureRect" type="TextureRect" parent="UI" unique_id=1921028186]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="FlashOverlay" type="ColorRect" parent="UI"]
+[node name="FlashOverlay" type="ColorRect" parent="UI" unique_id=1643351937]
 visible = false
 z_index = 5
 anchors_preset = 15
@@ -249,7 +242,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="DazzleOverlay" type="ColorRect" parent="UI"]
+[node name="DazzleOverlay" type="ColorRect" parent="UI" unique_id=1781714208]
 visible = false
 z_index = 8
 material = SubResource("ShaderMaterial_6iyac")
@@ -259,7 +252,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="UI"]
+[node name="BannerHUD" type="MarginContainer" parent="UI" unique_id=511128943]
 custom_minimum_size = Vector2(1280, 222)
 anchors_preset = 7
 anchor_left = 0.5
@@ -272,38 +265,33 @@ offset_right = 640.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="UI/MarginContainer"]
+[node name="HBox" type="HBoxContainer" parent="UI/BannerHUD" unique_id=231910271]
 layout_mode = 2
-alignment = 1
+size_flags_horizontal = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="UI/MarginContainer/HBoxContainer"]
+[node name="VBox" type="VBoxContainer" parent="UI/BannerHUD/HBox" unique_id=2068859428]
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 8
 alignment = 2
 
-[node name="AbilityHotbar" type="HBoxContainer" parent="UI/MarginContainer/HBoxContainer/VBoxContainer"]
-layout_direction = 2
+[node name="AbilityHotbar" type="HBoxContainer" parent="UI/BannerHUD/HBox/VBox" unique_id=829293690]
 layout_mode = 2
 size_flags_horizontal = 4
+layout_direction = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="PlayerBanner" parent="UI/MarginContainer/HBoxContainer/VBoxContainer" instance=ExtResource("10_6iyac")]
-layout_mode = 2
-
-[node name="VSeparator" type="Panel" parent="UI/MarginContainer/HBoxContainer"]
-custom_minimum_size = Vector2(96, 222)
-layout_mode = 2
-size_flags_vertical = 8
-theme_override_styles/panel = SubResource("StyleBoxTexture_wsu2k")
-
-[node name="InformationPanel" parent="UI/MarginContainer/HBoxContainer" instance=ExtResource("12_jkdf5")]
-custom_minimum_size = Vector2(416, 222)
+[node name="PlayerBanner" parent="UI/BannerHUD/HBox/VBox" unique_id=1875506495 instance=ExtResource("10_6iyac")]
 layout_mode = 2
 size_flags_horizontal = 1
-size_flags_vertical = 8
 
-[node name="FloatingLabelContainer" type="MarginContainer" parent="UI"]
+[node name="InformationPanel" parent="UI" unique_id=783177589 instance=ExtResource("12_jkdf5")]
+offset_left = -284.0
+offset_top = -1.0
+offset_bottom = -1.0
+
+[node name="FloatingLabelContainer" type="MarginContainer" parent="UI" unique_id=1218878472]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -311,7 +299,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="FloatingTextContainer" type="Control" parent="UI"]
+[node name="FloatingTextContainer" type="Control" parent="UI" unique_id=1582738248]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -319,9 +307,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PulpsicleStand" parent="UI" instance=ExtResource("13_jkdf5")]
+[node name="PulpsicleStand" parent="UI" unique_id=1779952636 instance=ExtResource("13_jkdf5")]
 
-[node name="LoadingScreenLabel" type="Label" parent="UI"]
+[node name="LoadingScreenLabel" type="Label" parent="UI" unique_id=2129998444]
 visible = false
 anchors_preset = 14
 anchor_top = 0.5
@@ -341,7 +329,7 @@ theme_override_font_sizes/font_size = 64
 text = "Loading Next Garden"
 horizontal_alignment = 1
 
-[node name="EasterEggDebugPanel" type="PanelContainer" parent="UI"]
+[node name="EasterEggDebugPanel" type="PanelContainer" parent="UI" unique_id=1677431476]
 visible = false
 anchors_preset = 1
 anchor_left = 1.0
@@ -350,46 +338,46 @@ offset_left = -40.0
 offset_bottom = 40.0
 grow_horizontal = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="UI/EasterEggDebugPanel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/EasterEggDebugPanel" unique_id=739130925]
 layout_mode = 2
 
-[node name="CompleteCurrentStepButton" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer"]
+[node name="CompleteCurrentStepButton" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer" unique_id=1773202996]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 28
 text = "Complete Current Garden's EE Step"
 
-[node name="CompleteSuperStep10Button" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer"]
+[node name="CompleteSuperStep10Button" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer" unique_id=1866258598]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 28
 text = "Complete Super Egg Step 10"
 
-[node name="CompleteSuperStep11Button" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer"]
+[node name="CompleteSuperStep11Button" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer" unique_id=847586278]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 28
 text = "Complete Super Egg Step 11"
 
-[node name="CompleteAllStepsButton" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer"]
+[node name="CompleteAllStepsButton" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer" unique_id=1463330736]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 28
 text = "complete all 8 EE steps"
 
-[node name="ResetEEProgressButton" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer"]
+[node name="ResetEEProgressButton" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer" unique_id=862555142]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 28
 text = "Reset EE progress"
 
-[node name="JumpToGarden8Button" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer"]
+[node name="JumpToGarden8Button" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer" unique_id=779783070]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 28
 text = "JUMP TO GARDEN 8!"
 
-[node name="BossTrialLabel" type="Label" parent="UI"]
+[node name="BossTrialLabel" type="Label" parent="UI" unique_id=2102197625]
 visible = false
 custom_minimum_size = Vector2(256, 160)
 anchors_preset = -1
@@ -414,11 +402,11 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="CreditsCanvas" type="CanvasLayer" parent="UI"]
+[node name="CreditsCanvas" type="CanvasLayer" parent="UI" unique_id=1667078828]
 layer = 20
 visible = false
 
-[node name="CreditsPanel" type="PanelContainer" parent="UI/CreditsCanvas"]
+[node name="CreditsPanel" type="PanelContainer" parent="UI/CreditsCanvas" unique_id=2001536883]
 anchors_preset = 13
 anchor_left = 0.5
 anchor_right = 0.5
@@ -429,15 +417,15 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_b3802")
 
-[node name="CreditsContainer" type="VBoxContainer" parent="UI/CreditsCanvas/CreditsPanel"]
+[node name="CreditsContainer" type="VBoxContainer" parent="UI/CreditsCanvas/CreditsPanel" unique_id=2123325684]
 layout_mode = 2
 
-[node name="CreditRow1" type="HBoxContainer" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="CreditRow1" type="HBoxContainer" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=33425386]
 visible = false
 layout_mode = 2
 alignment = 1
 
-[node name="CreditLabel" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer/CreditRow1"]
+[node name="CreditLabel" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer/CreditRow1" unique_id=1246991796]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -446,14 +434,14 @@ theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 28
 text = "Lead Visionary..................."
 
-[node name="NameLabel" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer/CreditRow1"]
+[node name="NameLabel" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer/CreditRow1" unique_id=158506181]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 24
 text = "{player}"
 
-[node name="NameLabel" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="NameLabel" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=1115827526]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_constants/line_spacing = 12
@@ -461,13 +449,13 @@ theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 24
 text = "CREDITS"
 
-[node name="CreditSeparator" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="CreditSeparator" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=66944347]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_k12tt")
 
-[node name="NameLabel2" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="NameLabel2" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=1602396632]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_constants/line_spacing = 12
@@ -475,13 +463,13 @@ theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 24
 text = "------------The Garden of Eatin'-------------"
 
-[node name="CreditSeparator2" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="CreditSeparator2" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=807499562]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_k12tt")
 
-[node name="NameLabel3" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="NameLabel3" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=15995684]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_constants/line_spacing = 12
@@ -492,13 +480,13 @@ No team.
 No budget.
 No safety net."
 
-[node name="CreditSeparator3" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="CreditSeparator3" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=1641634200]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_k12tt")
 
-[node name="NameLabel4" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="NameLabel4" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=839327507]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_constants/line_spacing = 12
@@ -506,13 +494,13 @@ theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 24
 text = "But that never mattered."
 
-[node name="CreditSeparator4" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="CreditSeparator4" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=655167470]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_k12tt")
 
-[node name="NameLabel5" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="NameLabel5" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=38834485]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_constants/line_spacing = 12
@@ -521,13 +509,13 @@ theme_override_font_sizes/font_size = 24
 text = "It'll never mean a thing unless someone
 sits down and acutally plays it."
 
-[node name="CreditSeparator5" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="CreditSeparator5" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=348020119]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_k12tt")
 
-[node name="NameLabel6" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="NameLabel6" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=435414027]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_constants/line_spacing = 12
@@ -535,13 +523,13 @@ theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 24
 text = "That's where you come in!"
 
-[node name="CreditSeparator6" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="CreditSeparator6" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=618564429]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_k12tt")
 
-[node name="NameLabel9" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="NameLabel9" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=694193099]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_constants/line_spacing = 12
@@ -550,13 +538,13 @@ theme_override_font_sizes/font_size = 24
 text = "All I did was put it together,
 you're the one who cracked it, GG"
 
-[node name="CreditSeparator11" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="CreditSeparator11" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=847207438]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_k12tt")
 
-[node name="NameLabel7" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="NameLabel7" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=306013827]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_constants/line_spacing = 12
@@ -565,13 +553,13 @@ theme_override_font_sizes/font_size = 24
 text = "Larry roll the credits
 And make it slithy!"
 
-[node name="CreditSeparator7" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="CreditSeparator7" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=1883455362]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_k12tt")
 
-[node name="NameLabel8" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="NameLabel8" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=2033630210]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_constants/line_spacing = 12
@@ -580,19 +568,19 @@ theme_override_font_sizes/font_size = 24
 text = "
 "
 
-[node name="CreditSeparator8" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="CreditSeparator8" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=437206352]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_k12tt")
 
-[node name="CreditSeparator10" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="CreditSeparator10" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=1449582327]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_k12tt")
 
-[node name="NameLabel10" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="NameLabel10" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=615964596]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_constants/line_spacing = 12
@@ -612,13 +600,13 @@ Is There a Garden 14?...................You
 Worst Upgrade Ideas.............You
 "
 
-[node name="CreditSeparator9" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="CreditSeparator9" type="HSeparator" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=949329391]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_k12tt")
 
-[node name="NameLabel11" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer"]
+[node name="NameLabel11" type="Label" parent="UI/CreditsCanvas/CreditsPanel/CreditsContainer" unique_id=486529730]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 theme_override_constants/line_spacing = 12
@@ -642,39 +630,39 @@ Thanks for being the other half of this thing.
 
 -Max"
 
-[node name="EndOfRunScreen" parent="UI" instance=ExtResource("14_h1bgf")]
+[node name="EndOfRunScreen" parent="UI" unique_id=432824317 instance=ExtResource("14_h1bgf")]
 
-[node name="PauseMenu" parent="." instance=ExtResource("3_8gbba")]
+[node name="PauseMenu" parent="." unique_id=676140032 instance=ExtResource("3_8gbba")]
 
-[node name="PocketGardenContainer" type="Node2D" parent="."]
+[node name="PocketGardenContainer" type="Node2D" parent="." unique_id=1403327514]
 
-[node name="PocketGardenTimer" type="Timer" parent="."]
+[node name="PocketGardenTimer" type="Timer" parent="." unique_id=1451114310]
 one_shot = true
 
-[node name="DividingWallTileMap" type="TileMap" parent="." groups=["dividing_walls"]]
+[node name="DividingWallTileMap" type="TileMap" parent="." unique_id=837094072 groups=["dividing_walls"]]
 z_index = 5
 tile_set = SubResource("TileSet_d1ilt")
 format = 2
 layer_0/modulate = Color(0.364706, 0.364706, 0.364706, 0.686275)
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1842223690]
 limit_left = 0
 limit_top = 0
 limit_right = 2560
 limit_bottom = 1920
 
-[node name="ComboTimer" type="Timer" parent="."]
+[node name="ComboTimer" type="Timer" parent="." unique_id=929644496]
 one_shot = true
 
-[node name="ZenithTimer" type="Timer" parent="."]
+[node name="ZenithTimer" type="Timer" parent="." unique_id=880412503]
 one_shot = true
 
-[node name="FruitFloodTickTimer" type="Timer" parent="."]
+[node name="FruitFloodTickTimer" type="Timer" parent="." unique_id=1528408406]
 
-[node name="FruitFloodDurationTimer" type="Timer" parent="."]
+[node name="FruitFloodDurationTimer" type="Timer" parent="." unique_id=1721528662]
 one_shot = true
 
-[node name="VoidParticles" type="GPUParticles2D" parent="."]
+[node name="VoidParticles" type="GPUParticles2D" parent="." unique_id=1577992942]
 z_index = 5
 position = Vector2(1280, 960)
 emitting = false
@@ -683,7 +671,7 @@ texture = SubResource("CanvasTexture_jkdf5")
 lifetime = 20.0
 process_material = SubResource("ParticleProcessMaterial_h1bgf")
 
-[node name="CoveParticles" type="GPUParticles2D" parent="."]
+[node name="CoveParticles" type="GPUParticles2D" parent="." unique_id=673249139]
 z_index = 5
 position = Vector2(1280, -32)
 emitting = false
@@ -692,39 +680,39 @@ texture = SubResource("CanvasTexture_b3802")
 lifetime = 5.0
 process_material = SubResource("ParticleProcessMaterial_fevyy")
 
-[node name="LighthousePivot" type="Node2D" parent="."]
+[node name="LighthousePivot" type="Node2D" parent="." unique_id=541045989]
 visible = false
 position = Vector2(1280, 960)
 
-[node name="PointLight2D" type="PointLight2D" parent="LighthousePivot"]
+[node name="PointLight2D" type="PointLight2D" parent="LighthousePivot" unique_id=1367181405]
 color = Color(1, 1, 0.878431, 1)
 energy = 0.5
 blend_mode = 2
 texture = ExtResource("15_wsu2k")
 texture_scale = 10.0
 
-[node name="Garden8EggTimer" type="Timer" parent="."]
+[node name="Garden8EggTimer" type="Timer" parent="." unique_id=912806857]
 wait_time = 60.0
 one_shot = true
 
-[node name="OuroborosBoundary" type="Line2D" parent="."]
+[node name="OuroborosBoundary" type="Line2D" parent="." unique_id=2082291851]
 visible = false
 width = 16.0
 default_color = Color(0.705882, 0.0823529, 0.913725, 1)
 
-[node name="ArenaShrinkTimer" type="Timer" parent="."]
+[node name="ArenaShrinkTimer" type="Timer" parent="." unique_id=328841838]
 
-[node name="OuroborosHead" type="Area2D" parent="." groups=["boss_head"]]
+[node name="OuroborosHead" type="Area2D" parent="." unique_id=1045770182 groups=["boss_head"]]
 visible = false
 
-[node name="Sprite2D" type="Sprite2D" parent="OuroborosHead"]
+[node name="Sprite2D" type="Sprite2D" parent="OuroborosHead" unique_id=722314227]
 scale = Vector2(0.25, 0.25)
 texture = ExtResource("16_k12tt")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="OuroborosHead"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OuroborosHead" unique_id=588141057]
 shape = SubResource("RectangleShape2D_h1bgf")
 
-[node name="CursedFruitSpawnTimer" type="Timer" parent="."]
+[node name="CursedFruitSpawnTimer" type="Timer" parent="." unique_id=1710089973]
 
 [connection signal="game_is_over" from="." to="UI/GameOverScreen" method="on_game_over"]
 [connection signal="quit_to_menu_pressed" from="UI/GameOverScreen" to="." method="_on_quit_to_menu_pressed"]
