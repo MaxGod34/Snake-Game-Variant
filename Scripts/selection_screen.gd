@@ -98,7 +98,7 @@ func _on_class_node_pressed(class_key: String):
 
 func update_loadout_display():
 	if selected_class_key == "":
-		class_name_label.text = "Select a Class"
+		class_name_label.text = "Pick your poison."
 		class_description_label.text = "Choose your path for this run."
 		class_artwork.texture = placeholder_icon
 		_update_class_artwork_frame(-1)
@@ -127,31 +127,12 @@ func _update_class_artwork_frame(highest_beaten: int) -> void:
 
 	var style := StyleBoxTexture.new()
 	style = preload("res://Scenes/Menus/block_frame_panel.tres")
-	#style.set_corner_radius_all(0)
-	#style.set_content_margin_all(0)
-	#style.set_expand_margin_all(64)
-	#style.border_color = Color.BLACK
-	#style.set_border_width_all(32)
-	#style.border_blend = true
+	
+	var tier_color: Color = DifficultyDial.TIER_COLORS.get(highest_beaten, Color.WHITE)
+	if highest_beaten < 1:
+		tier_color = Color.WHITE
+	style.modulate_color = tier_color
 
-	if highest_beaten < 0:
-		var zero_color := DifficultyDial.TIER_COLORS[0]
-		# Unbeaten: muted starter frame
-		#style.border_color = zero_color
-		style.modulate_color = zero_color
-		#style.set_border_width_all(4)
-	elif highest_beaten >= GameManager.MAX_DIFFICULTY_TIER:
-		# T7 (Juice Box Hero): thick gold champion frame with warm inner glow
-		var gold: Color = DifficultyDial.TIER_COLORS[7]
-		#style.border_color = gold
-		style.modulate_color = gold
-		#style.set_border_width_all(8)
-	else:
-		# T0 (White Belt) through T6: tier-matched border + subtle tint
-		var tier_color: Color = DifficultyDial.TIER_COLORS.get(highest_beaten, Color.WHITE)
-		#style.border_color = tier_color
-		style.modulate_color = tier_color
-		#style.set_border_width_all(6)
 
 	class_artwork_frame.add_theme_stylebox_override("panel", style)
 

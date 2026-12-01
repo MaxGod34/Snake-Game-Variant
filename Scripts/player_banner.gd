@@ -83,17 +83,18 @@ func update_display(data: Dictionary):
 	xp_bar.max_value = data["xp_max"]
 	xp_bar.min_value = data["xp_min"] # We'll need to add this to our data dictionary
 	xp_bar.value = data["xp_value"]
-	
 	# --- Animated Score Counter ---
 	var new_score: int = data["xp_value"]
+	score_label.text = "Score: %d" % new_score
 	if actual_score == 0:
 		actual_score = new_score
 		displayed_score_float = float(new_score)
-		score_label.text = "Score: %d / %d" % [new_score, data["garden_goal"]]
+		score_label.text = "Score: %d" % new_score
 	
 	elif new_score > actual_score:
 		pending_popup_score += (new_score - actual_score)
 		actual_score = new_score
+
 	elif new_score < actual_score:
 		actual_score = new_score
 		displayed_score_float = float(new_score)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://r80kwtwife7j"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_4tqft"]
+[ext_resource type="Texture2D" uid="uid://b442k2rbmu5dj" path="res://Assets/HighVoltageBundle.png" id="1_ilcyd"]
+
+[resource]
+script = ExtResource("1_4tqft")
+id = &"High Voltage"
+display_name = "High Voltage"
+description = "150% GPS Boost"
+icon = ExtResource("1_ilcyd")
+tier = 2
+percent_gps_bonus = 1.5
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

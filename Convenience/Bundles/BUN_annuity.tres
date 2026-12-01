@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://d1eqru7swkgu8"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_cybjv"]
+[ext_resource type="Texture2D" uid="uid://ren1ccq8264s" path="res://Assets/AnnuityBundle.png" id="1_n5pra"]
+
+[resource]
+script = ExtResource("1_cybjv")
+id = &"Annuity"
+display_name = "Annuity"
+description = "+25 GPS"
+icon = ExtResource("1_n5pra")
+tier = 2
+flat_gps_bonus = 25.0
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

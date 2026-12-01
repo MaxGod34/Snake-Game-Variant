@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cnh16lxe5jntf"]
+
+[ext_resource type="Texture2D" uid="uid://biarqt0bk0h8f" path="res://Assets/ClassIcons/GlutsClassIcon.png" id="1_0lpmx"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_segm5"]
+
+[resource]
+script = ExtResource("1_segm5")
+id = &"Red Cube"
+display_name = "Red Cube"
+description = "Double Base Fruit Reward"
+icon = ExtResource("1_0lpmx")
+tier = 1
+percent_fruit_reward_bonus = 1.0
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

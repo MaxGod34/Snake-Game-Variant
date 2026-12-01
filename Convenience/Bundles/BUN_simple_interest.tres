@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://dcjw05lkbvpnv"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_0ago0"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_fypr4"]
+
+[resource]
+script = ExtResource("1_fypr4")
+id = &"Simple Interest"
+display_name = "Simple Interest"
+description = "+1 Base Fruit Reward/Fruit"
+icon = ExtResource("1_0ago0")
+fruit_reward_per_active_fruit = 1.0
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://b7aeyo6rr40dj"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_0vmxl"]
+[ext_resource type="Texture2D" uid="uid://bpkn1wr8ua5m8" path="res://Assets/PNGs/UpgradeIcons/LiquidAssetsIcon.png" id="1_tjgwv"]
+
+[resource]
+script = ExtResource("1_0vmxl")
+id = &"Drip Dry"
+display_name = "Drip Dry"
+description = "+2 Liquid Assets
+(Juice on lvl up)"
+icon = ExtResource("1_tjgwv")
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

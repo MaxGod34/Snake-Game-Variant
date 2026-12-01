@@ -20,9 +20,8 @@ func _get_default_save_data() -> Dictionary:
 		# --- Currencies & Unlocks --- #
 		"serpent_fangs": 0,
 		"unlocked_classes": [
-			"Mulligan", "Larry", "Phoenix Coil","Comboisseur", 
+			"Mulligan", "Larry", "Comboisseur", "Doubles",
 			"Ghost", "Tycoon", "Mineral", "Sniper",
-			"Gluts", "Manager", "Day Trader", "Purist"
 			],
 		"unlocked_cosmetics": {
 			"colors": ["Default White", "Default Purple", "Default Lime"],

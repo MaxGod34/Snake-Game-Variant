@@ -13,5 +13,7 @@ class_name GridSizeUpgradeData extends UpgradeData
 ]
 
 func get_grid_size(level: int) -> Vector2i:
-	var index = clampi(level, 0, grid_sizes.size() - 1)
-	return grid_sizes[index]
+	if grid_sizes.is_empty():
+		return Vector2i(40, 30)
+	var safe_index := clampi(level, 0, grid_sizes.size() - 1)
+	return grid_sizes[safe_index]

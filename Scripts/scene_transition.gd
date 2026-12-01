@@ -12,10 +12,12 @@ var total_columns = 0
 signal transition_finished
 
 # This is the global function we'll call from other scripts
-func transition_to(scene_path: String, animation_type: String = "random"):
+func transition_to(scene_path: String, animation_type: String = "random", skip_cover: bool = false):
 	input_blocker.show()
 	
-	await cover_screen(animation_type)
+	if not skip_cover:
+		await cover_screen(animation_type)
+		
 	get_tree().change_scene_to_file(scene_path)
 	await get_tree().process_frame
 	
@@ -91,7 +93,7 @@ func cover_screen_drip():
 		start_column_drip(x, size.y, fall_delay)
 
 	var total_time = (size.x - 1) * column_delay + (size.y - 1) * fall_delay
-	await get_tree().create_timer(total_time - 0.5).timeout
+	await get_tree().create_timer(total_time - 0.05).timeout
 
 func start_column_drip(x: int, height: int, delay: float) -> void:
 	_run_column_drip(x, height, delay)
@@ -111,7 +113,7 @@ func uncover_screen_drip():
 		start_column_lift(x, size.y, fall_delay)
 
 	var total_time = (size.x - 1) * column_delay + (size.y - 1) * fall_delay
-	await get_tree().create_timer(total_time - 0.5).timeout
+	await get_tree().create_timer(total_time - 0.05).timeout
 
 
 func start_column_lift(x: int, height: int, delay: float) -> void:

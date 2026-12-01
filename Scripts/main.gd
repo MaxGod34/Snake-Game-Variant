@@ -10,6 +10,9 @@ var grid_width: int
 var grid_height: int
 
 
+var virtual_bonus_length: int = 0
+const MAX_PHYSICAL_SEGMENTS: int = 1500
+
 # ---Game State Flags---
 var is_game_over: bool = false
 var garden_complete_is_pending: bool = false
@@ -29,7 +32,7 @@ var fruit_spawn_is_pending: bool = false
 var ghost_fruit_instance = null
 var time_since_last_fruit: float = 0.0
 var fruit_eaten_in_first_minute: bool = false
-
+var spawned_rock_this_frame: bool = false
 # ---UI References---
 @onready var banner_hud = $UI/BannerHUD
 @onready var ability_hotbar = banner_hud.get_node("HBox/VBox/AbilityHotbar")
@@ -177,6 +180,7 @@ func _ready():
 		$Garden8EggTimer.start()
 	
 func _process(delta):
+	spawned_rock_this_frame = false
 	# ---Hard Pause Check---
 	if get_tree().paused or is_game_over:
 		return
@@ -191,9 +195,9 @@ func _process(delta):
 		if growth_progress >= 1.0:
 			var segments_to_grow = floori(growth_progress)
 			# Grow the snake by one segment.
-			call_deferred("grow_snake", segments_to_grow)
 			# Subtract 1 from the progress, leaving the remainder for the next frame.
 			growth_progress -= segments_to_grow
+			grow_snake(segments_to_grow)
 			#NOW we check for garden completion
 			check_for_garden_completion()
 
@@ -247,10 +251,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	# ---CTRL---
 	if event.is_action_pressed("show_hud"):
 		var tween = create_tween()
-		tween.tween_property($UI/MarginContainer, "modulate:a", 1.0, 0.2)
+		tween.tween_property($UI/BannerHUD, "modulate:a", 1.0, 0.2)
+		tween.tween_property($UI/InformationPanel, "modulate:a", 1.0, 0.2)
 	elif event.is_action_released("show_hud"):
 		var tween = create_tween()
-		tween.tween_property($UI/MarginContainer, "modulate:a", 0.1, 1.0)
+		tween.tween_property($UI/BannerHUD, "modulate:a", 0.1, 1.0)
+		tween.tween_property($UI/InformationPanel, "modulate:a", 0.1, 1.0)
+	if event.is_action_pressed("ui_F1"):
+		ee_debug_panel.visible = not ee_debug_panel.visible
+	if not _is_gameplay_active():
+		return
 	# ---U---
 	if event.is_action_pressed("open_upgrade_menu"):
 	# Check if the player has SP and the game is in an active state
@@ -261,10 +271,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	for i in range(10):
 		if event.is_action_pressed("activate_slot_" + str(i + 1)):
 			_on_ability_slot_activated(i)
-	if event.is_action_pressed("ui_F1"):
-		ee_debug_panel.visible = not ee_debug_panel.visible
+	
+	
+	
 
 func _on_ability_slot_activated(slot_index: int):
+	if not _is_gameplay_active():
+		return
 	# Check if there's actually an ability in this slot
 	if slot_index >= GameManager.equipped_abilities.size(): return # Slot is empty, do nothing
 
@@ -304,7 +317,7 @@ func toggle_pause():
 		$PauseMenu.visible = false
 	else:
 		#update score when pause is pressed
-		var current_score = snake_body_segments.size() + 1
+		var current_score = get_current_score()
 		$PauseMenu.display_score(current_score)
 		#actually pause the game
 		get_tree().paused = true
@@ -398,7 +411,7 @@ func check_for_garden_completion():
 		return
 
 	# Garden Completion Check
-	var current_score = snake_body_segments.size() + 1
+	var current_score = get_current_score()
 	var current_garden_id = GameManager.current_garden
 	var current_goal = GameManager.get_effective_garden_goal(GameManager.current_garden)
 	if current_score >= current_goal:
@@ -604,7 +617,7 @@ func update_hud():
 	# Player Stats - Player_Name, Level, Score, XP_max, XP_min, Juice, Pulp
 	data["player_name"] = GameManager.chosen_class.capitalize()
 	data["level"] = GameManager.player_level
-	data["xp_value"] = snake_body_segments.size() + 1
+	data["xp_value"] = get_current_score()
 	data["xp_max"] = GameManager.score_needed_for_next_level
 	data["xp_min"] = GameManager.score_at_level_start
 	data["juice"] = GameManager.juice
@@ -623,7 +636,7 @@ func update_hud():
 	# Garden Info --- Garden Name, Garden Number, Current Score, Garden Goal
 	data["garden_name"] = GameManager.garden_data[GameManager.current_garden]["name"]
 	data["garden_number"] = GameManager.current_garden
-	data["current_score"] = snake_body_segments.size() + 1
+	data["current_score"] = get_current_score()
 	data["garden_goal"] = GameManager.get_effective_garden_goal(GameManager.current_garden)
 	# --- Calculate GPS ---
 	var five_seconds_ago = GameManager.run_time - 5.0
@@ -733,22 +746,7 @@ func on_snake_head_moved(head_previous_position: Vector2):
 	update_camera_quadrant()
 	
 	if fruit_spawn_is_pending:
-		# Reset the flag immediately to prevent multiple spawns.
-		fruit_spawn_is_pending = false
-		
-		# We now calculate how many fruits we need to add to the board.
-		var current_fruit_count = get_tree().get_nodes_in_group("fruits").size()
-		var target_fruit_count = get_effective_max_fruits()
-		var fruits_to_spawn = target_fruit_count - current_fruit_count
-		
-		# And spawn them safely.
-		if fruits_to_spawn > 0:
-			for i in range(fruits_to_spawn):
-				update_fruit_prediction()
-				spawn_fruit(next_fruit_position)
-		
-		# After spawning, we do one final prediction for the next ghost fruit.
-		update_fruit_prediction()
+		_respawn_missing_fruits()
 	
 	if upgrade_menu_is_pending:
 		upgrade_menu_is_pending = false # Reset the flag
@@ -860,29 +858,29 @@ func rebuild_world_layout():
 
 func setup_initial_obstacles():
 	spawned_obstacles.clear()
-	
-	# 1. Get the base number of rocks for the current garden.
-	var base_obstacle_count = GameManager.garden_data[GameManager.current_garden]["obstacle_count"]
-	
-	# 2. Add the penalty from each of our Tier 1 Geomancer upgrades.
-	var geomancer_penalty = (GameManager.fertile_ground_level * 5) + \
-							(GameManager.mineral_rich_soil_level * 5)
-							
-	var total_rocks_before_reduction = base_obstacle_count + geomancer_penalty
-	
-	total_rocks_before_reduction *= GameManager.obstacle_modifier
-	if GameManager.is_tier_active(2):
-		total_rocks_before_reduction *= 2.0
-	
-	# 4. Calculate the final number of rocks to spawn, rounding to the nearest whole number.
-	var final_obstacle_count = round(total_rocks_before_reduction)
-	
-	print("This garden will have %s rocks." % final_obstacle_count)
 
-	# 5. Now, loop for the final, correct number of times.
-	if GameManager.zoning_ordinance_level < 4:
-		for i in range(final_obstacle_count):
-			spawn_rock()
+	if GameManager.zoning_ordinance_level >= 4:
+		return
+
+	var base_obstacle_count: int = GameManager.garden_data[GameManager.current_garden]["obstacle_count"]
+	var geomancer_penalty: int = (GameManager.fertile_ground_level * 5) + \
+								 (GameManager.mineral_rich_soil_level * 5)
+	var total_rocks: float = float(base_obstacle_count + geomancer_penalty + GameManager.bundle_flat_rocks)
+
+	total_rocks *= GameManager.obstacle_modifier
+	if GameManager.bundle_rock_scale_bonus != 0.0:
+		total_rocks *= maxf(0.0, 1.0 + GameManager.bundle_rock_scale_bonus)
+	if GameManager.is_tier_active(2):
+		total_rocks *= 2.0
+
+	total_rocks *= GameManager.bundle_rock_retention_mult
+
+	var max_board_rocks := floori(grid_width * grid_height * 0.65)
+	var final_obstacle_count := clampi(roundi(total_rocks), 0, max_board_rocks)
+
+	print("This garden will have %s rocks." % final_obstacle_count)
+	for i in range(final_obstacle_count):
+		spawn_rock()
 
 func is_in_safe_zone(grid_pos: Vector2i) -> bool:
 	var zone_level = GameManager.zoning_ordinance_level
@@ -933,37 +931,39 @@ func spawn_trail_piece(pos: Vector2):
 	trail_pieces.append({"node": trail_piece, "time_left": 5.0})
 
 func grow_snake(segments_to_add: int):
-	
-	for i in range(segments_to_add):
-		var new_segment_position: Vector2
-		if snake_body_segments.is_empty():
-			new_segment_position = head.global_position - (head.current_direction * tile_size)
-		else:
-			new_segment_position = snake_body_segments.back().global_position
-			
-		var new_segment = body_scene.instantiate()
-		new_segment.position = new_segment_position
-		
-		# We now pre-color the segment before it's ever added to the scene.
-		
-		var new_segment_index = snake_body_segments.size()
-		var ghost_segment_count = get_ghost_segment_count()
-		var total_segments_after_add = snake_body_segments.size() + 1
-		var ghost_color = Color("AFEEEE60")
-		
-		var fill_sprite = new_segment.get_node_or_null("FillSprite")
+	if segments_to_add <= 0:
+		return
 
-		if fill_sprite:
-			#fill_sprite.visible = false
-			#border_sprite.visible = false
-			# Check if this new segment should be a ghost.
-			if new_segment_index >= total_segments_after_add - ghost_segment_count:
-				fill_sprite.modulate = ghost_color
+	var physical_cap := mini(grid_width * grid_height, MAX_PHYSICAL_SEGMENTS)
+	var physical_room := maxi(0, physical_cap - snake_body_segments.size())
+	var physical_to_add := mini(segments_to_add, physical_room)
+	var virtual_to_add := segments_to_add - physical_to_add
+
+	virtual_bonus_length += virtual_to_add
+
+	if physical_to_add > 0:
+		var ghost_segment_count := get_ghost_segment_count()
+		var total_segments_after_add := snake_body_segments.size() + physical_to_add
+		var ghost_color := Color("AFEEEE60")
+		var loadout = SaveManager.save_data.equipped_cosmetics
+		var pattern_data = GameManager.cosmetic_data.Patterns.get(loadout.pattern) if GameManager.chroma_scales_level >= 2 else null
+
+		for i in range(physical_to_add):
+			var new_segment_position: Vector2
+			if snake_body_segments.is_empty():
+				new_segment_position = head.global_position - (head.current_direction * tile_size)
 			else:
-				# If not, apply the correct Chroma Scales color.
-				var loadout = SaveManager.save_data.equipped_cosmetics
-				var pattern_data = GameManager.cosmetic_data.Patterns.get(loadout.pattern)
-				if GameManager.chroma_scales_level >= 2 and pattern_data:
+				new_segment_position = snake_body_segments.back().global_position
+
+			var new_segment = body_scene.instantiate()
+			new_segment.position = new_segment_position
+
+			var new_segment_index := snake_body_segments.size()
+			var fill_sprite = new_segment.get_node_or_null("FillSprite")
+			if fill_sprite:
+				if new_segment_index >= total_segments_after_add - ghost_segment_count:
+					fill_sprite.modulate = ghost_color
+				elif pattern_data:
 					var pattern_sequence = pattern_data.sequence
 					var color_index = pattern_sequence[new_segment_index % pattern_sequence.size()]
 					if color_index < loadout.body_colors.size():
@@ -973,21 +973,12 @@ func grow_snake(segments_to_add: int):
 							if color_data:
 								fill_sprite.modulate = Color(color_data.hex_code)
 				else:
-					fill_sprite.modulate = Color.PURPLE # Default body color
-		
-		
-		# 2. Add it to the scene and the array.
-		add_child(new_segment)
-		snake_body_segments.append(new_segment)
-		
-		# 3. Use call_deferred to make it visible on the NEXT frame.
-		# This guarantees its color has been processed by the renderer.
-		new_segment.call_deferred("set", "visible", true)
-		#border_sprite.visible = true
-		
-	
+					fill_sprite.modulate = Color.PURPLE
+
+			add_child(new_segment)
+			snake_body_segments.append(new_segment)
+
 	growth_history.append({"growth": segments_to_add, "time": GameManager.run_time})
-	# We now correctly update the HUD from here to show the new score.
 	update_progression()
 
 
@@ -1029,7 +1020,7 @@ func _update_snake_after_teleport(new_position: Vector2):
 
 
 func update_progression():
-	var current_score = snake_body_segments.size() + 1
+	var current_score = get_current_score()
 
 	while current_score >= GameManager.get_length_for_level(GameManager.player_level + 1):
 		print("Level Up! Score is: ", current_score)
@@ -1057,7 +1048,9 @@ func level_up():
 	GameManager.score_needed_for_next_level = GameManager.get_length_for_level(GameManager.player_level + 1)
 	
 	if GameManager.is_tier_active(5):
-		call_deferred("spawn_level_up_rock")
+		if not spawned_rock_this_frame:
+			call_deferred("spawn_level_up_rock")
+			spawned_rock_this_frame = true
 
 func spawn_level_up_rock():
 	if spawned_obstacles.size() >= floori(grid_width * grid_height * 0.40):
@@ -1134,7 +1127,7 @@ func _start_end_of_garden_sequence():
 	$ComboTimer.stop()
 	garden_complete_is_pending = false
 	
-	var score = snake_body_segments.size() + 1
+	var score = get_current_score()
 	var bonus_data = _calculate_garden_bonuses(score)
 	GameManager.pulp += bonus_data.total_pulp
 	GameManager.total_pulp_earned_this_run += bonus_data.total_pulp
@@ -1150,7 +1143,7 @@ func _start_end_of_garden_sequence():
 	
 	if is_final_garden:
 		print("Campaign Complete! Updating Progression")
-		if GameManager.current_difficulty_tier == 9 and not GameManager.should_spawn_corrupted_ouroboros:
+		if GameManager.current_difficulty_tier == 7 and not GameManager.should_spawn_corrupted_ouroboros:
 			_start_garden_13()
 			return
 		is_game_over = true
@@ -1473,6 +1466,8 @@ func on_snake_ate_food(fruit, is_lasso_grab: bool = false):
 	
 	# 5. Handle cleanup and respawning.
 	cleanup_and_respawn_fruit(fruit, rewards.was_bounty_target)
+	if is_lasso_grab:
+		_respawn_missing_fruits()
 	
 	# 6. Final UI and prediction updates.
 	update_fruit_prediction()
@@ -1533,6 +1528,9 @@ func calculate_fruit_rewards(fruit, is_lasso_grab: bool = false) -> Dictionary:
 		else:
 			growth_multiplier = 0.0
 
+	if GameManager.bundle_chaos_growth_bonus > 0.0:
+		growth_multiplier *= randf_range(0.5, 1.0 + GameManager.bundle_chaos_growth_bonus)
+
 	rewards.juice_reward = roundi(juice_total)
 	rewards.segments_to_add = roundi(get_effective_fruit_reward() * growth_multiplier * max(1, GameManager.current_combo))
 	return rewards
@@ -1543,13 +1541,17 @@ func cleanup_and_respawn_fruit(eaten_fruit, was_bounty: bool):
 	if was_bounty:
 		# If it was a bounty, clear the board.
 		for f in get_tree().get_nodes_in_group("fruits"):
-			if is_instance_valid(f.active_tween): f.active_tween.kill()
+			if is_instance_valid(f.active_tween): 
+				f.active_tween.kill()
+			f.remove_from_group("fruits")
 			f.queue_free()
 		# Set the flag to respawn the correct number of fruits later.
 		fruit_spawn_is_pending = true
 	else:
 		# Otherwise, just delete the one fruit that was eaten.
-		if is_instance_valid(eaten_fruit.active_tween): eaten_fruit.active_tween.kill()
+		if is_instance_valid(eaten_fruit.active_tween): 
+			eaten_fruit.active_tween.kill()
+		eaten_fruit.remove_from_group("fruits")
 		eaten_fruit.queue_free()
 		# Set the flag to respawn just one fruit.
 		fruit_spawn_is_pending = true
@@ -1812,6 +1814,8 @@ func update_gps_graph():
 		graph.remove_point(0)
 
 	# We could add the color-changing shader logic here later!
+	if head.move_timer.is_stopped():
+		graph.visible = false
 
 
 func update_all_objects_to_blueprint_color():
@@ -1853,7 +1857,7 @@ func add_body_segment_at(spawn_pos: Vector2):
 	snake_body_segments.append(new_segment)
 
 func _start_game_over_sequence():
-	var final_score = snake_body_segments.size() + 1
+	var final_score = get_current_score()
 	print("Game Over!")
 	
 	await SceneTransition.play_cover_animation("spiral")
@@ -1885,21 +1889,29 @@ func game_over():
 		
 	is_game_over = true
 	head.move_timer.stop()
-		
+	update_gps_graph()
 	call_deferred("_start_game_over_sequence")
 
 func get_effective_fruit_reward() -> int:
+	var base: float = 0.0
 	if GameManager.dynamic_fruit_reward:
-		# The reward is based on your current Juice!
-		return 1 + floori(GameManager.juice / 10.0)
-	# otherwise, actually do the the fruit reward
-	var reward = GameManager.fruit_reward + GameManager.es_portions_level
-	# If we have the upgrade, add the bonus from our death counter
-	if GameManager.death_defied_unlocked:
-		reward += GameManager.times_died_this_run
+		base = 1.0 + floorf(GameManager.juice / 10.0) + GameManager.bundle_flat_fruit_reward
+	else:
+		base = float(GameManager.fruit_reward + GameManager.es_portions_level + GameManager.bundle_flat_fruit_reward)
+		if GameManager.death_defied_unlocked:
+			base += GameManager.times_died_this_run
 
-		
-	return reward
+	if GameManager.bundle_fruit_per_active_fruit > 0.0:
+		var active_fruits := get_tree().get_nodes_in_group("fruits").size()
+		base += active_fruits * GameManager.bundle_fruit_per_active_fruit
+
+	if GameManager.bundle_fruit_per_rock > 0.0:
+		base += spawned_obstacles.size() * GameManager.bundle_fruit_per_rock
+
+	if GameManager.bundle_percent_fruit_reward != 0.0:
+		base *= (1.0 + GameManager.bundle_percent_fruit_reward)
+
+	return maxi(1, roundi(base))
 
 func get_effective_max_fruits() -> int:
 	if GameManager.dynamic_max_fruits:
@@ -1918,7 +1930,7 @@ func use_extra_life():
 	GameManager.has_died_this_garden = true
 	print("Used an extra life!")
 	
-	var segments_before_death = snake_body_segments.size()
+	var segments_before_death = get_current_score() - 1
 	
 	# 1. Stop the snake and start the fade to black
 	head.move_timer.stop()
@@ -1928,6 +1940,7 @@ func use_extra_life():
 	
 	while not snake_body_segments.is_empty():
 		snake_body_segments.pop_back().queue_free()
+	virtual_bonus_length = 0
 	
 	if GameManager.phoenix_dawn_unlocked:
 		var segments_lost = segments_before_death - snake_body_segments.size()
@@ -2190,7 +2203,8 @@ func perform_autotomy(collided_segment):
 	# If for some reason we couldn't find it, stop to prevent a crash
 	if hit_index == -1:
 		return
-		
+	
+	virtual_bonus_length = 0
 	# Now, loop from the end of the array down to the segment we hit
 	while snake_body_segments.size() > hit_index:
 		# Remove the last segment from the array and delete it from the game
@@ -2205,12 +2219,16 @@ func create_pocket_garden():
 	var pg_rules = GameManager.get_upgrade_rules("Pocket Garden") as DualStatUpgrade
 	var segment_cost = int(pg_rules.get_stat_a(level, 10.0)) if pg_rules else 10
 	
-	if snake_body_segments.size() < segment_cost:
+	if get_current_score() - 1 < segment_cost:
 		print("Not enough segments!")
 		return
 
-	update_hud()
-	for i in range(segment_cost):
+	var remaining_cost = segment_cost
+	var virtual_spent := mini(virtual_bonus_length, remaining_cost)
+	virtual_bonus_length -= virtual_spent
+	remaining_cost -= virtual_spent
+
+	for i in range(remaining_cost):
 		snake_body_segments.pop_back().queue_free()
 	update_hud()
 
@@ -2394,45 +2412,41 @@ func _on_skip_garden_pressed():
 	_go_to_next_garden()
 
 func _calculate_passive_gps():
-	# Start with the base value from Snake Clicker
+	# 1. Additive flat & per-unit GPS sources
 	var clicker_rules = GameManager.get_upgrade_rules("Snake Clicker") as UpgradeData
-	var total_gps = clicker_rules.get_value_at_level(GameManager.snake_clicker_level)
-	
-	# Get Rich Quick (Acrobat)
-	if GameManager.get_rich_quick_unlocked:
-		var juice_spent = GameManager.juice_spent_per_sub_path.get("Acrobat", 0)
-		total_gps += juice_spent * 0.1
-		
-	# Custom Aftertaste (Geode)
-	if GameManager.custom_aftertaste_unlocked:
-		var juice_spent = GameManager.juice_spent_per_sub_path.get("Geode", 0)
-		total_gps += juice_spent * 0.1
-		
-	# Arcane Flow (Illusionist)
-	if GameManager.arcane_flow_unlocked:
-		var juice_spent = GameManager.juice_spent_per_sub_path.get("Illusionist", 0)
-		total_gps += juice_spent * 0.1
-	
-	# --- NEW: Pulp Reactor Logic ---
-	# Add the bonus from our Pulp reserves.
-	if GameManager.pulp_reactor_unlocked:
-		# We gain +1 GPS for every 100 Pulp we have.
-		var pulp_bonus = floor(GameManager.pulp / 100.0)
-		total_gps += pulp_bonus
+	var total_gps: float = clicker_rules.get_value_at_level(GameManager.snake_clicker_level) if clicker_rules else 0.0
 
-	
-	## MULTERS
-	# --- NEW: Unstable Metabolism Logic ---
-	# Finally, check if we should double the total.
-	#    This is applied last to make it as powerful as possible.
-	if GameManager.unstable_metabolism_unlocked:
-		total_gps *= 2.0
-	
+	if GameManager.get_rich_quick_unlocked:
+		total_gps += GameManager.juice_spent_per_sub_path.get("Acrobat", 0) * 0.1
+
+	if GameManager.custom_aftertaste_unlocked:
+		total_gps += GameManager.juice_spent_per_sub_path.get("Geode", 0) * 0.1
+
+	if GameManager.arcane_flow_unlocked:
+		total_gps += GameManager.juice_spent_per_sub_path.get("Illusionist", 0) * 0.1
+
+	if GameManager.pulp_reactor_unlocked:
+		total_gps += floor(GameManager.pulp / 1000.0)
+
+	total_gps += GameManager.bundle_flat_gps
+
+	if GameManager.bundle_gps_per_rock > 0.0:
+		total_gps += spawned_obstacles.size() * GameManager.bundle_gps_per_rock
+
+	if GameManager.bundle_gps_per_death > 0.0:
+		total_gps += GameManager.times_died_this_run * GameManager.bundle_gps_per_death
+
+	# 2. Multiplicative / percentage GPS scaling
+	if GameManager.bundle_percent_gps != 0.0:
+		total_gps *= (1.0 + GameManager.bundle_percent_gps)
+
 	if GameManager.different_breed_unlocked and GameManager.sugar_rush_unlocked and GameManager.current_combo > 0 and GameManager.current_combo >= get_max_combo():
 		total_gps *= 2.0
-	
-	# Store the final, calculated value in our global manager.
-	GameManager.passive_gps = total_gps
+
+	if GameManager.unstable_metabolism_unlocked:
+		total_gps *= 2.0
+
+	GameManager.passive_gps = maxf(0.0, total_gps)
 
 func get_meta_upgrade_level(upgrade_key: String) -> int:
 	match upgrade_key:
@@ -3146,6 +3160,20 @@ func _play_victory_snake_ritual() -> void:
 		spawn_trail_piece(target_pos)
 		await get_tree().create_timer(0.05).timeout
 
+func _respawn_missing_fruits() -> void:
+	fruit_spawn_is_pending = false
+	var live_fruits := get_tree().get_nodes_in_group("fruits").filter(
+		func(f): return is_instance_valid(f) and not f.is_queued_for_deletion()
+	)
+	var fruits_to_spawn := get_effective_max_fruits() - live_fruits.size()
+	if fruits_to_spawn > 0:
+		var pending_positions: Array = []
+		for i in range(fruits_to_spawn):
+			var new_pos := calculate_safe_spawn_position(pending_positions)
+			spawn_fruit(new_pos)
+			pending_positions.append(new_pos)
+	update_fruit_prediction()
+
 
 func _on_go_back_garden_requested():
 	_transition_garden(-1)
@@ -3175,4 +3203,17 @@ func _transition_garden(garden_delta: int):
 	
 	# Finally, tell the main SceneTransition to go to the next level.
 	GameManager.current_garden = maxi(1, GameManager.current_garden + garden_delta)
-	SceneTransition.transition_to("res://Scenes/main.tscn", "random")
+	SceneTransition.transition_to("res://Scenes/main.tscn", "random", true)
+
+
+func get_current_score() -> int:
+	return snake_body_segments.size() + virtual_bonus_length + 1
+
+func _is_gameplay_active() -> bool:
+	if get_tree().paused or is_game_over or garden_complete_is_pending:
+		return false
+	if $UI/GardenCompleteScreen.visible or $UI/PulpsicleStand.visible or $UI/UpgradeMenu.visible:
+		return false
+	if SceneTransition.input_blocker.visible or $UI/InputBlocker.visible:
+		return false
+	return true

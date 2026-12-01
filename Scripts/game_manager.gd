@@ -12,6 +12,10 @@ const MAX_DIFFICULTY_TIER: int = 7
 # --- Pulp Stand State Machine ---
 var claimed_pulp_bundles: Dictionary = {}
 var pulp_bundle_history: Array[PulpBundleData] = []
+var bundle_flat_gps: float = 0.0
+var bundle_percent_gps: float = 0.0
+var bundle_gps_per_rock: float = 0.0
+var bundle_gps_per_death:float = 0.0
 ## Curse / special-effect flags
 var controls_reversed: bool = false
 var chroma_scales_enabled: bool = true
@@ -45,7 +49,7 @@ var gambling_disabled: bool = false
 var juice_menu_disabled: bool = false
 var pulp_gain_disabled: bool = false
 var juice_tax_rate: float = 0.0
-
+var max_fruits_cap: int = -1
 #------Garden Progression----#
 var has_died_this_garden = false
 var current_garden = 1
@@ -160,6 +164,18 @@ var four_leaf_clover_level: int = 0
 var themed_tickers_level: int = 0
 var the_gambit_level: int = 0
 var compound_interest_level: int = 0
+
+# Bundle Fruit Reward Modifiers
+var bundle_flat_fruit_reward: int = 0
+var bundle_percent_fruit_reward: float = 0.0
+var bundle_fruit_per_active_fruit: float = 0.0
+var bundle_fruit_per_rock: float = 0.0
+var bundle_chaos_growth_bonus: float = 0.0
+
+# Pulp Stand Rock Modifiers 
+var bundle_flat_rocks: int = 0
+var bundle_rock_scale_bonus: float = 0.0
+var bundle_rock_retention_mult: float = 1.0
 
 # --- UPGRADES ---
 const UPGRADES_DIR = "res://Convenience/Upgrades/"
@@ -312,44 +328,16 @@ var difficulty_data = {
 	"Tier 7": preload("res://Convenience/Difficulty/diff_tier7.tres"),
 }   #===================================================================================
 #---------CLASS PARAMETERS--------#
-var class_data = {#~1000 lines saved
-#| PhoenixDawn(1) | Extra Lives: 1 | 2 max_fruits |
+var class_data = {
 	"Mulligan": preload("res://Convenience/Classes/class_Mulligan.tres"),
-#| PatientGardener(3) | ESP(3) | NO GAMBLING |
-	"Purist": preload("res://Convenience/Classes/class_Purist.tres"),
-#| Roguelite Class (Rotating item) |
 	"Larry": preload("res://Convenience/Classes/class_Larry.tres"),
-#| DeathDefied(1) | Extra lives: 9 | No pulp |
-	"Phoenix Coil": preload("res://Convenience/Classes/class_PhoenixCoil.tres"),
-#| SClicker(7) | juice_tax_rate: 0.40 |
-	"Tycoon": preload("res://Convenience/Classes/class_Tycoon.tres"),
-#| ESP cap at lvl5 | LiquidAssets(3) | FastTrack(1) |
-	"Day Trader": preload("res://Convenience/Classes/class_DayTrader.tres"),
-#| Global juice cost modifier: 1.20 | PrinPulp(5) | Juice Press(1)
-	"Manager": preload("res://Convenience/Classes/class_Manager.tres"),
-#| Dynamic reward and max fruits |
-	"Calculator": preload("res://Convenience/Classes/class_Calculator.tres"),
-#| Illusionist ghost path | GhostTail(4) | ArcaneFlow(1) | SnakeClicker(3) |
-	"Ghost": preload("res://Convenience/Classes/class_Ghost.tres"),
-#| EdgeLord(7) | ShatterReality(1) | 100% faster | IDLE path disabled |
-	"Space": preload("res://Convenience/Classes/class_Space.tres"),
-#| Cheaper Illusionist path with Fractured self off the rip |
-	"Blinker": preload("res://Convenience/Classes/class_Blinker.tres"),
-#| FruitForesight(1) | DietSlith(5) | Meditate(3) | speed_increase_on_eat |
-	"Psychic": preload("res://Convenience/Classes/class_Psychic.tres"),
-#| CFlipCurious(1) | PassiveIncome(1) | No Planner Path | speed_on_loss |
-	"Doubles": preload("res://Convenience/Classes/class_Doubles.tres"),
-#| SugarRush(1) | ChainReaction(1) | Overdrive(2) | LingeringRush(2) | DietSlith(3) | all_fruits_special |
-	"Comboisseur": preload("res://Convenience/Classes/class_Comboisseur.tres"),
-#| BananaBounty(2) | MoreMice(4) | Illusionist disabled |
 	"Sniper": preload("res://Convenience/Classes/class_Sniper.tres"),
-#| GeoSurvey(1) | obstacle_modifier: 1.50 | geological_survey_multiplies: true |
+	"Comboisseur": preload("res://Convenience/Classes/class_Comboisseur.tres"),
 	"Mineral": preload("res://Convenience/Classes/class_Mineral.tres"),
-#| Double all fruit reward | only 1 fruit |
-	"Gluts": preload("res://Convenience/Classes/class_Gluts.tres"),
-#| 25% chance to get juice from fruit, not from leveling at all make cheaper stuff idk |
-	"Alchemist": preload("res://Convenience/Classes/class_Alchemist.tres")}
-# Dictionary for upgrades costs and rules
+	"Tycoon": preload("res://Convenience/Classes/class_Tycoon.tres"),
+	"Ghost": preload("res://Convenience/Classes/class_Ghost.tres"),
+	"Doubles": preload("res://Convenience/Classes/class_Doubles.tres"),
+}
 
 
 
@@ -677,58 +665,6 @@ var milestone_data = {
 }
 
 
-# --- ROTATING SHOP ITEM POOLS ---
-
-var common_items = [
-	{
-		"id": "juice_box",
-		"name": "Juice Box",
-		"description": "A refreshing treat!\nInstantly grants Juice equal to the current Garden number.",
-		"cost": 30,
-		"rarity": "Common",
-		"max_level": 1,
-		"icon_path": "res://Assets/PNGs/RotatingItemIcons/juice_box_icon.png"
-	}
-]	# ... (add more common items here later)
-
-var rare_items = [
-	{
-		"id": "handicap",
-		"name": "Handicap",
-		"description": "A deal with the devil.\nInstantly unlock a new Ability Slot,\nbut your maximum Extra Lives is now permanently capped at 0.",
-		"cost": 0,
-		"rarity": "Rare",
-		"max_level": 1
-	},
-	# ... (add more rare items here later)
-]
-
-var legendary_items = [
-	{
-		"id": "elephant_devoured",
-		"name": "Elephant Devoured",
-		"description": "A truly legendary meal.\nInstantly raises your 'Elephant Sized Portions'\nupgrade to its maximum level.",
-		"cost": 150,
-		"rarity": "Legendary",
-		"max_level": 1,
-		"targets_upgrade": "Elephant Sized Portions",
-		"icon_path": "res://Assets/PNGs/RotatingItemIcons/elephant_devoured_icon.png"
-	},
-	# ... (add more legendary items here later)
-]
-
-var cursed_items = [
-	{
-		"id": "handicap",
-		"name": "Handicap",
-		"description": "A deal with the devil.\nInstantly unlock a new Ability Slot,\nbut your maximum Extra Lives is now permanently capped at 0.",
-		"cost": 0,
-		"rarity": "Cursed",
-		"max_level": 1
-	},
-	# ... (add more rare items here later)
-]
-
 
 func _ready():
 	_load_all_upgrades(UPGRADES_DIR)
@@ -995,7 +931,9 @@ func start_game(is_prestige_run: bool = false):
 				"extra_lives": extra_lives += class_data_chosen.start_stats[stat_key]
 				"max_fruits": max_fruits_on_screen = class_data_chosen.start_stats[stat_key]
 				"fruit_reward_multiplier": fruit_reward *= class_data_chosen.start_stats[stat_key]
-				"max_fruits_cap": max_fruits_on_screen = class_data_chosen.start_stats[stat_key] 
+				"max_fruits_cap":
+					max_fruits_cap = class_data_chosen.start_stats[stat_key] 
+					max_fruits_on_screen = class_data_chosen.start_stats[stat_key] 
 				# This will need a check in the "More Mice" upgrade
 				"juice_tax_rate": juice_tax_rate = class_data_chosen.start_stats[stat_key]
 				"max_esp_level": max_esp_level = class_data_chosen.start_stats[stat_key]
@@ -1061,6 +999,7 @@ func _reset_garden_variables():
 	juice_menu_disabled = false
 	pulp_gain_disabled = false
 	juice_tax_rate = 0.0
+	max_fruits_cap = -1
 	#---EE stuff---#
 	highest_combo_this_garden = 0
 	garden_11_juke_count = 0
@@ -1286,6 +1225,21 @@ func reset_pulp_stand_run_state() -> void:
 	pulp_bundle_history.clear()
 	controls_reversed = false
 	chroma_scales_enabled = true
+	#GPS
+	bundle_flat_gps = 0.0
+	bundle_percent_gps = 0.0
+	bundle_gps_per_rock = 0.0
+	bundle_gps_per_death = 0.0
+	#FReward
+	bundle_flat_fruit_reward = 0
+	bundle_percent_fruit_reward = 0.0
+	bundle_fruit_per_active_fruit = 0.0
+	bundle_fruit_per_rock = 0.0
+	bundle_chaos_growth_bonus = 0.0
+	#Rocks
+	bundle_flat_rocks = 0
+	bundle_rock_scale_bonus = 0.0
+	bundle_rock_retention_mult = 1.0
 
 func is_larry_class() -> bool:
 	return chosen_class == "Larry"
@@ -1348,6 +1302,8 @@ func add_upgrade_level(upgrade_key: String, delta: int) -> void:
 			var old_lvl := more_mice_level
 			more_mice_level = clampi(more_mice_level + delta, 0, max_lvl)
 			max_fruits_on_screen = maxi(1, max_fruits_on_screen + (more_mice_level - old_lvl))
+			if max_fruits_cap > 0:
+				max_fruits_on_screen = mini(max_fruits_on_screen, max_fruits_cap)
 			return
 		"3 Card Monty":
 			three_card_monty_unlocked = delta > 0
@@ -1415,3 +1371,23 @@ func get_max_unlocked_tier(class_key: String) -> int:
 func set_selected_difficulty_tier(tier: int) -> void:
 	current_difficulty_tier = clampi(tier, MIN_DIFFICULTY_TIER, MAX_DIFFICULTY_TIER)
 	chosen_difficulty = get_difficulty_key_for_tier(current_difficulty_tier)
+
+
+func apply_bundle_gps_modifiers(bundle: PulpBundleData) -> void:
+	bundle_flat_gps += bundle.flat_gps_bonus
+	bundle_percent_gps += bundle.percent_gps_bonus
+	bundle_gps_per_rock += bundle.gps_per_rock_bonus
+	bundle_gps_per_death += bundle.gps_per_death_bonus
+
+func apply_bundle_fruit_modifiers(bundle: PulpBundleData) -> void:
+	bundle_flat_fruit_reward += bundle.flat_fruit_reward_bonus
+	bundle_percent_fruit_reward += bundle.percent_fruit_reward_bonus
+	bundle_fruit_per_active_fruit += bundle.fruit_reward_per_active_fruit
+	bundle_fruit_per_rock += bundle.fruit_reward_per_rock
+	bundle_chaos_growth_bonus += bundle.chaos_growth_bonus
+
+func apply_bundle_rock_modifiers(bundle: PulpBundleData) -> void:
+	bundle_flat_rocks += bundle.flat_rock_bonus
+	bundle_rock_scale_bonus += bundle.rock_scale_bonus
+	if bundle.rock_removal_percent > 0.0:
+		bundle_rock_retention_mult *= clampf(1.0 - bundle.rock_removal_percent, 0.0, 1.0)

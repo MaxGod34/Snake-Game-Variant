@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://px0fdmn20v33"]
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://px0fdmn20v33"]
 
 [ext_resource type="Script" uid="uid://cufh03jas3moe" path="res://Scripts/UpgradeData.gd" id="1_7qy1c"]
 [ext_resource type="Texture2D" uid="uid://cmn63rffvkib4" path="res://Assets/PNGs/UpgradeIcons/SnakeClickerIcon.png" id="1_vew6w"]
@@ -11,11 +11,6 @@ description = "Passively grow over time.
 Each level increases your GPS
 (growth per second)."
 icon = ExtResource("1_vew6w")
-path = "The Core"
-sub_path = "Idle"
-type = "Passive"
-costs = Array[int]([1, 2, 3, 4, 6, 10, 12, 14, 16, 18, 20, 22])
-level_values = Array[float]([0.0, 0.2, 0.4, 0.8, 1.5, 2.5, 4.0, 50.0, 8.0, 10.0, 13.0, 17.0, 23.0])
-prerequisites = {}
-exlusivity_group = ""
+costs = Array[int]([1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144])
+level_values = Array[float]([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 9.0, 10.0, 11.0])
 metadata/_custom_type_script = "uid://cufh03jas3moe"

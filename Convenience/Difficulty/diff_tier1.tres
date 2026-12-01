@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_efuhj")
-display_name = "Mountain Dew"
+display_name = "Lemon Lime"
 description = "Increase Speed 15%"
 icon_path = "res://Assets/PNGs/Dice/snake_dice_128_dice_1.png"
 tier = 1

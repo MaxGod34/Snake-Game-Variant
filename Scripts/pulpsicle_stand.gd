@@ -113,6 +113,14 @@ func open_shop():
 	current_bundle = null
 	stand_state = StandState.HIDDEN
 	rolls_this_visit = 0
+	
+	# Larry Coversion: 100 mg/L
+	if GameManager.is_larry_class() and GameManager.juice > 0:
+		var fermented_pulp := GameManager.juice * 100
+		GameManager.juice = 0
+		GameManager.pulp += fermented_pulp
+		GameManager.total_pulp_earned_this_run += fermented_pulp
+	
 	animation_container.visible = false
 	update_all_displays()
 	self.visible = true
@@ -359,7 +367,10 @@ func _do_roll(exclude_id: StringName = &"", cost: int = 0):
 
 func _apply_bundle(bundle: PulpBundleData):
 	GameManager.record_pulp_bundle_for_stats_tab(bundle)
-
+	GameManager.apply_bundle_gps_modifiers(bundle)
+	GameManager.apply_bundle_fruit_modifiers(bundle)
+	GameManager.apply_bundle_rock_modifiers(bundle)
+	
 	for upg_key in bundle.upgrade_deltas:
 		GameManager.add_upgrade_level(upg_key, bundle.upgrade_deltas[upg_key])
 
@@ -374,7 +385,9 @@ func _apply_bundle(bundle: PulpBundleData):
 
 	match bundle.special_effect:
 		PulpBundleData.SpecialEffect.JUICE_EQUAL_GARDEN:
-			GameManager.add_juice(GameManager.current_garden)
+			var power_factor: int = bundle.juice_box_power
+			var total_juice_box_reward = pow(GameManager.current_garden, power_factor)
+			GameManager.add_juice(int(total_juice_box_reward))
 		PulpBundleData.SpecialEffect.GO_BACK_GARDEN:
 			reroll_button.disabled = true
 			GameManager.travel_back_one_garden_immediately()
@@ -400,7 +413,7 @@ func _on_reroll_button_pressed():
 
 
 func _get_current_reroll_cost() -> int:
-	if rolls_this_visit == 0:
+	if rolls_this_visit == 0 or (GameManager.is_larry_class() and rolls_this_visit < 2):
 		return 0
 	var start_cost := base_reroll_cost * (2 if GameManager.is_tier_active(6) else 1)
 	var mult := reroll_multiplier * (2 if GameManager.is_tier_active(6) else 1)

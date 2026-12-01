@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://b7pn0nb25bn0c"]
+
+[ext_resource type="Texture2D" uid="uid://bw5yno26l2fk7" path="res://Assets/xxlJuicebox.png" id="1_4h5gc"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_b28ly"]
+
+[resource]
+script = ExtResource("2_b28ly")
+id = &"XXL Juice Box"
+display_name = "XXL Juice Box"
+description = "Grants juice = Garden Number ^ 3"
+icon = ExtResource("1_4h5gc")
+tier = 2
+special_effect = 1
+juice_box_power = 4
+exclude_larry = true
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

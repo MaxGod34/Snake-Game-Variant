@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_bovpl")
-display_name = "Sunny D"
+display_name = "Orange"
 description = "Must Buy Ability Slots"
 icon_path = "res://Assets/PNGs/Dice/snake_dice_128_dice_3.png"
 tier = 3

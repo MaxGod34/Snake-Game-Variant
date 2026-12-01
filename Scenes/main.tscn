@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://ej1fucvealik" path="res://Scripts/main.gd" id="1_jjgbg"]
 [ext_resource type="Texture2D" uid="uid://dfc0pa2sc2vn0" path="res://Assets/Templates/snake_fill.png" id="2_21xkr"]
-[ext_resource type="PackedScene" uid="uid://dd5oeyqdq4rj3" path="res://Scenes/Menus/game_over_screen.tscn" id="2_bo1nx"]
 [ext_resource type="PackedScene" uid="uid://big1tpxvk7yl2" path="res://Scenes/Menus/pause_menu.tscn" id="3_8gbba"]
 [ext_resource type="PackedScene" uid="uid://c4g22t44wwwae" path="res://Scenes/Menus/upgrade_menu.tscn" id="3_jjvhh"]
 [ext_resource type="PackedScene" uid="uid://d3rfwv84ov8cy" path="res://Scenes/Menus/garden_complete_screen.tscn" id="4_kry3j"]
@@ -168,8 +167,6 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_21xkr")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=197928118]
 layer = 0
-
-[node name="GameOverScreen" parent="UI" unique_id=1641374039 instance=ExtResource("2_bo1nx")]
 
 [node name="UpgradeMenu" parent="UI" unique_id=1614028100 instance=ExtResource("3_jjvhh")]
 
@@ -714,8 +711,6 @@ shape = SubResource("RectangleShape2D_h1bgf")
 
 [node name="CursedFruitSpawnTimer" type="Timer" parent="." unique_id=1710089973]
 
-[connection signal="game_is_over" from="." to="UI/GameOverScreen" method="on_game_over"]
-[connection signal="quit_to_menu_pressed" from="UI/GameOverScreen" to="." method="_on_quit_to_menu_pressed"]
 [connection signal="continue_pressed" from="UI/GardenCompleteScreen" to="." method="_on_garden_complete_continue_pressed"]
 [connection signal="quit_to_menu" from="PauseMenu" to="." method="_on_quit_to_menu_pressed"]
 [connection signal="timeout" from="PocketGardenTimer" to="." method="_on_pocket_garden_timer_timeout"]

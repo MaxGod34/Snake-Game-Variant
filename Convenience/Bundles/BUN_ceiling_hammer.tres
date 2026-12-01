@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://bk3muxklk0tk3"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_45tk2"]
+[ext_resource type="Texture2D" uid="uid://uegfg4f1so4s" path="res://Assets/PNGs/UpgradeIcons/ChainReactionIcon.png" id="1_mo57e"]
+
+[resource]
+script = ExtResource("1_45tk2")
+id = &"Ceiling Hammer"
+display_name = "Ceiling Hammer"
+description = "+5 Chain Reaction
+Raise your max combo!"
+icon = ExtResource("1_mo57e")
+tier = 1
+upgrade_deltas = {
+"Chain Reaction": 5
+}
+unlocks = Array[String](["Sugar Rush"])
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

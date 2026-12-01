@@ -140,6 +140,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="GardenNameLabel" type="Label" parent="VBoxMain/GardenDataContainer/GardenStatus" unique_id=1120597646]
+custom_minimum_size = Vector2(0, 192)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94902, 0.972549, 0, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
@@ -152,6 +153,7 @@ theme_override_fonts/font = ExtResource("2_40xf2")
 theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxFlat_f22lx")
 text = "The Juice Box 
-(Garden 1)"
+(Garden 1)
+Goal: 4800"
 horizontal_alignment = 1
 vertical_alignment = 1

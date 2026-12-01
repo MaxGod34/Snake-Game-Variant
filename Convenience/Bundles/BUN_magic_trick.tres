@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cob6ssk8v4jlo"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_2gntb"]
+[ext_resource type="Texture2D" uid="uid://ds7ed86x53qxo" path="res://Assets/ClassIcons/AlchemistClassIcon.png" id="1_cwdaa"]
+
+[resource]
+script = ExtResource("1_2gntb")
+id = &"Magic Trick"
+display_name = "Magic Trick"
+description = "+1 Edge Lord
++1 Ghost Tail"
+icon = ExtResource("1_cwdaa")
+upgrade_deltas = {
+"Edge Lord": 1,
+"Ghost Tail": 1
+}
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

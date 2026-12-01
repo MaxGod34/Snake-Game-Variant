@@ -55,8 +55,8 @@ func _process(delta: float) -> void:
 func update_display(data: Dictionary):
 	# --- Update Frenzy Meter ---
 	
-	run_timer_label.text = data["run_time_string"] + " <- Run Time"
-	
+	run_timer_label.text = data["run_time_string"]
+	garden_name_label.text = "%s\n(Garden %s)\nGoal: %s" % [data["garden_name"], data["garden_number"], data["garden_goal"]]
 	if data["sugar_rush_unlocked"]:
 		frenzy_meter_container.visible = true
 		

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://dujib58ymib5m"]
+
+[ext_resource type="Texture2D" uid="uid://dbfjpi08toraa" path="res://Assets/PNGs/UpgradeIcons/SugarRushIcon.png" id="1_861yk"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_po2ad"]
+
+[resource]
+script = ExtResource("1_po2ad")
+id = &"Threes Company"
+display_name = "Three's Company"
+description = "Unlock Sugar Rush
++1 Chain Reaction"
+icon = ExtResource("1_861yk")
+upgrade_deltas = {
+"Chain Reaction": 1
+}
+unlocks = Array[String](["Sugar Rush"])
+unique_per_run = true
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_717yb")
-display_name = "Apple Juice"
+display_name = "Apple"
 description = "Double Rocks"
 icon_path = "res://Assets/PNGs/Dice/snake_dice_128_dice_2.png"
 tier = 2

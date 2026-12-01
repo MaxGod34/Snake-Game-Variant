@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://chkwuv0ne45r0"]
+
+[ext_resource type="Texture2D" uid="uid://c3uf04g0hran" path="res://Assets/EarthbenderBundle.png" id="1_ch3x6"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_wtvoo"]
+
+[resource]
+script = ExtResource("2_wtvoo")
+id = &"Earthbender"
+display_name = "Earthbender"
+description = "+0.25 GPS/rock
++1 rock"
+icon = ExtResource("1_ch3x6")
+gps_per_rock_bonus = 0.25
+flat_rock_bonus = 1
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

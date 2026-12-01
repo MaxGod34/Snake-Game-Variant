@@ -18,12 +18,43 @@ enum SpecialEffect{
 @export var icon: Texture2D
 @export var tier: Tier = Tier.COMMON
 
+@export_group("Passive GPS Modifiers")
+## Flat segments per second added (e.g. 2.0 = +2.0 GPS)
+@export var flat_gps_bonus: float = 0.0
+## Additive percentage boost as a decimal (e.g. 0.25 = +25% GPS)
+@export var percent_gps_bonus: float = 0.0
+## Flat GPS gained per active rock in the current garden (e.g. 0.25)
+@export var gps_per_rock_bonus: float = 0.0
+## Flat GPS gained per death this run (e.g. 5.0)
+@export var gps_per_death_bonus: float = 0.0
+
+@export_group("Fruit Reward Modifiers")
+## Flat base segments added per fruit eaten (stacks past ESP cap)
+@export var flat_fruit_reward_bonus: int = 0
+## Additive percentage boost to total fruit growth (e.g. 0.50 = +50% growth)
+@export var percent_fruit_reward_bonus: float = 0.0
+## Extra fruit reward per active fruit currently on the board (e.g. 1.0)
+@export var fruit_reward_per_active_fruit: float = 0.0
+## Extra fruit reward per active rock in the garden (e.g. 0.5)
+@export var fruit_reward_per_rock: float = 0.0
+## Widens per-bite growth RNG: rolls randf_range(0.5, 1.0 + chaos_growth_bonus)
+@export var chaos_growth_bonus: float = 0.0
+
+@export_group("Obstacle / Rock Modifiers")
+## Flat rocks added to every garden (e.g. 12 = +12 rocks)
+@export var flat_rock_bonus: int = 0
+## Additive percentage boost to rock count (e.g. 0.50 = +50% rocks)
+@export var rock_scale_bonus: float = 0.0
+## Percentage of total rocks removed at the end of calculation (e.g. 0.25 = -25% rocks)
+@export_range(0.0, 1.0, 0.05) var rock_removal_percent: float = 0.0
+
 @export_group("Payload")
 @export var upgrade_deltas: Dictionary = {} # ("Edge Lord": 1)
 @export var unlocks: Array[String] = []
 @export var max_out_upgrades: Array[String] = []
 @export var ability_slot_delta: int = 0
 @export var special_effect: SpecialEffect = SpecialEffect.NONE
+@export var juice_box_power: int = 1
 
 @export_group("Eligibility Guards")
 @export var exclude_larry: bool = false

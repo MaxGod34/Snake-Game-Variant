@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://dklsnsk3blamd"]
+
+[ext_resource type="Texture2D" uid="uid://bteydbbwnt6ir" path="res://Assets/PNGs/DifficultyPics/CursedPact4Icon.png" id="1_40qg0"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_5neid"]
+
+[resource]
+script = ExtResource("2_5neid")
+id = &"Red Square"
+display_name = "Red Square"
+description = "+3 Base Fruit Reward"
+icon = ExtResource("1_40qg0")
+percent_fruit_reward_bonus = 1.0
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

@@ -1,33 +1,30 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3 uid="uid://3p7n38onm4a3"]
+[gd_resource type="Resource" script_class="ClassData" format=3 uid="uid://jtqk2au3ab3"]
 
-[ext_resource type="Script" uid="uid://76bq2yk84wib" path="res://Scripts/ClassData.gd" id="1_0eeuk"]
+[ext_resource type="Script" uid="uid://76bq2yk84wib" path="res://Scripts/ClassData.gd" id="1_sxxbd"]
 
 [resource]
-script = ExtResource("1_0eeuk")
+script = ExtResource("1_sxxbd")
 display_name = "Sniper"
-description = "Live for the thrill of the hunt.
-Start with extra fruits and toys.
-Illusionist Tree in shop disabled."
+description = "1 max fruit
+Double all fruit rewards.
+Start with Banana Bounty x3"
 artwork_path = "res://Assets/ClassIcons/SniperClassIcon.png"
 icon_path = "res://Assets/ClassIcons/SniperClassIcon.png"
-fang_cost = 0
-start_speed = 0.3
-speed_upgrade_mod = 0.9
+fang_cost = 100
 start_upgrades = {
-"Banana Bounty": 2,
-"Lasso Larry": 2,
-"More Mice": 4
+"Banana Bounty": 3
 }
 start_stats = {
-"disabled_paths": ["Illusionist"]
+"fruit_reward_multiplier": 2.0,
+"max_fruits_cap": 1
 }
 cost_modifiers = {
-"3 Card Monty": -5,
+"3 Card Monty": 0,
 "Afterburner": 0,
 "Arcane Flow": 0,
 "Autotomy": 0,
 "Banana Bounty": 0,
-"Blink": -5,
+"Blink": 0,
 "Border Czar": 0,
 "Burrow": 0,
 "Calculated Risk": 0,
@@ -35,7 +32,7 @@ cost_modifiers = {
 "Coin Flip Curious": 0,
 "Custom Aftertaste": 0,
 "Custom Cuisine": 0,
-"Dazzle Pie": -5,
+"Dazzle Pie": 0,
 "Death Defied": 0,
 "Diet Slith": 0,
 "Edge Lord": 0,
@@ -51,7 +48,7 @@ cost_modifiers = {
 "Geode Cracker": 0,
 "Geological Survey": 0,
 "Get Rich Quick": 0,
-"Ghost Tail": -5,
+"Ghost Tail": 0,
 "Gluttons Greed": 0,
 "Golden Glaze": 0,
 "Golden Handshake": 0,
@@ -78,7 +75,7 @@ cost_modifiers = {
 "Overdrive": 0,
 "Passive Income": 0,
 "Patient Gardener": 0,
-"Phase Shift": -5,
+"Phase Shift": -1,
 "Phoenix Dawn": 0,
 "Pocket Garden": 0,
 "Pop Rocks": 0,

@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_00vl0")
-display_name = "Fruit Punch"
+display_name = "Cherry"
 description = "Curses Added To Loot Pool"
 icon_path = "res://Assets/PNGs/Dice/snake_dice_128_dice_4.png"
 tier = 4

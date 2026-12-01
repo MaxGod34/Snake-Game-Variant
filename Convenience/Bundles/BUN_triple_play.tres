@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://8drgb2cyrpod"]
+
+[ext_resource type="Texture2D" uid="uid://cl8mlq0wl842h" path="res://Assets/PNGs/DifficultyPics/TrialoftheCoreIcon.png" id="1_8q4eb"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_cy8cm"]
+
+[resource]
+script = ExtResource("1_cy8cm")
+id = &"Triple Play"
+display_name = "Triple Play"
+description = "Unlock all ability slots
+Unlock Burrow x9
+Triple Current Pulp
+Set min difficulty btw buddy"
+icon = ExtResource("1_8q4eb")
+tier = 2
+upgrade_deltas = {
+"Burrow": 9,
+"Tenderizer": 9
+}
+ability_slot_delta = 10
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

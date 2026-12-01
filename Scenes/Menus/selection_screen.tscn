@@ -16,23 +16,13 @@
 [ext_resource type="Texture2D" uid="uid://iftys6frogow" path="res://Assets/PNGs/Dice/snake_dice_128_dice_6.png" id="10_18txl"]
 [ext_resource type="Texture2D" uid="uid://c6w1o6h64vmci" path="res://Assets/PNGs/RotatingItemIcons/juice_box_icon.png" id="11_gb254"]
 [ext_resource type="Texture2D" uid="uid://fdtv3jgmg1b3" path="res://Assets/ClassIcons/MulliganClassIcon.png" id="12_p6g7l"]
-[ext_resource type="Texture2D" uid="uid://bem3ak7bdhuo0" path="res://Assets/ClassIcons/PhoenixCoilIcon.png" id="13_wx53i"]
 [ext_resource type="Texture2D" uid="uid://lrrjrept758a" path="res://Assets/ClassIcons/ComboisseurClassIcon.png" id="14_hpi0o"]
 [ext_resource type="Texture2D" uid="uid://bh5jvrfuyhfau" path="res://Assets/ClassIcons/TycoonClassIcon.png" id="15_b4iuk"]
 [ext_resource type="Texture2D" uid="uid://c4unjsxc4x8mf" path="res://Assets/ClassIcons/MineralClassIcon.png" id="16_i4qnq"]
 [ext_resource type="Texture2D" uid="uid://c3rc4k31yrbfy" path="res://Assets/ClassIcons/GhostClassIcon.png" id="17_0frvr"]
 [ext_resource type="Texture2D" uid="uid://bdlopf2d80vwx" path="res://Assets/ClassIcons/LarryClassIcon.png" id="18_5ey2d"]
-[ext_resource type="Texture2D" uid="uid://biarqt0bk0h8f" path="res://Assets/ClassIcons/GlutsClassIcon.png" id="19_wyvj7"]
-[ext_resource type="Texture2D" uid="uid://cymyrcaf4pox7" path="res://Assets/ClassIcons/ManagerClassIcon.png" id="20_62iko"]
-[ext_resource type="Texture2D" uid="uid://ddm2mcsm63gbw" path="res://Assets/ClassIcons/DayTraderClassIcon.png" id="21_3yowk"]
-[ext_resource type="Texture2D" uid="uid://dtjiv7ghiurlh" path="res://Assets/ClassIcons/PuristClassIcon.png" id="22_dpwvd"]
 [ext_resource type="Texture2D" uid="uid://c2jptdppwcwwj" path="res://Assets/ClassIcons/SniperClassIcon.png" id="23_ioae5"]
-[ext_resource type="Texture2D" uid="uid://ds7ed86x53qxo" path="res://Assets/ClassIcons/AlchemistClassIcon.png" id="24_y00ym"]
-[ext_resource type="Texture2D" uid="uid://03lwa27d63br" path="res://Assets/ClassIcons/BlinkerClassIcon.png" id="25_2vl87"]
-[ext_resource type="Texture2D" uid="uid://bdohwwh0rpk54" path="res://Assets/ClassIcons/CalculatorClassIcon.png" id="26_h6ysh"]
 [ext_resource type="Texture2D" uid="uid://pvmfv7a26rpg" path="res://Assets/ClassIcons/DoublesClassIcon.png" id="27_v5rdu"]
-[ext_resource type="Texture2D" uid="uid://d2ewunn0cpf11" path="res://Assets/ClassIcons/PsychicClassIcon.png" id="28_vjdvp"]
-[ext_resource type="Texture2D" uid="uid://5hrvuwqlxnc5" path="res://Assets/ClassIcons/SpaceClassIcon.png" id="29_4ysbm"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yklmt"]
 bg_color = Color(0.152941, 0, 0.176471, 1)
@@ -130,12 +120,12 @@ alignment = 1
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 32
+theme_override_constants/separation = 0
 alignment = 1
 
 [node name="ClassInfoCol" type="VBoxContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow" unique_id=316257677]
 layout_mode = 2
-alignment = 2
+alignment = 1
 
 [node name="ClassArtworkFrame" type="PanelContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol" unique_id=1025648211]
 custom_minimum_size = Vector2(192, 192)
@@ -182,7 +172,7 @@ layout_mode = 2
 alignment = 1
 
 [node name="ClassDescriptionLabel" type="Label" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2" unique_id=1082237100]
-custom_minimum_size = Vector2(416, 320)
+custom_minimum_size = Vector2(448, 480)
 layout_mode = 2
 size_flags_vertical = 1
 theme_override_colors/font_color = Color(1, 1, 0, 1)
@@ -301,9 +291,9 @@ autowrap_mode = 3
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/h_separation = 32
+theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 24
-columns = 6
+columns = 8
 
 [node name="MulliganNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=1830481372 instance=ExtResource("3_u6nc0")]
 custom_minimum_size = Vector2(64, 64)
@@ -313,75 +303,12 @@ size_flags_vertical = 4
 icon = ExtResource("12_p6g7l")
 vertical_icon_alignment = 1
 
-[node name="PhoenixCoilNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=1701506768 instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("13_wx53i")
-
-[node name="ComboisseurNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=490598438 instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("14_hpi0o")
-
-[node name="TycoonNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=154047733 instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("15_b4iuk")
-
-[node name="MineralNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=590890366 instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("16_i4qnq")
-
-[node name="GhostNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=415434285 instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("17_0frvr")
-
 [node name="LarryNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=2063935672 instance=ExtResource("3_u6nc0")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 icon = ExtResource("18_5ey2d")
-
-[node name="GlutsNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=1000347312 instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("19_wyvj7")
-
-[node name="ManagerNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=1212780074 instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("20_62iko")
-
-[node name="DayTraderNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=304034402 instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("21_3yowk")
-
-[node name="PuristNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=277109499 instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("22_dpwvd")
 
 [node name="SniperNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=24487378 instance=ExtResource("3_u6nc0")]
 custom_minimum_size = Vector2(64, 64)
@@ -390,26 +317,33 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 icon = ExtResource("23_ioae5")
 
-[node name="AlchemistNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=1297761129 instance=ExtResource("3_u6nc0")]
+[node name="ComboisseurNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=490598438 instance=ExtResource("3_u6nc0")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("24_y00ym")
+icon = ExtResource("14_hpi0o")
 
-[node name="BlinkerNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=341948633 instance=ExtResource("3_u6nc0")]
+[node name="MineralNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=590890366 instance=ExtResource("3_u6nc0")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("25_2vl87")
+icon = ExtResource("16_i4qnq")
 
-[node name="CalculatorNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=533509891 instance=ExtResource("3_u6nc0")]
+[node name="TycoonNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=154047733 instance=ExtResource("3_u6nc0")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-icon = ExtResource("26_h6ysh")
+icon = ExtResource("15_b4iuk")
+
+[node name="GhostNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=415434285 instance=ExtResource("3_u6nc0")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+icon = ExtResource("17_0frvr")
 
 [node name="DoublesNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=62097665 instance=ExtResource("3_u6nc0")]
 custom_minimum_size = Vector2(64, 64)
@@ -417,20 +351,6 @@ layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 icon = ExtResource("27_v5rdu")
-
-[node name="PsychicNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=1830443854 instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("28_vjdvp")
-
-[node name="SpaceNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=794761203 instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("29_4ysbm")
 
 [node name="HSeparator" type="HSeparator" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer" unique_id=540214238]
 layout_mode = 2
@@ -457,7 +377,7 @@ layout_mode = 2
 
 [node name="HSeparator4" type="HSeparator" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer" unique_id=766303389]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 0
 theme_override_styles/separator = SubResource("StyleBoxFlat_8eoh0")
 
 [node name="HSeparatorDouble" type="HSeparator" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer" unique_id=1209885975]

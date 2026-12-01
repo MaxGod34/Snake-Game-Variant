@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://j3j31yuy8ssl"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_cv3p7"]
+[ext_resource type="Texture2D" uid="uid://5hrvuwqlxnc5" path="res://Assets/ClassIcons/SpaceClassIcon.png" id="1_plfny"]
+
+[resource]
+script = ExtResource("1_cv3p7")
+id = &"Mercy"
+display_name = "Mercy"
+description = "+2 Edge Lord lvl
+(increase perimeter)"
+icon = ExtResource("1_plfny")
+upgrade_deltas = {
+"Edge Lord": 2
+}
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"
