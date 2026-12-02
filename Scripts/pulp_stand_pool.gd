@@ -10,11 +10,11 @@ var bundles_by_tier: Dictionary = {
 	PulpBundleData.Tier.CURSE: [],
 }
 
-## Tune these weights as you playtest (e.g., 52% Common, 28% Rare, 8% Legendary, 12% Curse)
+## Tune these weights as you playtest (e.g., 58% Common, 26% Rare, 4% Legendary, 12% Curse)
 var tier_weights: Dictionary = {
-	PulpBundleData.Tier.COMMON: 52.0,
-	PulpBundleData.Tier.RARE: 28.0,
-	PulpBundleData.Tier.LEGENDARY: 8.0,
+	PulpBundleData.Tier.COMMON: 58.0,
+	PulpBundleData.Tier.RARE: 26.0,
+	PulpBundleData.Tier.LEGENDARY: 4.0,
 	PulpBundleData.Tier.CURSE: 12.0,
 }
 
@@ -75,6 +75,8 @@ func _roll_internal(run_state: Object, exclude_id: StringName) -> PulpBundleData
 		## QUIT USING THE BRIGHT COMMENTS ASSHOLE!
 		var eligible: Array[PulpBundleData] = []
 		for bundle: PulpBundleData in bundles_by_tier[tier]:
+			if not GameManager.is_bundle_eligible(bundle):
+				continue
 			if (exclude_id == &"" or bundle.id != exclude_id) and is_eligible(bundle, run_state):
 				eligible.append(bundle)
 		if not eligible.is_empty():
@@ -96,6 +98,7 @@ func _roll_internal(run_state: Object, exclude_id: StringName) -> PulpBundleData
 
 func is_eligible(bundle: PulpBundleData, run_state: Object) -> bool:
 	if bundle.exclude_larry and run_state.is_larry_class():
+		print("%s <- Didn't make the loot pool." % bundle.id)
 		return false
 
 	if bundle.max_difficulty_tier >= 0 and run_state.current_difficulty_tier > bundle.max_difficulty_tier:

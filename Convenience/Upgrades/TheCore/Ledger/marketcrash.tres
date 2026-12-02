@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://bq5hj4tema5k1"]
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://bq5hj4tema5k1"]
 
 [ext_resource type="Texture2D" uid="uid://c10igihv1lt4f" path="res://Assets/PNGs/UpgradeIcons/MarketCrashIcon.png" id="1_kf0r5"]
 [ext_resource type="Script" uid="uid://cufh03jas3moe" path="res://Scripts/UpgradeData.gd" id="2_m40cx"]
@@ -7,18 +7,12 @@
 script = ExtResource("2_m40cx")
 id = "Market Crash"
 display_name = "Market Crash"
-description = "Permanently reduce the cost of all upgrades.
-lvl 1: -1mL
-lvl 2: -2mL
-etc"
+description = "-5% all upgrades"
 icon = ExtResource("1_kf0r5")
-path = "The Core"
 sub_path = "Ledger"
 type = "Keystone"
-costs = Array[int]([1, 4, 9, 16, 25, 36, 49, 64, 81])
-level_values = Array[float]([])
+costs = Array[int]([1, 1, 2, 3, 5, 8, 13, 21, 34, 55])
 prerequisites = {
-"Liquid Assets": 3
+"Liquid Assets": 10
 }
-exlusivity_group = ""
 metadata/_custom_type_script = "uid://cufh03jas3moe"

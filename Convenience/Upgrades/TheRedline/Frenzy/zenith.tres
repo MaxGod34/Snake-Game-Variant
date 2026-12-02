@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://nf67leedfpya"]
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://nf67leedfpya"]
 
 [ext_resource type="Texture2D" uid="uid://bprkfkeycl2d3" path="res://Assets/PNGs/UpgradeIcons/ZenithIcon.png" id="1_gcy75"]
 [ext_resource type="Script" uid="uid://cufh03jas3moe" path="res://Scripts/UpgradeData.gd" id="2_ypbnu"]
@@ -15,9 +15,8 @@ path = "The Redline"
 sub_path = "Frenzy"
 type = "Keystone Ability"
 costs = Array[int]([1])
-level_values = Array[float]([])
 prerequisites = {
-"Lingering Rush": 5
+"Chain Reaction": 7,
+"Lingering Rush": 7
 }
-exlusivity_group = ""
 metadata/_custom_type_script = "uid://cufh03jas3moe"

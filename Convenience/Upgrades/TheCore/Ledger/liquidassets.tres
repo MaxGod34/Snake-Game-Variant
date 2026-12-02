@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://bjyndria6q8df"]
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://bjyndria6q8df"]
 
 [ext_resource type="Texture2D" uid="uid://bpkn1wr8ua5m8" path="res://Assets/PNGs/UpgradeIcons/LiquidAssetsIcon.png" id="1_2oajm"]
 [ext_resource type="Script" uid="uid://cufh03jas3moe" path="res://Scripts/UpgradeData.gd" id="1_din2g"]
@@ -7,13 +7,9 @@
 script = ExtResource("1_din2g")
 id = "Liquid Assets"
 display_name = "Liquid Assets"
-description = "+1 juice EVERY time you lvl up"
+description = "+1 L on Lvl Up"
 icon = ExtResource("1_2oajm")
-path = "The Core"
 sub_path = "Ledger"
-type = "Passive"
-costs = Array[int]([1, 1, 1, 1, 1, 150, 250, 1, 1, 1, 1, 1, 1, 1, 1, 1])
-level_values = Array[float]([])
-prerequisites = {}
+costs = Array[int]([1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181, 6765])
 exlusivity_group = "Principal Pulp"
 metadata/_custom_type_script = "uid://cufh03jas3moe"

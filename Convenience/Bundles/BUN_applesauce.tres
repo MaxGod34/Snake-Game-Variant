@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cds8wx21duprw"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_equ3w"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_s6587"]
+
+[resource]
+script = ExtResource("1_s6587")
+id = &"Applesauce"
+display_name = "Applesauce"
+description = "Double Rocks!
++2 Diet Slith lvl"
+icon = ExtResource("1_equ3w")
+tier = 1
+max_claims_per_run = -1
+rock_scale_bonus = 1.0
+upgrade_deltas = {
+"Diet Slith": 2
+}
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

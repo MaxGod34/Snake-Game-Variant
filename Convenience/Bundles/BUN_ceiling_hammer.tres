@@ -7,12 +7,12 @@
 script = ExtResource("1_45tk2")
 id = &"Ceiling Hammer"
 display_name = "Ceiling Hammer"
-description = "+5 Chain Reaction
-Raise your max combo!"
+description = "+10 Chain Reaction lvl
++1 Edge Lord lvl"
 icon = ExtResource("1_mo57e")
 tier = 1
 upgrade_deltas = {
-"Chain Reaction": 5
+"Chain Reaction": 5,
+"Edge Lord": 1
 }
-unlocks = Array[String](["Sugar Rush"])
 metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

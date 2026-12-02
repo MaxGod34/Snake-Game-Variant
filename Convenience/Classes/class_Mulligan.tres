@@ -1,19 +1,16 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3 uid="uid://dj37m1bw6lxgn"]
+[gd_resource type="Resource" script_class="ClassData" format=3 uid="uid://dj37m1bw6lxgn"]
 
 [ext_resource type="Script" uid="uid://76bq2yk84wib" path="res://Scripts/ClassData.gd" id="1_fqdh7"]
 
 [resource]
 script = ExtResource("1_fqdh7")
 display_name = "Mulligan"
-description = "Balanced, default experience. 
+description = "Everybody makes mistakes!
 Start with an extra life and fruit."
 artwork_path = "res://Assets/ClassIcons/MulliganClassIcon.png"
 icon_path = "res://Assets/ClassIcons/MulliganClassIcon.png"
-fang_cost = 0
-start_speed = 0.3
-speed_upgrade_mod = 0.9
 start_upgrades = {
-"Phoenix Dawn": 1
+"Death Defied": 1
 }
 start_stats = {
 "extra_lives": 1,

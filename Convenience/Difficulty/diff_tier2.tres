@@ -9,5 +9,5 @@ description = "Double Rocks"
 icon_path = "res://Assets/PNGs/Dice/snake_dice_128_dice_2.png"
 tier = 2
 start_juice = 0
-first_clear_reward = 200
+first_clear_reward = 150
 metadata/_custom_type_script = "uid://fhivwwke6i6x"

@@ -1038,12 +1038,12 @@ theme_override_constants/separation = 64
 alignment = 1
 
 [node name="SlitherSauceNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/AcrobatVBox/TopRow" unique_id=1261598966 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 icon = ExtResource("50_vwbkp")
 
 [node name="GoldSplitNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/AcrobatVBox/TopRow" unique_id=818930463 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 icon = ExtResource("25_a6n01")
 
@@ -1113,7 +1113,7 @@ size_flags_vertical = 4
 theme_override_constants/separation = 32
 
 [node name="MulliganMunchieNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColL" unique_id=1538169499 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 icon = ExtResource("62_7m1o1")
 
@@ -1122,7 +1122,7 @@ layout_mode = 2
 theme_override_styles/separator = SubResource("StyleBoxEmpty_og3kt")
 
 [node name="PhoenixDawnNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColL" unique_id=88376479 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 icon = ExtResource("63_55di1")
 
@@ -1165,12 +1165,18 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
+theme_override_constants/separation = 64
 alignment = 1
 
-[node name="SugarRushNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/TopRow" unique_id=1615923680 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
+[node name="ChainReactionNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/TopRow" unique_id=578455100 instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
-icon = ExtResource("56_mterq")
+icon = ExtResource("57_641wg")
+
+[node name="LingeringRushNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/TopRow" unique_id=1737578384 instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+icon = ExtResource("59_641wg")
 
 [node name="Tier2Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox" unique_id=1394855357]
 layout_mode = 2
@@ -1179,15 +1185,15 @@ size_flags_vertical = 4
 theme_override_constants/separation = 64
 alignment = 1
 
-[node name="ChainReactionNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/Tier2Row" unique_id=578455100 instance=ExtResource("12_hesgk")]
+[node name="GoldenOpportunityNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/Tier2Row" unique_id=1201976701 instance=ExtResource("12_hesgk")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
-icon = ExtResource("57_641wg")
+icon = ExtResource("51_ymci1")
 
-[node name="LingeringRushNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/Tier2Row" unique_id=1737578384 instance=ExtResource("12_hesgk")]
+[node name="OverdriveNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/Tier2Row" unique_id=69646903 instance=ExtResource("12_hesgk")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
-icon = ExtResource("59_641wg")
+icon = ExtResource("58_55di1")
 
 [node name="Tier3Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox" unique_id=562774162]
 layout_mode = 2
@@ -1196,20 +1202,10 @@ size_flags_vertical = 4
 theme_override_constants/separation = 64
 alignment = 1
 
-[node name="GoldenOpportunityNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/Tier3Row" unique_id=1201976701 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("51_ymci1")
-
 [node name="ZenithNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/Tier3Row" unique_id=1362517428 instance=ExtResource("12_hesgk")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 icon = ExtResource("61_tnop2")
-
-[node name="OverdriveNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/Tier3Row" unique_id=69646903 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("58_55di1")
 
 [node name="ConnectionLines" type="Line2D" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner" unique_id=1739298869]
 width = 3.0

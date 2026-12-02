@@ -38,7 +38,7 @@ corner_radius_bottom_left = 4
 texture = ExtResource("4_uqhfh")
 axis_stretch_horizontal = 2
 axis_stretch_vertical = 2
-modulate_color = Color(0.7764706, 0, 0, 0.8745098)
+modulate_color = Color(0.59607846, 1, 0.59607846, 0.8745098)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rsrko"]
 content_margin_left = 32.0
@@ -176,7 +176,6 @@ corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [node name="EndOfRunScreen" type="Control" unique_id=640324095]
-visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -260,6 +259,7 @@ theme_override_constants/separation = 32
 theme_override_styles/separator = SubResource("StyleBoxEmpty_wsu2k")
 
 [node name="PanelContainerGarden" type="PanelContainer" parent="CenterContainer/CardPanel/VBoxMain" unique_id=742777636]
+modulate = Color(1, 1, 1, 0.8235294)
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -387,7 +387,7 @@ vertical_alignment = 1
 
 [node name="HSeparator2" type="HSeparator" parent="CenterContainer/CardPanel/VBoxMain" unique_id=360116868]
 layout_mode = 2
-theme_override_constants/separation = 160
+theme_override_constants/separation = 16
 theme_override_styles/separator = SubResource("StyleBoxEmpty_wsu2k")
 
 [node name="HSeparator3" type="HSeparator" parent="CenterContainer/CardPanel/VBoxMain" unique_id=577102195]

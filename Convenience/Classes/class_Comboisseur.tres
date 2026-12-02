@@ -5,15 +5,14 @@
 [resource]
 script = ExtResource("1_703oc")
 display_name = "Comboisseur"
-description = "Unique challenges meet massive payoffs.
+description = "Stunt on your peers.
 Start with a combo injection!"
 artwork_path = "res://Assets/ClassIcons/ComboisseurClassIcon.png"
 icon_path = "res://Assets/ClassIcons/ComboisseurClassIcon.png"
 start_upgrades = {
-"Chain Reaction": 1,
-"Lingering Rush": 2,
-"Overdrive": 2,
-"Sugar Rush": 1
+"Chain Reaction": 4,
+"Lingering Rush": 4,
+"Overdrive": 2
 }
 cost_modifiers = {
 "3 Card Monty": -5,

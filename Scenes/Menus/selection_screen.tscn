@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" uid="uid://c3rc4k31yrbfy" path="res://Assets/ClassIcons/GhostClassIcon.png" id="17_0frvr"]
 [ext_resource type="Texture2D" uid="uid://bdlopf2d80vwx" path="res://Assets/ClassIcons/LarryClassIcon.png" id="18_5ey2d"]
 [ext_resource type="Texture2D" uid="uid://c2jptdppwcwwj" path="res://Assets/ClassIcons/SniperClassIcon.png" id="23_ioae5"]
+[ext_resource type="Theme" uid="uid://6x406om6tspf" path="res://Scenes/UI/SelectionTHEME.tres" id="23_j1nqw"]
 [ext_resource type="Texture2D" uid="uid://pvmfv7a26rpg" path="res://Assets/ClassIcons/DoublesClassIcon.png" id="27_v5rdu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yklmt"]
@@ -51,24 +52,6 @@ border_width_left = 32
 border_width_top = 32
 border_width_right = 32
 border_width_bottom = 32
-border_color = Color(0, 0, 0, 1)
-border_blend = true
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dlmdu"]
-bg_color = Color(0.35686275, 0.8, 0.5647059, 0.8039216)
-border_width_left = 16
-border_width_top = 16
-border_width_right = 16
-border_width_bottom = 16
-border_color = Color(0, 0, 0, 1)
-border_blend = true
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h1opj"]
-bg_color = Color(0.15686275, 0.15686275, 0.15686275, 1)
-border_width_left = 16
-border_width_top = 16
-border_width_right = 16
-border_width_bottom = 16
 border_color = Color(0, 0, 0, 1)
 border_blend = true
 
@@ -114,14 +97,14 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_yklmt")
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel" unique_id=1459097761]
 custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
-alignment = 1
+alignment = 2
 
 [node name="ClassTopRow" type="HBoxContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer" unique_id=455806828]
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 0
-alignment = 1
+theme_override_constants/separation = 32
+alignment = 2
 
 [node name="ClassInfoCol" type="VBoxContainer" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow" unique_id=316257677]
 layout_mode = 2
@@ -172,7 +155,7 @@ layout_mode = 2
 alignment = 1
 
 [node name="ClassDescriptionLabel" type="Label" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassTopRow/ClassInfoCol2" unique_id=1082237100]
-custom_minimum_size = Vector2(448, 480)
+custom_minimum_size = Vector2(384, 480)
 layout_mode = 2
 size_flags_vertical = 1
 theme_override_colors/font_color = Color(1, 1, 0, 1)
@@ -191,7 +174,6 @@ text = "Starting Upgrades:
 Class Rules:
 | Locked: Planner |
 | Speed increases on lost bets |"
-horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
@@ -359,7 +341,7 @@ theme_override_styles/separator = SubResource("StyleBoxFlat_8eoh0")
 
 [node name="HSeparator2" type="HSeparator" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer" unique_id=1723478995]
 layout_mode = 2
-theme_override_constants/separation = 32
+theme_override_constants/separation = 16
 theme_override_styles/separator = SubResource("StyleBoxFlat_8eoh0")
 
 [node name="LoadoutDisplayPanel" type="PanelContainer" parent="MarginContainer/MainLayout" unique_id=1557302497]
@@ -396,12 +378,8 @@ layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 focus_mode = 0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 16
-theme_override_fonts/font = ExtResource("4_dlmdu")
+theme = ExtResource("23_j1nqw")
 theme_override_font_sizes/font_size = 48
-theme_override_styles/normal = SubResource("StyleBoxFlat_dlmdu")
 text = "Start"
 icon_alignment = 2
 
@@ -411,17 +389,14 @@ theme_override_constants/separation = 16
 theme_override_styles/separator = SubResource("StyleBoxFlat_8eoh0")
 
 [node name="ExitButton" type="Button" parent="MarginContainer/MainLayout/LoadoutDisplayPanel/VBoxContainer" unique_id=719323783]
+modulate = Color(1, 0.33099258, 0.26536524, 1)
 custom_minimum_size = Vector2(160, 96)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 focus_mode = 0
-theme_override_colors/font_color = Color(1, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 16
+theme = ExtResource("23_j1nqw")
 theme_override_fonts/font = ExtResource("4_dlmdu")
-theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = SubResource("StyleBoxFlat_h1opj")
 text = "Back"
 icon_alignment = 2
 

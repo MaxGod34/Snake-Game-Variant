@@ -12,11 +12,48 @@ enum SpecialEffect{
 	DISABLE_CHROMA_SCALES,
 }
 
+enum BundleBranch {
+	## Leave blank if no evolution!
+	NONE,
+	## Template 1
+	IDLE_GPS,
+	## Template 2
+	COMBO,
+	## Template 3
+	FRUIT_GROWTH,
+	## Template 4
+	SPATIAL,
+	## Template 5
+	QUARRY,
+	## Template 6
+	ECONOMY,
+	## Red Square -> Red Cube -> Red Hole
+	RED_SHAPE_FRUIT,
+}
+
+
 @export var id: StringName
 @export var display_name: String
 @export_multiline var description: String
 @export var icon: Texture2D
 @export var tier: Tier = Tier.COMMON
+
+
+@export_group("Pool Requirements & Evolution")
+## Make unique names; (Idle GPS -> Idle Retirement)
+@export var branch: BundleBranch = BundleBranch.NONE
+## 0 = base pool; 1 = requires Stage 0 of this branch; 2 = requires Stage 1, etc.
+@export var evolution_stage: int = 0
+## If true, claiming this bundle removes earlier stages of the same branch from future rolls
+@export var retires_previous_stages: bool = true
+## Max times this exact bundle can be claimed per run (0 or -1 = unlimited)
+@export var max_claims_per_run: int = 1
+## Optional cross-branch or upgrade gates (e.g. {"Chain Reaction": 2})
+@export var required_upgrades: Dictionary = {}
+## Optional explicit bundle IDs required before this bundle enters the pool
+@export var required_bundle_ids: Array[String] = []
+
+
 
 @export_group("Passive GPS Modifiers")
 ## Flat segments per second added (e.g. 2.0 = +2.0 GPS)
@@ -49,9 +86,13 @@ enum SpecialEffect{
 @export_range(0.0, 1.0, 0.05) var rock_removal_percent: float = 0.0
 
 @export_group("Payload")
-@export var upgrade_deltas: Dictionary = {} # ("Edge Lord": 1)
+## "Edge Lord": 1 | "Edge Lord": -1
+@export var upgrade_deltas: Dictionary = {} 
+## "Fruit Foresight"
 @export var unlocks: Array[String] = []
+## "Market Crash"
 @export var max_out_upgrades: Array[String] = []
+## +/- 1
 @export var ability_slot_delta: int = 0
 @export var special_effect: SpecialEffect = SpecialEffect.NONE
 @export var juice_box_power: int = 1

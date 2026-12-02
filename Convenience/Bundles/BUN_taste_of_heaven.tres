@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://nt3c82t4275e"]
+
+[ext_resource type="Texture2D" uid="uid://dvuimk0jrjg06" path="res://Assets/PNGs/UpgradeIcons/GoldenSeedsIcon.png" id="1_lset4"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_vrmju"]
+
+[resource]
+script = ExtResource("1_vrmju")
+id = &"Taste of Heaven"
+display_name = "Taste of Heaven"
+description = "+1 Golden Seeds
+-5 rocks"
+icon = ExtResource("1_lset4")
+flat_rock_bonus = -5
+upgrade_deltas = {
+"Golden Seeds": 1
+}
+metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

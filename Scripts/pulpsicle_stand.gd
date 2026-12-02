@@ -114,9 +114,9 @@ func open_shop():
 	stand_state = StandState.HIDDEN
 	rolls_this_visit = 0
 	
-	# Larry Coversion: 100 mg/L
+	# Larry Coversion: 10 mg/L
 	if GameManager.is_larry_class() and GameManager.juice > 0:
-		var fermented_pulp := GameManager.juice * 100
+		var fermented_pulp := GameManager.juice * 10
 		GameManager.juice = 0
 		GameManager.pulp += fermented_pulp
 		GameManager.total_pulp_earned_this_run += fermented_pulp
@@ -171,7 +171,7 @@ func update_rotating_item_display():
 			node.disabled = true
 			node.modulate = Color.WHITE
 			node.display_pulp_item(mystery_question_icon, Color("a3d5ff"), Color.WHITE, "Frosty")
-			reroll_cost_label.text = "Roll: FREE"
+			reroll_cost_label.text = "Roll:\nFREE"
 			reroll_button.disabled = false
 
 		StandState.REVEALED:
@@ -180,7 +180,12 @@ func update_rotating_item_display():
 			node.disabled = false
 			node.modulate = Color.WHITE
 			node.display_pulp_item(current_bundle.icon, tier_color, tier_color, "Frosty")
-			reroll_cost_label.text = "Reroll: %d mg" % next_cost
+			
+			var reroll_text = "Reroll:\nFREE"
+			if next_cost != 0:
+				reroll_text = "Reroll:\n%d mg" % next_cost
+			reroll_cost_label.text = reroll_text
+			
 			reroll_button.disabled = GameManager.pulp < next_cost
 
 		StandState.CURSED:
@@ -188,14 +193,17 @@ func update_rotating_item_display():
 			node.disabled = true
 			node.modulate = Color.WHITE
 			node.display_pulp_item(current_bundle.icon, curse_color, curse_color, "Frosty")
-			reroll_cost_label.text = "Rerolls Locked!"
+			reroll_cost_label.text = "Rerolls:\nLOCKED!"
 			reroll_button.disabled = true
 
 		StandState.CLAIMED:
 			var next_cost := _get_current_reroll_cost()
 			node.disabled = true
 			node.modulate = Color.GRAY
-			reroll_cost_label.text = "Reroll: %d mg" % next_cost
+			var reroll_text = "Reroll:\nFREE"
+			if next_cost != 0:
+				reroll_text = "Reroll:\n%d mg" % next_cost
+			reroll_cost_label.text = reroll_text
 			reroll_button.disabled = GameManager.pulp < next_cost
 
 
@@ -413,8 +421,13 @@ func _on_reroll_button_pressed():
 
 
 func _get_current_reroll_cost() -> int:
-	if rolls_this_visit == 0 or (GameManager.is_larry_class() and rolls_this_visit < 2):
+	var free_rolls: int = 1
+	free_rolls += 1 if GameManager.is_larry_class() else 0
+	
+	if rolls_this_visit < free_rolls:
 		return 0
+		
 	var start_cost := base_reroll_cost * (2 if GameManager.is_tier_active(6) else 1)
 	var mult := reroll_multiplier * (2 if GameManager.is_tier_active(6) else 1)
-	return roundi(start_cost * pow(mult, rolls_this_visit - 1))
+	
+	return roundi(start_cost * pow(mult, rolls_this_visit - free_rolls))

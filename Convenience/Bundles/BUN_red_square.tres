@@ -9,5 +9,6 @@ id = &"Red Square"
 display_name = "Red Square"
 description = "+3 Base Fruit Reward"
 icon = ExtResource("1_40qg0")
+branch = 7
 percent_fruit_reward_bonus = 1.0
 metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

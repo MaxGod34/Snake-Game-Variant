@@ -97,7 +97,7 @@ func _refresh_display(diff_data: DifficultyData) -> void:
 		tier_status_label.text = "CHILLED • No Rewards"
 		tier_status_label.modulate = accent
 	else:
-		var fangs: int = diff_data.fang_reward if (diff_data and "fang_reward" in diff_data) else SaveManager.get_first_clear_fang_reward(selected_tier)
+		var fangs: int = SaveManager.get_first_clear_fang_reward(selected_tier)
 		var fang_text := " • %d Fangs" % fangs
 		if selected_tier <= highest_beaten:
 			tier_status_label.text = "✓ " + fang_text
@@ -109,7 +109,7 @@ func _refresh_display(diff_data: DifficultyData) -> void:
 func _format_stacked_modifiers(tier: int) -> String:
 	if tier == 0:
 		var t0 := GameManager.get_difficulty_for_tier(0)
-		return t0.description if (t0 and t0.description != "") else "[b]Base Difficulty.[/b]"
+		return t0.description if (t0 and t0.description != "") else "[b][T0]	Base Difficulty.[/b]"
 
 	var lines: Array[String] = []
 	var tier_range := range(1, tier + 1) if tier > 0 else range(-1, tier - 1, -1)

@@ -55,7 +55,6 @@ layout_mode = 2
 alignment = 2
 
 [node name="ComboMeter" type="VBoxContainer" parent="VBoxMain" unique_id=1762417039]
-visible = false
 custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
 theme_override_constants/separation = 0

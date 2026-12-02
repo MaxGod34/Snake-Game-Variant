@@ -8,10 +8,10 @@ script = ExtResource("1_2gntb")
 id = &"Magic Trick"
 display_name = "Magic Trick"
 description = "+1 Edge Lord
-+1 Ghost Tail"
++2 Ghost Tail"
 icon = ExtResource("1_cwdaa")
 upgrade_deltas = {
 "Edge Lord": 1,
-"Ghost Tail": 1
+"Ghost Tail": 2
 }
 metadata/_custom_type_script = "uid://cmyc2yjcq4uh4"

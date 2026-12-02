@@ -1,0 +1,46 @@
+[gd_resource type="Theme" format=3 uid="uid://6x406om6tspf"]
+
+[ext_resource type="FontFile" uid="uid://cha75a3r45es6" path="res://Assets/Fonts/easvhs.ttf" id="1_60ay2"]
+[ext_resource type="StyleBox" uid="uid://g7kv0672b5od" path="res://Scenes/UI/selectionStart.tres" id="2_7qi0i"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_60ay2"]
+bg_color = Color(0.043137256, 0.15686275, 0.09803922, 0.7490196)
+border_width_left = 16
+border_width_top = 16
+border_width_right = 16
+border_width_bottom = 16
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+shadow_size = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qnper"]
+bg_color = Color(0.9609626, 0.547422, 0.4509579, 0.8039216)
+border_width_left = 20
+border_width_top = 20
+border_width_right = 20
+border_width_bottom = 20
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vwqcw"]
+bg_color = Color(0.43529412, 0.67058825, 0.32156864, 0.8039216)
+border_width_left = 16
+border_width_top = 16
+border_width_right = 16
+border_width_bottom = 16
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+shadow_size = 2
+
+[resource]
+Button/colors/font_color = Color(1, 1, 0.9411765, 1)
+Button/colors/font_outline_color = Color(0, 0, 0, 1)
+Button/constants/outline_size = 12
+Button/font_sizes/font_size = 32
+Button/fonts/font = ExtResource("1_60ay2")
+Button/styles/disabled = SubResource("StyleBoxFlat_60ay2")
+Button/styles/hover = SubResource("StyleBoxFlat_qnper")
+Button/styles/normal = ExtResource("2_7qi0i")
+Button/styles/pressed = SubResource("StyleBoxFlat_vwqcw")

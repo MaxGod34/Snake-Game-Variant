@@ -2,13 +2,10 @@ extends Node2D
 
 @export var initial_snake_length: int = 1
 @export var tile_size: int = 32
-
-
 # Grid properties, including offset due to centering
 var tile_offset: Vector2
 var grid_width: int
 var grid_height: int
-
 
 var virtual_bonus_length: int = 0
 const MAX_PHYSICAL_SEGMENTS: int = 1500
@@ -39,6 +36,7 @@ var spawned_rock_this_frame: bool = false
 @onready var player_banner = banner_hud.get_node("HBox/VBox/PlayerBanner")
 @onready var information_panel = $UI/InformationPanel
 @onready var last_fruit_label = information_panel.get_node("VBoxMain/ComboMeter/ComboWindowLabel")
+@onready var gps_line = information_panel.get_node("VBoxMain/GardenDataContainer/GPSTracker/GraphLine")
 
 @onready var ee_debug_panel = $UI/EasterEggDebugPanel
 @onready var credits_canvas = $UI/CreditsCanvas
@@ -54,7 +52,7 @@ var rock_scene = preload("res://Scenes/rock.tscn")
 var pause_scene = preload("res://Scenes/Menus/pause_menu.tscn")
 var exclamation_scene = preload("res://Scenes/Snake/exclamation.tscn")
 var ability_slot_scene = preload("res://Scenes/UI/ability_slot.tscn")
-
+var ghost_fruit_scene = preload("res://Scenes/Fruits/ghost_fruit.tscn")
 # ---Shaders---
 var trippy_grid_shader = preload("res://Shaders/trippy_grid.gdshader")
 
@@ -158,10 +156,12 @@ func _ready():
 	# ---OBSTACLE SETUP---
 	setup_initial_obstacles()
 	# ---SPAWN INITIAL FRUITS---
+	var pending_positions: Array = []
 	for i in range(get_effective_max_fruits()):
-		update_fruit_prediction()
-		spawn_fruit(next_fruit_position)
-	update_fruit_prediction()
+		var pos := calculate_safe_spawn_position(pending_positions)
+		spawn_fruit(pos)
+		pending_positions.append(pos)
+	update_fruit_prediction(pending_positions)
 	time_since_last_fruit = 0.0
 	# ---Timer Signals---
 	combo_timer.timeout.connect(_on_combo_timer_timeout)
@@ -209,16 +209,19 @@ func _process(delta):
 		if hud_refresh_timer >= 0.066:
 			hud_refresh_timer = 0.0
 			update_hud()
+
+
 		# ---COMBO TIMER LOGIC ---
-	if GameManager.sugar_rush_unlocked and GameManager.is_zenith_active:
+	if GameManager.is_zenith_active:
 		last_fruit_label.visible = true
 		last_fruit_label.text = "Combo: FROZEN (MAX)"
-	elif GameManager.sugar_rush_unlocked and not combo_timer.is_stopped():
+	elif not combo_timer.is_stopped():
 		last_fruit_label.visible = true
 		combo_timer.paused = false
 		last_fruit_label.text = "Combo Window: %.1f" % combo_timer.time_left
 	else:
 		last_fruit_label.visible = false
+
 
 	# ---Trail Fade Logic---
 	if not head.move_timer.is_stopped():
@@ -231,7 +234,7 @@ func _process(delta):
 				piece.node.queue_free()
 				trail_pieces.remove_at(i)
 	# ---Fruit Foresight: Ghost Fruit Occupied?
-	if GameManager.fruit_foresight_unlocked and is_instance_valid(ghost_fruit_instance):
+	if GameManager.fruit_foresight_unlocked and is_instance_valid(ghost_fruit_instance) and ghost_fruit_instance.visible:
 		if positions_are_equal(head.global_position, ghost_fruit_instance.position):
 			print("Snake occupied ghost spot! Finding new spot!")
 			update_fruit_prediction()
@@ -252,11 +255,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("show_hud"):
 		var tween = create_tween()
 		tween.tween_property($UI/BannerHUD, "modulate:a", 1.0, 0.2)
-		tween.tween_property($UI/InformationPanel, "modulate:a", 1.0, 0.2)
+		tween.parallel().tween_property($UI/InformationPanel, "modulate:a", 1.0, 0.2)
+		tween.parallel().tween_property(gps_line, "modulate:a", 1.0, 0.2)
 	elif event.is_action_released("show_hud"):
 		var tween = create_tween()
 		tween.tween_property($UI/BannerHUD, "modulate:a", 0.1, 1.0)
-		tween.tween_property($UI/InformationPanel, "modulate:a", 0.1, 1.0)
+		tween.parallel().tween_property($UI/InformationPanel, "modulate:a", 0.1, 1.0)
+		tween.parallel().tween_property(gps_line, "modulate:a", 0.1, 1.0)
 	if event.is_action_pressed("ui_F1"):
 		ee_debug_panel.visible = not ee_debug_panel.visible
 	if not _is_gameplay_active():
@@ -516,16 +521,18 @@ func _calculate_garden_bonuses(p_score: int) -> Dictionary:
 	return bonuses
 
 func show_ghost_fruit():
-	# Remove any old ghost
-	if is_instance_valid(ghost_fruit_instance):
-		ghost_fruit_instance.queue_free()
-	
-	# Check if we have the upgrade
-	if GameManager.fruit_foresight_unlocked:
-		ghost_fruit_instance = preload("res://Scenes/Fruits/ghost_fruit.tscn").instantiate()
-		# Find a safe spot for the GHOST and place it there.
+	if not GameManager.fruit_foresight_unlocked or next_fruit_position == Vector2(-100, -100):
+		if is_instance_valid(ghost_fruit_instance):
+			ghost_fruit_instance.visible = false
+		return
+
+	if not is_instance_valid(ghost_fruit_instance):
+		ghost_fruit_instance = ghost_fruit_scene.instantiate()
 		ghost_fruit_instance.position = next_fruit_position
 		call_deferred("add_child", ghost_fruit_instance)
+	else:
+		ghost_fruit_instance.position = next_fruit_position
+		ghost_fruit_instance.visible = true
 
 func move_camera_to_quadrant(quadrant_index: int):
 	var final_camera_pos: Vector2
@@ -705,8 +712,8 @@ func update_ability_hotbar():
 			# This slot is still locked.
 			slot.visible = false
 
-func update_fruit_prediction():
-	next_fruit_position = calculate_safe_spawn_position()
+func update_fruit_prediction(additional_unsafe_positions: Array = []):
+	next_fruit_position = calculate_safe_spawn_position(additional_unsafe_positions)
 	show_ghost_fruit()
 
 func _on_quit_to_menu_pressed():
@@ -947,10 +954,12 @@ func grow_snake(segments_to_add: int):
 		var ghost_color := Color("AFEEEE60")
 		var loadout = SaveManager.save_data.equipped_cosmetics
 		var pattern_data = GameManager.cosmetic_data.Patterns.get(loadout.pattern) if GameManager.chroma_scales_level >= 2 else null
-
+		var was_empty := snake_body_segments.is_empty()
+		
 		for i in range(physical_to_add):
 			var new_segment_position: Vector2
-			if snake_body_segments.is_empty():
+			if was_empty:
+				head.on_first_segment_spawned()
 				new_segment_position = head.global_position - (head.current_direction * tile_size)
 			else:
 				new_segment_position = snake_body_segments.back().global_position
@@ -1031,7 +1040,8 @@ func update_progression():
 
 func level_up():
 	print("Level up!")
-
+	GameManager.player_level += 1
+	
 	if not GameManager.juice_on_level_up_disabled:
 		var juice_to_add = GameManager.player_level + GameManager.liquid_assets_level
 		
@@ -1043,7 +1053,7 @@ func level_up():
 		print("Gained %s Juice from leveling up!" % juice_to_add)
 		GameManager.total_juice_earned_this_run += juice_to_add
 		
-	GameManager.player_level += 1
+	
 	GameManager.score_at_level_start = GameManager.get_length_for_level(GameManager.player_level)
 	GameManager.score_needed_for_next_level = GameManager.get_length_for_level(GameManager.player_level + 1)
 	
@@ -1150,7 +1160,8 @@ func _start_end_of_garden_sequence():
 		head.head_area.set_deferred("monitoring", false)
 		await _play_victory_snake_ritual()
 		await SceneTransition.play_cover_animation("flakes")
-
+		gps_line.visible = false
+		
 		var summary = SaveManager.record_end_of_run(
 			true,
 			score,
@@ -1163,7 +1174,7 @@ func _start_end_of_garden_sequence():
 	
 	
 	await SceneTransition.play_cover_animation("flakes")
-	
+	gps_line.visible = false
 	
 	
 	results_screen.display_results(
@@ -1333,9 +1344,6 @@ func get_max_combo() -> int:
 	return int(cr_rules.get_value_at_level(GameManager.chain_reaction_level, 1))
 
 func update_combo_meter(is_golden: bool = false):
-	if not GameManager.sugar_rush_unlocked:
-		return
-
 	var max_combo = get_max_combo()
 
 	if GameManager.is_zenith_active:
@@ -1469,13 +1477,10 @@ func on_snake_ate_food(fruit, is_lasso_grab: bool = false):
 	if is_lasso_grab:
 		_respawn_missing_fruits()
 	
-	# 6. Final UI and prediction updates.
-	update_fruit_prediction()
+	# 6. Final UI updates.
 	update_progression()
 	update_hud()
-	
-	if head.can_reverse:
-		head.can_reverse = false
+
 	
 func calculate_fruit_rewards(fruit, is_lasso_grab: bool = false) -> Dictionary:
 	var rewards = {"segments_to_add": 0, "juice_reward": 0, "was_bounty_target": false}
@@ -1948,7 +1953,7 @@ func use_extra_life():
 		GameManager.segments_to_restore = floor(segments_lost * 0.25)
 		print("Phoenix Dawn active! %s segments will be restored." % GameManager.segments_to_restore)
 	
-	
+	head.clear_input_queue()
 	var start_grid_pos = Vector2i(floori(grid_width / 4.0), floori(grid_height / 4.0))
 	head.position = (Vector2(start_grid_pos) * tile_size) + tile_offset
 	on_snake_head_moved(head.position)
@@ -1982,6 +1987,17 @@ func create_colored_segment(next_pos: Vector2) -> Node2D:
 	# It no longer sets the color itself.
 	return segment
 
+func is_segment_solid(index: int) -> bool:
+	var total_segments := snake_body_segments.size()
+	if index < 0 or index >= total_segments:
+		return false
+	if GameManager.fractured_self_unlocked and (index % 6) >= 3:
+		return false
+	var ghost_segment_count := get_ghost_segment_count()
+	if index >= total_segments - ghost_segment_count:
+		return false
+	return true
+
 func positions_are_equal(pos1: Vector2, pos2: Vector2) -> bool:
 	if pos1.distance_to(pos2) < 0.1:
 		return true
@@ -1989,21 +2005,12 @@ func positions_are_equal(pos1: Vector2, pos2: Vector2) -> bool:
 		return false
 
 func is_position_occupied(check_pos: Vector2) -> bool:
-	var ghost_segment_count = get_ghost_segment_count()
-	var total_segments = snake_body_segments.size()
-	
-	# Calculate how many segments at the front are solid.
-	var solid_segment_count = total_segments - ghost_segment_count
-	
-	# Only loop through the SOLID segments at the front of the snake.
-	# The 'range()' function stops *before* the number, so this is correct.
-	for i in range(solid_segment_count):
-		var segment = snake_body_segments[i]
-		if positions_are_equal(segment.global_position, check_pos):
-			return true # We hit a solid part!
-			
-	# If the loop finishes, it means we only checked solid parts and found nothing.
-	# Therefore, the position is safe (it's either empty or a ghost).
+	for i in range(snake_body_segments.size()):
+		# On this step, segment[i + 1] shifts forward into segment[i]'s tile
+		if not is_segment_solid(i + 1):
+			continue
+		if positions_are_equal(snake_body_segments[i].global_position, check_pos):
+			return true
 	return false
 
 func is_position_out_of_bounds(check_pos: Vector2) -> bool:
@@ -2440,7 +2447,7 @@ func _calculate_passive_gps():
 	if GameManager.bundle_percent_gps != 0.0:
 		total_gps *= (1.0 + GameManager.bundle_percent_gps)
 
-	if GameManager.different_breed_unlocked and GameManager.sugar_rush_unlocked and GameManager.current_combo > 0 and GameManager.current_combo >= get_max_combo():
+	if GameManager.different_breed_unlocked and GameManager.current_combo > 0 and GameManager.current_combo >= get_max_combo():
 		total_gps *= 2.0
 
 	if GameManager.unstable_metabolism_unlocked:
@@ -3126,6 +3133,7 @@ func _play_victory_snake_ritual() -> void:
 	dividing_wall_tilemap.clear()
 	if is_instance_valid(ghost_fruit_instance):
 		ghost_fruit_instance.queue_free()
+		ghost_fruit_instance = null
 		
 	for fruit in get_tree().get_nodes_in_group("fruits"):
 		var t = create_tween()
@@ -3166,13 +3174,19 @@ func _respawn_missing_fruits() -> void:
 		func(f): return is_instance_valid(f) and not f.is_queued_for_deletion()
 	)
 	var fruits_to_spawn := get_effective_max_fruits() - live_fruits.size()
+	var pending_positions: Array = []
 	if fruits_to_spawn > 0:
-		var pending_positions: Array = []
 		for i in range(fruits_to_spawn):
-			var new_pos := calculate_safe_spawn_position(pending_positions)
+			var new_pos: Vector2
+			if i == 0 and next_fruit_position != Vector2.ZERO and next_fruit_position != Vector2(-100, -100) \
+					and not positions_are_equal(head.global_position, next_fruit_position) \
+					and not is_any_body_part_at(next_fruit_position):
+				new_pos = next_fruit_position
+			else:
+				new_pos = calculate_safe_spawn_position(pending_positions)
 			spawn_fruit(new_pos)
 			pending_positions.append(new_pos)
-	update_fruit_prediction()
+	update_fruit_prediction(pending_positions)
 
 
 func _on_go_back_garden_requested():

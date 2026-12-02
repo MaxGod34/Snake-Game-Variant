@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3 uid="uid://dy84kcvxtur1c"]
+[gd_resource type="Resource" script_class="ClassData" format=3 uid="uid://dy84kcvxtur1c"]
 
 [ext_resource type="Script" uid="uid://76bq2yk84wib" path="res://Scripts/ClassData.gd" id="1_3xyq2"]
 
@@ -9,15 +9,11 @@ description = "Steer into your
 ectoplasmic agenda!"
 artwork_path = "res://Assets/ClassIcons/GhostClassIcon.png"
 icon_path = "res://Assets/ClassIcons/GhostClassIcon.png"
-fang_cost = 0
-start_speed = 0.3
-speed_upgrade_mod = 0.9
 start_upgrades = {
 "Arcane Flow": 1,
 "Ghost Tail": 4,
-"Snake Clicker": 3
+"Snake Clicker": 1
 }
-start_stats = {}
 cost_modifiers = {
 "3 Card Monty": 0,
 "Afterburner": 0,

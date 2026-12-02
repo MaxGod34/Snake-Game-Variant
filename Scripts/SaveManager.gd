@@ -229,4 +229,5 @@ func get_difficulty_xp_multiplier(difficulty_key: String) -> float:
 func get_first_clear_fang_reward(tier: int) -> int:
 	if tier < 0:
 		return 0
-	return clampi(50 + (tier * 50), 50, 500)
+	var diff_data := GameManager.get_difficulty_for_tier(tier)
+	return diff_data.first_clear_reward if diff_data else 0

@@ -130,7 +130,7 @@ visible = false
 script = ExtResource("1_i1qs4")
 ng_plus_data = ExtResource("2_qwxgx")
 mystery_question_icon = ExtResource("3_qwxgx")
-base_reroll_cost = 100
+base_reroll_cost = 1000
 reroll_multiplier = 10.0
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1798226216]

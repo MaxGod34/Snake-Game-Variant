@@ -10,5 +10,5 @@ icon_path = "res://Assets/PNGs/Dice/snake_dice_128_dice_4.png"
 tier = 4
 start_slots = 0
 start_juice = 0
-first_clear_reward = 400
+first_clear_reward = 250
 metadata/_custom_type_script = "uid://fhivwwke6i6x"

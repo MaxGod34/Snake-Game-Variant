@@ -9,6 +9,7 @@ signal quit_pressed
 @onready var top_panel: PanelContainer = $CenterContainer/CardPanel/VBoxMain/PanelContainerTop
 @onready var class_pact_label: Label = $CenterContainer/CardPanel/VBoxMain/PanelContainerGarden/HBoxGarden/ClassPactLabel
 @onready var garden_label: Label = $CenterContainer/CardPanel/VBoxMain/PanelContainerGarden/HBoxGarden/GardenLabel
+@onready var square_panel: PanelContainer = $CenterContainer/CardPanel/VBoxMain/PanelContainerGarden
 @onready var score_label: Label = $CenterContainer/CardPanel/VBoxMain/StatsGrid/ScoreLabel
 @onready var time_label: Label = $CenterContainer/CardPanel/VBoxMain/StatsGrid/TimeLabel
 @onready var fang_amount_label: Label = $CenterContainer/CardPanel/VBoxMain/StatsGrid/FangAmountLabel
@@ -50,8 +51,11 @@ func show_results(summary: Dictionary) -> void:
 		stamp_label.add_theme_color_override("font_color", win_color)
 		top_style.border_color = win_color
 		top_panel.add_theme_stylebox_override("panel", top_style)
+		square_panel.add_theme_stylebox_override("panel", top_style)
 		subtitle_label.text = WIN_QUIPS.pick_random()
 		subtitle_label.add_theme_color_override("font_color", win_color)
+		class_pact_label.add_theme_color_override("font_color", win_color)
+		garden_label.add_theme_color_override("font_color", win_color)
 		card_panel.rotation_degrees = 0.0
 	else:
 		var loss_color = Color.DIM_GRAY
@@ -59,7 +63,10 @@ func show_results(summary: Dictionary) -> void:
 		stamp_label.add_theme_color_override("font_color", loss_color)
 		top_style.border_color = loss_color
 		top_panel.add_theme_stylebox_override("panel", top_style)
+		square_panel.add_theme_stylebox_override("panel", top_style)
 		subtitle_label.add_theme_color_override("font_color", loss_color)
+		class_pact_label.add_theme_color_override("font_color", loss_color)
+		garden_label.add_theme_color_override("font_color", loss_color)
 		subtitle_label.text = LOSS_QUIPS.pick_random()
 		card_panel.rotation_degrees = -22.0
 
@@ -79,9 +86,8 @@ func show_results(summary: Dictionary) -> void:
 	# 3. Fangs (Only shown on a first-time class/difficulty win)
 	var fangs: int = summary.get("fangs_earned", 0)
 	if did_win and fangs > 0:
-		fang_amount_label.visible = true
-		fang_amount_label.text = "+%d FANGS  (First Clear!)" % fangs
+		fang_amount_label.text = "+%d Fangs  (First Clear!)" % fangs
 	else:
-		fang_amount_label.visible = false
+		fang_amount_label.text = "+/- 0 Fangs"
 
 	visible = true

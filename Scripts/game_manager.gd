@@ -8,7 +8,13 @@ signal go_back_garden_requested
 
 const MIN_DIFFICULTY_TIER: int = -3
 const MAX_DIFFICULTY_TIER: int = 7
-
+const FIBONACCI_SCALARS: Array[String] = [
+	"Elephant Sized Portions",
+	"More Mice",
+	"Snake Clicker",
+	"Chain Reaction",
+	"Liquid Assets",
+]
 # --- Pulp Stand State Machine ---
 var claimed_pulp_bundles: Dictionary = {}
 var pulp_bundle_history: Array[PulpBundleData] = []
@@ -55,19 +61,19 @@ var has_died_this_garden = false
 var current_garden = 1
 var garden_data = {
 	# --- The Early Game ---
-	1: {"name": "The First Coil", "score_goal": 15, "obstacle_count": 0},
-	2: {"name": "The Juice Box", "score_goal": 30, "obstacle_count": 1},
-	3: {"name": "The Danger Noodle Den", "score_goal": 60, "obstacle_count": 3},
+	1: {"name": "Standin' in the Rain", "score_goal": 15, "obstacle_count": 0},
+	2: {"name": "Head Hung Low", "score_goal": 40, "obstacle_count": 1},
+	3: {"name": "Couldn't Get a Ticket", "score_goal": 100, "obstacle_count": 3},
 	
 	# --- The Mid-Game ---
-	4: {"name": "The Forked Tongue Bistro", "score_goal": 150, "obstacle_count": 10},
-	5: {"name": "Rhythm & Haste", "score_goal": 300, "obstacle_count": 15},
-	6: {"name": "The Architect's Grid", "score_goal": 600, "obstacle_count": 20},
+	4: {"name": "Was a Sold Out Show", "score_goal": 250, "obstacle_count": 10},
+	5: {"name": "Roar of the Crowd", "score_goal": 650, "obstacle_count": 15},
+	6: {"name": "Picture the Scene", "score_goal": 1600, "obstacle_count": 20},
 
 	# --- The Endgame ---
-	7: {"name": "The Basilisk's Lair", "score_goal": 1200, "obstacle_count": 30},
-	8: {"name": "The Kill Screen Quarry", "score_goal": 1800, "obstacle_count": 40},
-	9: {"name": "The Garden of Eatin'", "score_goal": 4800, "obstacle_count": 99},
+	7: {"name": "Ear to the Wall", "score_goal": 4000, "obstacle_count": 30},
+	8: {"name": "Like a Distant Scream", "score_goal": 15000, "obstacle_count": 40},
+	9: {"name": "HE HEARD ONE GUITAR!", "score_goal": 69696, "obstacle_count": 99},
 	# --- The END ---
 	10: {"name": "Revelations", "score_goal": 2500, "obstacle_count": 66},
 	11: {"name": "The End", "score_goal": 10000, "obstacle_count": 150},
@@ -164,18 +170,19 @@ var four_leaf_clover_level: int = 0
 var themed_tickers_level: int = 0
 var the_gambit_level: int = 0
 var compound_interest_level: int = 0
-
+#---Bundles---
 # Bundle Fruit Reward Modifiers
 var bundle_flat_fruit_reward: int = 0
 var bundle_percent_fruit_reward: float = 0.0
 var bundle_fruit_per_active_fruit: float = 0.0
 var bundle_fruit_per_rock: float = 0.0
 var bundle_chaos_growth_bonus: float = 0.0
-
-# Pulp Stand Rock Modifiers 
 var bundle_flat_rocks: int = 0
 var bundle_rock_scale_bonus: float = 0.0
 var bundle_rock_retention_mult: float = 1.0
+var bundle_max_combo_bonus: int = 0
+var bundle_max_fruits_bonus: int = 0
+var bundle_juice_per_level_bonus: int = 0
 
 # --- UPGRADES ---
 const UPGRADES_DIR = "res://Convenience/Upgrades/"
@@ -808,14 +815,16 @@ func check_prerequisites(upgrade_key: String) -> bool:
 
 func calculate_upgrade_cost(upgrade_key: String) -> int:
 	var upgrade = get_upgrade_rules(upgrade_key)
-	if not upgrade: return 999
+	var is_fib_scalar: bool = upgrade_key in FIBONACCI_SCALARS
+	if not is_fib_scalar and not upgrade: 
+		return 999
 	
 	var current_level = get_upgrade_level_from_key(upgrade_key)
 	if current_level >= upgrade.max_level: return 999 # A high number for "unaffordable"
 	
 	var diff_data = difficulty_data.get(chosen_difficulty)
 	var chosen_class_data = class_data.get(chosen_class)
-	var base_cost = upgrade.costs[current_level]
+	var base_cost: int = get_fibonacci_cost(current_level) if is_fib_scalar else upgrade.costs[current_level]
 	var diff_mod = diff_data.juice_cost_modifier if diff_data else 0
 	var class_mod = chosen_class_data.cost_modifiers.get(upgrade_key, 0) if chosen_class_data else 0
 	var final_cost = base_cost + diff_mod + class_mod
@@ -1240,6 +1249,9 @@ func reset_pulp_stand_run_state() -> void:
 	bundle_flat_rocks = 0
 	bundle_rock_scale_bonus = 0.0
 	bundle_rock_retention_mult = 1.0
+	bundle_max_combo_bonus = 0
+	bundle_max_fruits_bonus = 0
+	bundle_juice_per_level_bonus = 0
 
 func is_larry_class() -> bool:
 	return chosen_class == "Larry"
@@ -1391,3 +1403,63 @@ func apply_bundle_rock_modifiers(bundle: PulpBundleData) -> void:
 	bundle_rock_scale_bonus += bundle.rock_scale_bonus
 	if bundle.rock_removal_percent > 0.0:
 		bundle_rock_retention_mult *= clampf(1.0 - bundle.rock_removal_percent, 0.0, 1.0)
+
+
+
+func get_highest_claimed_stage_for_branch(branch: int) -> int:
+	if branch == PulpBundleData.BundleBranch.NONE:
+		return -1
+	var highest_stage: int = -1
+	for claimed in pulp_bundle_history:
+		if claimed.branch == branch and claimed.evolution_stage > highest_stage:
+			highest_stage = claimed.evolution_stage
+	return highest_stage
+
+func is_bundle_eligible(bundle: PulpBundleData) -> bool:
+	# 1. Per-run claim cap (set max_claims_per_run = 0 on repeatable filler bundles)
+	if bundle.max_claims_per_run > 0:
+		if claimed_pulp_bundles.get(bundle.id, 0) >= bundle.max_claims_per_run:
+			return false
+
+	# 2. Branch evolution & retirement check
+	if bundle.branch != PulpBundleData.BundleBranch.NONE:
+		var highest_stage := get_highest_claimed_stage_for_branch(bundle.branch)
+		# Not unlocked yet (e.g. Stage 1 requires Stage 0 to be claimed first)
+		if bundle.evolution_stage > highest_stage + 1:
+			return false
+		# Retired because the player already claimed this stage or evolved past it
+		if bundle.retires_previous_stages and highest_stage >= bundle.evolution_stage:
+			return false
+
+	# 3. Optional upgrade level gates
+	for req_upg in bundle.required_upgrades:
+		if get_upgrade_level_from_key(req_upg) < int(bundle.required_upgrades[req_upg]):
+			return false
+
+	# 4. Optional explicit bundle ID gates (great for cross-branch Legendaries)
+	for req_id in bundle.required_bundle_ids:
+		if claimed_pulp_bundles.get(req_id, 0) <= 0:
+			return false
+
+	return true
+
+
+func get_fibonacci_cost(level_index: int) -> int:
+	# level_index 0 -> 1, 1 -> 1, 2 -> 2, 3 -> 3, 4 -> 5, 5 -> 8...
+	var a: int = 1
+	var b: int = 1
+	for i in range(level_index):
+		var next_val: int = a + b
+		a = b
+		b = next_val
+	return a
+
+func get_base_max_combo() -> int:
+	return 1 + chain_reaction_level + bundle_max_combo_bonus
+
+func get_base_max_fruits() -> int:
+	var total := max_fruits_on_screen + bundle_max_fruits_bonus
+	return mini(total, max_fruits_cap) if max_fruits_cap > 0 else total
+
+func get_juice_per_level_bonus() -> int:
+	return liquid_assets_level + bundle_juice_per_level_bonus

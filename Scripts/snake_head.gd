@@ -11,8 +11,8 @@ var normal_move_speed: float = 0.0
 
 var move_speed: float = 0.25 # This will be set by main.gd
 var current_direction: Vector2 = Vector2.RIGHT
-var can_change_direction: bool = true
-var can_reverse: bool = true
+var input_queue: Array[Vector2] = []
+const MAX_INPUT_QUEUE: int = 2
 var main: Node2D # A reference to the main game script
 var tile_size = 32
 
@@ -90,31 +90,48 @@ func get_direction_action(direction: Vector2) -> String:
 	return ""
 
 func _unhandled_input(event: InputEvent):
-	if not can_change_direction:
+	if not main._is_gameplay_active():
 		return
 
-	# --- Directional Input Logic ---
-	var new_direction = current_direction
-	if can_reverse:
-		if event.is_action_pressed("up"): new_direction = Vector2.UP
-		elif event.is_action_pressed("down"): new_direction = Vector2.DOWN
-		elif event.is_action_pressed("left"): new_direction = Vector2.LEFT
-		elif event.is_action_pressed("right"): new_direction = Vector2.RIGHT
-	else:
-		if event.is_action_pressed("up") and current_direction != Vector2.DOWN: new_direction = Vector2.UP
-		elif event.is_action_pressed("down") and current_direction != Vector2.UP: new_direction = Vector2.DOWN
-		elif event.is_action_pressed("left") and current_direction != Vector2.RIGHT: new_direction = Vector2.LEFT
-		elif event.is_action_pressed("right") and current_direction != Vector2.LEFT: new_direction = Vector2.RIGHT
-	
-	if new_direction != current_direction:
-		current_direction = new_direction
-		can_change_direction = false
-		handle_juke_and_jive()
-		
+	var requested_dir := Vector2.ZERO
+	if event.is_action_pressed("up"): requested_dir = Vector2.UP
+	elif event.is_action_pressed("down"): requested_dir = Vector2.DOWN
+	elif event.is_action_pressed("left"): requested_dir = Vector2.LEFT
+	elif event.is_action_pressed("right"): requested_dir = Vector2.RIGHT
+
+	if requested_dir == Vector2.ZERO:
+		return
+
+	var allow_reverse: bool = main.snake_body_segments.is_empty()
+
+	# While frozen (countdown / Meditate), let the player cleanly pick one exit direction
+	if move_timer.is_stopped():
+		if allow_reverse or requested_dir != -current_direction:
+			input_queue.clear()
+			if requested_dir != current_direction:
+				input_queue.append(requested_dir)
+		return
+
+	if input_queue.size() >= MAX_INPUT_QUEUE:
+		return
+
+	var reference_dir: Vector2 = current_direction if input_queue.is_empty() else input_queue.back()
+	if requested_dir == reference_dir:
+		return
+	if not allow_reverse and requested_dir == -reference_dir:
+		return
+
+	input_queue.append(requested_dir)
+	handle_juke_and_jive()
 
 
 # --- GAME LOGIC & MOVEMENT ---
 func on_move_timer_timeout():
+	if not input_queue.is_empty():
+		var next_dir: Vector2 = input_queue.pop_front()
+		if main.snake_body_segments.is_empty() or next_dir != -current_direction:
+			current_direction = next_dir
+
 	var next_position = global_position + (current_direction * tile_size)
 
 	# --- Collision Checks ---
@@ -149,7 +166,7 @@ func on_move_timer_timeout():
 	var previous_position = global_position
 	global_position = next_position
 	moved.emit(previous_position)
-	can_change_direction = true
+
 
 # --- SIGNAL HANDLERS ---
 func _on_head_area_area_entered(area):
@@ -348,3 +365,11 @@ func _on_temp_speed_boost_timer_timeout():
 	print("Speed boost has ended.")
 	# Restore the snake's speed to its normal, upgraded value
 	main.apply_persistent_upgrades()
+
+func on_first_segment_spawned() -> void:
+	# Strip any queued reverse buffered during the 1-frame window before segment 0 existed
+	while not input_queue.is_empty() and input_queue[0] == -current_direction:
+		input_queue.pop_front()
+
+func clear_input_queue() -> void:
+	input_queue.clear()
