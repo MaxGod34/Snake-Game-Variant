@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://c8db6v2eb4n02"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_duxeq"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_iat6p"]
+
+[resource]
+script = ExtResource("2_iat6p")
+id = &"fruit_magnet"
+display_name = "Fruit Magnet"
+description = "Extended Reach (3x3) + 1 ESP lvl"
+branch = 7
+unique_per_run = true
+upgrade_deltas = {
+"Elephant Sized Portions": 1,
+"Extended Reach": 1
+}

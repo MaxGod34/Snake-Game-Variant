@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://caepxe7hei8la"]
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://caepxe7hei8la"]
 
 [ext_resource type="Texture2D" uid="uid://i5ymowtdvdif" path="res://Assets/PNGs/UpgradeIcons/MoreMiceIcon.png" id="1_w8f6r"]
 [ext_resource type="Script" uid="uid://cufh03jas3moe" path="res://Scripts/UpgradeData.gd" id="2_cc0br"]
@@ -11,9 +11,5 @@ description = "Increase Max Fruits +1"
 icon = ExtResource("1_w8f6r")
 path = "The Harvest"
 sub_path = "Glutton"
-type = "Passive"
-costs = Array[int]([1, 1, 1, 1, 1, 5, 25, 50, 100, 250])
-level_values = Array[float]([])
-prerequisites = {}
-exlusivity_group = ""
+costs = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 metadata/_custom_type_script = "uid://cufh03jas3moe"

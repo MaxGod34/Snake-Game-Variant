@@ -5,12 +5,8 @@
 [resource]
 script = ExtResource("1_mhx47")
 display_name = "Blueberry"
-description = "Larger Starting Area"
-icon_path = "res://Assets/PNGs/UpgradeIcons/EdgeLordIcon.png"
+description = "30L Starting Juice"
+icon_path = "res://Assets/PNGs/Dice/snake_dice_128_dice_1.png"
 tier = -1
-start_juice = 0
-start_upgrades = {
-"Edge Lord": 2
-}
 first_clear_reward = 0
 metadata/_custom_type_script = "uid://fhivwwke6i6x"

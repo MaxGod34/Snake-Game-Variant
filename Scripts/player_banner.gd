@@ -1,14 +1,8 @@
 extends PanelContainer
 
 # --- NODE REFERENCES ---
-@onready var player_name_label = $HBoxMain/StatsVbox/NameLevelRow/PlayerNameLabel
-@onready var level_label = $HBoxMain/StatsVbox/NameLevelRow/LevelLabel
-@onready var xp_bar = $HBoxMain/StatsVbox/XPProgressBar
 @onready var score_label = $HBoxMain/StatsVbox/ScoreRow/ScoreHBox/ScoreLabel
-@onready var juice_label = $HBoxMain/CurrencyVbox/HBoxJuice/JuiceLabel
-@onready var upgrade_prompt_label = $HBoxMain/StatsVbox/ScoreRow/ScoreHBox/UpgradePromptLabel
-@onready var pulp_label = $HBoxMain/CurrencyVbox/HBoxPulp/PulpLabel
-
+@onready var juice_label = $HBoxMain/StatsVbox/HBoxJuice/JuiceLabel
 @onready var avatar_texture_rect = $HBoxMain/ProfileFrame/ProfilePicture
 @onready var frame_panel = $HBoxMain/ProfileFrame
 
@@ -72,17 +66,7 @@ func update_cosmetics(loadout: Dictionary):
 
 # This is the master function that main.gd will call.
 func update_display(data: Dictionary):
-	# Update all the simple text labels
-	player_name_label.text = data["player_name"]
-	level_label.text = "Level: " + str(data["level"])
 	juice_label.text = "%s L" % data["juice"]
-	pulp_label.text = "%s mg" % data["pulp"]
-	upgrade_prompt_label.visible = true
-	
-	# Update the XP Bar's properties
-	xp_bar.max_value = data["xp_max"]
-	xp_bar.min_value = data["xp_min"] # We'll need to add this to our data dictionary
-	xp_bar.value = data["xp_value"]
 	# --- Animated Score Counter ---
 	var new_score: int = data["xp_value"]
 	score_label.text = "Score: %d" % new_score
@@ -90,16 +74,13 @@ func update_display(data: Dictionary):
 		actual_score = new_score
 		displayed_score_float = float(new_score)
 		score_label.text = "Score: %d" % new_score
-	
 	elif new_score > actual_score:
 		pending_popup_score += (new_score - actual_score)
 		actual_score = new_score
-
 	elif new_score < actual_score:
 		actual_score = new_score
 		displayed_score_float = float(new_score)
 		score_label.text = "Score: %d" % new_score
-
 
 
 func _spawn_batched_popup(amount:int):

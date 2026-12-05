@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://ci5suh3j1hevy"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_2c2ge"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_vml51"]
+
+[resource]
+script = ExtResource("2_vml51")
+id = &"early_bird"
+display_name = "Early Bird"
+description = "-1 All Upgrades, +10% movement speed"
+unique_per_run = true
+speed_multiplier_bonus = 0.9
+flat_cost_reduction = 1

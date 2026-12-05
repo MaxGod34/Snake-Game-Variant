@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_00vl0")
 display_name = "Cherry"
-description = "Curses Added To Loot Pool"
+description = "Reduce Garden Stipend 50%"
 icon_path = "res://Assets/PNGs/Dice/snake_dice_128_dice_4.png"
 tier = 4
 start_slots = 0

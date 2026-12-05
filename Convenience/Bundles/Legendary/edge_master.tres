@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://gaso5hklxa56"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_jaajg"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_foi8p"]
+
+[resource]
+script = ExtResource("2_foi8p")
+id = &"edge_master"
+display_name = "Edge Master"
+description = "Max Perimeter"
+tier = 2
+unique_per_run = true
+max_out_upgrades = Array[String](["Edge Lord"])

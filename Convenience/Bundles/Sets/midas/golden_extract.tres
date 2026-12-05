@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://qlsevx3o05xf"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_fht4v"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_ve7w3"]
+
+[resource]
+script = ExtResource("2_ve7w3")
+id = &"golden_extract"
+display_name = "Golden Extract"
+description = "GoldenFruits recharge abilites(not 1timers)"
+tier = 2
+branch = 8
+unique_per_run = true
+grants_golden_extract = true

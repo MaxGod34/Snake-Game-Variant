@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://vovt86bx1fe4"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_hhh2c"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_8c5xv"]
+
+[resource]
+script = ExtResource("2_8c5xv")
+id = &"door_knob"
+display_name = "Door Knob"
+description = "+1 Free Reroll, +1 rock"
+tier = 1
+branch = 1
+unique_per_run = true
+flat_rock_bonus = 1
+free_rerolls_bonus = 1

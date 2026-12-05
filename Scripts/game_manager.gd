@@ -1,44 +1,53 @@
 extends Node
 
-
-signal pulp_changed(new_amount: int)
+signal juice_changed(new_amount: int)
 signal pulp_bundle_recorded(bundle: PulpBundleData)
 signal ability_slots_changed(new_slots: int)
 signal go_back_garden_requested
+signal set_awakened(branch: int, title: String, description: String)
 
 const MIN_DIFFICULTY_TIER: int = -3
 const MAX_DIFFICULTY_TIER: int = 7
-const FIBONACCI_SCALARS: Array[String] = [
+const PREMIUM_MAX_LEVEL: int = 7
+const BASE_FRUIT_REWARD: int = 5
+
+const CORE_SCALARS: Array[String] = [
 	"Elephant Sized Portions",
 	"More Mice",
 	"Snake Clicker",
 	"Chain Reaction",
-	"Liquid Assets",
 ]
-# --- Pulp Stand State Machine ---
+
+const PREMIUM_SCALARS: Array[String] = [
+	"Four Leaf Clover",
+	"Edge Lord",
+	"Mulligan Munchie",
+]
+
+# --- Stand State Machine ---
+var stand_pool: PulpStandPool = PulpStandPool.new()
 var claimed_pulp_bundles: Dictionary = {}
 var pulp_bundle_history: Array[PulpBundleData] = []
 var bundle_flat_gps: float = 0.0
 var bundle_percent_gps: float = 0.0
 var bundle_gps_per_rock: float = 0.0
-var bundle_gps_per_death:float = 0.0
+var bundle_gps_per_death: float = 0.0
 ## Curse / special-effect flags
 var controls_reversed: bool = false
 var chroma_scales_enabled: bool = true
 
-
-#------Session State---------#
+# ------Session State---------#
 var chosen_difficulty = ""
 var current_difficulty_tier: int = 0
 var chosen_class = "Mulligan"
 var run_time: float = 0.0
+
 # --- RUN-SPECIFIC TRACKING ---
 var total_juice_earned_this_run: int = 0
-var total_pulp_earned_this_run: int = 0
 var rocks_destroyed_this_run: int = 0
 var upgrades_purchased_this_run: int = 0
+
 # --- CLASS & DIFFICULTY MODIFIERS ---
-var juice_on_level_up_disabled: bool = false
 var juice_chance_on_eat: float = 0.0
 var obstacle_modifier: float = 1.0
 var geological_survey_multiplies: bool = false
@@ -50,51 +59,39 @@ var speed_multiplier_class_mod: float = 1.0
 var dynamic_max_fruits: bool = false
 var dynamic_fruit_reward: bool = false
 var global_juice_cost_multiplier: float = 1.0
-var max_esp_level: int = 20 # The default max level
+var max_esp_level: int = -1 # -1 = uncapped
 var gambling_disabled: bool = false
 var juice_menu_disabled: bool = false
-var pulp_gain_disabled: bool = false
 var juice_tax_rate: float = 0.0
 var max_fruits_cap: int = -1
-#------Garden Progression----#
-var has_died_this_garden = false
-var current_garden = 1
+var no_stipend: bool = false
+var no_interest: bool = false
+var min_wager_ratio: float = 0.0
+# ------Garden Progression----#
+var has_died_this_garden: bool = false
+var current_garden: int = 1
 var garden_data = {
 	# --- The Early Game ---
 	1: {"name": "Standin' in the Rain", "score_goal": 15, "obstacle_count": 0},
-	2: {"name": "Head Hung Low", "score_goal": 40, "obstacle_count": 1},
-	3: {"name": "Couldn't Get a Ticket", "score_goal": 100, "obstacle_count": 3},
-	
+	2: {"name": "Head Hung Low", "score_goal": 50, "obstacle_count": 1},
+	3: {"name": "Couldn't Get a Ticket", "score_goal": 175, "obstacle_count": 3},
 	# --- The Mid-Game ---
-	4: {"name": "Was a Sold Out Show", "score_goal": 250, "obstacle_count": 10},
-	5: {"name": "Roar of the Crowd", "score_goal": 650, "obstacle_count": 15},
-	6: {"name": "Picture the Scene", "score_goal": 1600, "obstacle_count": 20},
-
+	4: {"name": "Sold Out Show", "score_goal": 650, "obstacle_count": 10},
+	5: {"name": "Roar of the Crowd", "score_goal": 2500, "obstacle_count": 15},
+	6: {"name": "Picture the Scene", "score_goal": 12000, "obstacle_count": 20},
 	# --- The Endgame ---
-	7: {"name": "Ear to the Wall", "score_goal": 4000, "obstacle_count": 30},
-	8: {"name": "Like a Distant Scream", "score_goal": 15000, "obstacle_count": 40},
-	9: {"name": "HE HEARD ONE GUITAR!", "score_goal": 69696, "obstacle_count": 99},
+	7: {"name": "Ear to the Wall", "score_goal": 60000, "obstacle_count": 30},
+	8: {"name": "Like a Distant Scream", "score_goal": 250000, "obstacle_count": 40},
+	9: {"name": "HE HEARD ONE GUITAR!", "score_goal": 1000000, "obstacle_count": 99},
 	# --- The END ---
-	10: {"name": "Revelations", "score_goal": 2500, "obstacle_count": 66},
-	11: {"name": "The End", "score_goal": 10000, "obstacle_count": 150},
+	10: {"name": "Revelations", "score_goal": 10000, "obstacle_count": 66},
+	11: {"name": "The End", "score_goal": 20000, "obstacle_count": 150},
 	12: {"name": "Genesis", "score_goal": 30000, "obstacle_count": 100},
 	# --- Endless ---
-	13: {"name": "Victory Lap", "score_goal": 999999, "obstacle_count": 0}
+	13: {"name": "Victory Lap", "score_goal": 99999999, "obstacle_count": 0}
 }
-
-var garden_bonus_data = {
-	"par_time": {"base_reward": 500, "time_limit": 60.0}, # 50 mg if garden is beaten in under 60s
-	"no_death": {"reward": 250}, # 25 mg for a flawless, no-death garden
-	"ascetic": {"reward": 100}, # 100 mg if no upgrades were purchased this garden
-	"pacifist": {"reward": 100}, # 15 mg if no active abilities were used
-	"engagement": {"reward": 2}, # +2 mg for every L spent on upgrades this garden
-	"golden_harvest": {"reward": 100}
-}
-
-
 
 # --- PERSISTENT CUSTOMIZATION UNLOCKS (Bought with Fangs) ---
-# These variables would be saved and loaded in a real game.
 var pattern_rate_unlocked = false
 var custom_head_color_unlocked = false
 var custom_body_color_1_unlocked = false
@@ -111,8 +108,6 @@ var equipped_pattern_rate: int = 5
 var equipped_trail_color: Color = Color.LIGHT_PINK
 var equipped_ghost_tail_color: Color = Color.STEEL_BLUE
 var equipped_background_color: Color = Color.DARK_SLATE_GRAY
-#var equipped_SFX: ???
-
 
 # --- EASTER EGG TRACKING (for the current run) ---
 var ascension_steps_completed: Dictionary = {}
@@ -121,7 +116,7 @@ var paradox_engine_is_upgraded: bool = false
 var special_fruit_chance_doubled: bool = false
 # --- OUROBOROS BOSS STATE ---
 var is_ouroboros_fight_active: bool = false
-var ouroboros_phase: int = 1 # Can be 1, 2, or 3
+var ouroboros_phase: int = 1
 var current_trial_key: String = ""
 var trial_failed: bool = false
 # --- TRIAL-SPECIFIC TRACKERS ---
@@ -137,19 +132,15 @@ var garden_10_special_fruits_eaten: Array = []
 var garden_11_juke_count: int = 0
 var highest_combo_this_garden: int = 0
 var should_spawn_corrupted_ouroboros: bool = false
-#----------END GAME FLAGS--------#
+# ----------END GAME FLAGS--------#
 var free_upgrades_unlocked: bool = false
 var roll_credits_unlocked: bool = false
-#-----Player Stats--------#
-var player_level: int = 1
-var juice: int = 0
-var pulp: int = 0
-var score_needed_for_next_level = 5
-var score_at_level_start = 0
 
+# -----Player Stats--------#
+var juice: int = 0
 var fruits_eaten_this_run: int = 0
-var total_juice_this_run: int = 0
-var segments_to_restore = 0
+var fruits_eaten_this_garden: int = 0
+var segments_to_restore: int = 0
 
 # --- BONUS TRACKING VARS ---
 var juice_spent_this_garden: int = 0
@@ -157,21 +148,18 @@ var abilities_used_this_garden: int = 0
 var garden_start_time: float = 0.0
 var golden_fruits_eaten_this_garden: int = 0
 
-#----Upgrade Data Tracking----#
-var fruit_reward = 1
+# ----Base Stat Modifiers----#
+var fruit_reward: int = BASE_FRUIT_REWARD
 var max_fruits_on_screen: int = 1
 
-# --- "PULP" META-UPGRADE LEVELS ---
+# --- PREMIUM SCALAR LEVELS ---
 const META_UPGRADES_DIR = "res://Convenience/MetaUpgrades/"
 var meta_upgrades: Dictionary = {}
-
-var chroma_scales_level: int = 0
 var four_leaf_clover_level: int = 0
-var themed_tickers_level: int = 0
-var the_gambit_level: int = 0
-var compound_interest_level: int = 0
-#---Bundles---
-# Bundle Fruit Reward Modifiers
+var mulligan_purchases: int = 0
+
+# --- Bundle Modifiers ---
+var bundle_x_mult: float = 1.0
 var bundle_flat_fruit_reward: int = 0
 var bundle_percent_fruit_reward: float = 0.0
 var bundle_fruit_per_active_fruit: float = 0.0
@@ -182,8 +170,7 @@ var bundle_rock_scale_bonus: float = 0.0
 var bundle_rock_retention_mult: float = 1.0
 var bundle_max_combo_bonus: int = 0
 var bundle_max_fruits_bonus: int = 0
-var bundle_juice_per_level_bonus: int = 0
-
+var bundle_extra_claims_per_visit: int = 0
 # --- UPGRADES ---
 const UPGRADES_DIR = "res://Convenience/Upgrades/"
 var upgrades: Dictionary = {}
@@ -192,8 +179,7 @@ var ability_charges = {}
 var equipped_abilities: Array = []
 var max_ability_slots: int = 0
 const ACTIVE_ABILITIES: Array[String] = [
-	"Burrow", "Phase Shift", "Blink", "Pocket Garden", "Banana Bounty",
-	"Meditate", "Zenith", "Autotomy", "Tenderizer", "Juice Press", "Lasso Larry"
+	"Burrow", "Phase Shift", "Banana Bounty", "Zenith", "Tenderizer", "Lasso Larry"
 ]
 
 #--------Rotating Item Stuff------#
@@ -204,41 +190,30 @@ var legendary_items_seen_this_run: Array = []
 var burrow_is_active = false
 var is_phasing = false 
 var is_bounty_active = false
-var autotomy_is_active = false
 var is_zenith_active = false
 
 
 #------------------------------the core(Idle, Planner, Ledger-------------------------------------------------------#
 #------The Planner-------#
-var diet_slith_level = 0
 var fruit_foresight_unlocked = false
 var geological_survey_unlocked = false
 var sovereign_trail_level = 0
-var garden_weaver_unlocked = false
-var garden_weaver_used_this_garden = false
 
 # --- The Ledger Path ---
 # Path A (Juice Focus)
-var liquid_assets_level = 0
 var gluttons_greed_unlocked = false
 var market_crash_level = 0
 var liquidation_unlocked = false
 # Path B (Pulp Focus)
-var principal_pulp_level = 0
 var golden_handshake_level = 0
-var juice_press_used_this_garden: bool = false
 var golden_goods_level = 0
 # Juice Press is an active ability, so it will be handled by our hotbar system
 
 
 # --- Idle Path ---
 var snake_clicker_level = 0
-var get_rich_quick_unlocked = false
-var custom_aftertaste_unlocked = false
-var arcane_flow_unlocked = false
 var pulp_reactor_unlocked = false
 var unstable_metabolism_unlocked = false
-var different_breed_unlocked: bool = false
 # track the total passive GPS
 var passive_gps: float = 0.0
 
@@ -264,15 +239,11 @@ var calculated_risk_unlocked: bool = false
 var scales_favor_level: int = 0
 #-------------------------------the redline(Acrobat, Frenzy, Survivor)-----------------------------#
 #----------ACROBAT PATH-----#
-var slither_sauce_level: int = 0 
 var juke_and_jive_unlocked: bool = false
 var afterburner_level: int = 0
 var pop_rocks_unlocked: bool = false
-var autotomy_unlocked: bool = false
-var autotomy_used_this_garden: bool = false
 var gold_split_level: int = 0
 # --- Frenzy Path ---
-var sugar_rush_unlocked = false
 var chain_reaction_level = 0
 var overdrive_level = 0
 var lingering_rush_level = 0
@@ -294,7 +265,6 @@ var new_game_s_plus_active = false
 var edge_lord_level = 0
 var zoning_ordinance_level = 0
 var border_czar_unlocked = false
-var active_pocket_garden_rect = null
 # Ultimate Keystones
 var fold_space_unlocked = false
 var masters_blueprint_unlocked = false
@@ -317,10 +287,160 @@ var correct_bets_this_run = 0
 
 var juice_spent_per_sub_path: Dictionary = {}
 
-#^^^^^^^^^^^^^^^^--------------------------------------------------------------^^^^^^^^^^^^^^^^#
-#||||||||||||||||--------------------------------------------------------------||||||||||||||||#
-#________________||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||________________#
-#________________VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV________________#
+
+## --- Extended Bundle Accumulators --- 
+var total_juice_spent_this_run: int = 0
+var total_rerolls_this_run: int = 0
+var consecutive_no_spend_visits: int = 0
+
+var bundle_percent_all_growth: float = 0.0
+var bundle_all_growth_per_rock_destroyed: float = 0.0
+var bundle_all_growth_per_juice_spent: float = 0.0
+var bundle_all_growth_per_reroll: float = 0.0
+var bundle_all_growth_per_bundle: float = 0.0
+
+var bundle_gps_percent_on_combo: float = 0.0
+var bundle_gps_per_combo_stack: float = 0.0
+var bundle_gps_per_juice: float = 0.0
+var bundle_gps_per_reroll: float = 0.0
+var bundle_gps_percent_per_bet_won: float = 0.0
+var bundle_gps_per_common_bundle: float = 0.0
+var bundle_gps_percent_per_rare_bundle: float = 0.0
+var bundle_gps_per_bundle: float = 0.0
+
+var bundle_fruit_per_bet_won: float = 0.0
+var bundle_fruit_per_reroll: float = 0.0
+var bundle_fruit_percent_per_eaten: float = 0.0
+var bundle_combo_timer_bonus: float = 0.0
+var bundle_combo_gain_bonus: int = 0
+var bundle_golden_combo_bonus: int = 0
+var bundle_max_fruits_mult: float = 1.0
+
+var bundle_rock_reduction_per_death: float = 0.0
+var bundle_speed_mult: float = 1.0
+
+var bundle_stipend_bonus: int = 0
+var bundle_harvest_juice_per_fruit: float = 0.0
+var bundle_harvest_juice_mult: float = 1.0
+var bundle_interest_threshold_reduction: int = 0
+var bundle_interest_cap_bonus: int = 0
+var bundle_free_rerolls: int = 0
+var bundle_extra_bets_per_visit: int = 0
+var bundle_flat_cost_reduction: int = 0
+var bundle_percent_cost_reduction: float = 0.0
+var bundle_juice_per_ability: int = 0
+var bundle_juice_per_death: int = 0
+var bundle_golden_reward_mult: float = 1.0
+
+# Unique bundle flags
+var auto_renew_unlocked: bool = false
+var reservation_unlocked: bool = false
+var loaded_die_unlocked: bool = false
+var golden_extract_unlocked: bool = false
+var free_lunch_unlocked: bool = false
+var fasting_unlocked: bool = false
+var diamond_dave_unlocked: bool = false
+var close_shave_unlocked: bool = false
+var multiball_unlocked: bool = false
+var applesauce_unlocked: bool = false
+var last_stand_gps_unlocked: bool = false
+var stone_blood_unlocked: bool = false
+var perma_ghost_tail_unlocked: bool = false
+
+var awakened_sets: Dictionary = {} # BundleBranch -> true
+const SET_AWAKENING_INFO: Dictionary = {
+	PulpBundleData.BundleBranch.WRANGLER: {
+		"title": "WRANGLER AWAKENED",
+		"desc": "Lasso grabs pay x3 growth & Juice; every 3rd Lasso refunds a charge."
+	},
+	PulpBundleData.BundleBranch.INSURANCE: {
+		"title": "MULLIGAN AWAKENED",
+		"desc": "Dying keeps your snake length and grants x2 ALL growth for the garden."
+	},
+	PulpBundleData.BundleBranch.TEMPO: {
+		"title": "TEMPO AWAKENED",
+		"desc": "Combo never drops below 50% of Max once reached; x1.25 per 10 combo."
+	},
+	PulpBundleData.BundleBranch.HIGH_ROLLER: {
+		"title": "HIGH ROLLER AWAKENED",
+		"desc": "Coin Flip Curious becomes x2 or x1; winning bets grant +25% ALL growth."
+	},
+	PulpBundleData.BundleBranch.GEODE: {
+		"title": "GEODE AWAKENED",
+		"desc": "Eating a rock doubles your combo and permanently adds +x0.20 ALL growth."
+	},
+	PulpBundleData.BundleBranch.BANKROLL: {
+		"title": "BANKROLL AWAKENED",
+		"desc": "Interest cap doubles; every 25 L held grants x1.35 ALL growth."
+	},
+	PulpBundleData.BundleBranch.VACUUM: {
+		"title": "VACUUM AWAKENED",
+		"desc": "x2.5 Fruit Reward and automatic Lasso pulse every 3s."
+	},
+	PulpBundleData.BundleBranch.MIDAS: {
+		"title": "MIDAS AWAKENED",
+		"desc": "Every 4th fruit spawns Golden; Golden bites grant x3 growth for 5s."
+	},
+	PulpBundleData.BundleBranch.RED_SHAPE: {
+		"title": "RED SHIFT AWAKENED",
+		"desc": "Red Hole's per-fruit stack scales multiplicatively (x1.05 per bite)."
+	},
+	PulpBundleData.BundleBranch.WINDOW_SHOPPER: {
+		"title": "VIP SHOPPER AWAKENED",
+		"desc": "Squared rerolls shift 1 step cheaper (0, 1, 4, 9...) and add +x0.10/roll."
+	},
+	PulpBundleData.BundleBranch.DIAMOND_DAVE: {
+		"title": "HODL AWAKENED",
+		"desc": "Ripe fruits pay x4 growth & +3 L; buying Core scalars won't break your streak."
+	},
+	PulpBundleData.BundleBranch.DAREDEVIL: {
+		"title": "DAREDEVIL AWAKENED",
+		"desc": "Close Shave pays x4 growth & +2 L; every Juke adds +x0.20 for the garden."
+	},
+}
+
+var bets_placed_this_run: int = 0
+var bounties_collected_this_run: int = 0
+var golden_fruits_eaten_this_run: int = 0
+var max_combo_gardens_hit: int = 0
+var free_next_roll_charges: int = 0
+var per_garden_upgrade_keys: Array[String] = []
+
+# Live xMult scalers
+var bundle_x_all_per_common: float = 0.0
+var bundle_x_all_per_upgrade: float = 0.0
+var bundle_x_all_per_golden: float = 0.0
+var bundle_x_all_per_snake_clicker: float = 0.0
+var bundle_x_all_per_bounty: float = 0.0
+var bundle_x_all_per_max_combo_garden: float = 0.0
+var bundle_x_all_per_active_fruit: float = 0.0
+var bundle_x_all_per_reroll: float = 0.0
+var bundle_x_all_per_set_touched: float = 0.0
+var bundle_x_all_per_tile_per_sec: float = 0.0
+
+# GPS / Fruit / Economy additions
+var bundle_x_gps_mult: float = 1.0
+var bundle_gps_per_active_fruit: float = 0.0
+var bundle_gps_x_per_juice: float = 0.0
+var bundle_x_fruit_mult: float = 1.0
+var bundle_fruit_x_per_eaten_garden: float = 0.0
+var bundle_golden_chance_bonus: float = 0.0
+var bundle_clean_clear_bonus: int = 0
+var doubles_stipend_unlocked: bool = false
+
+# New unique flags
+var flywheel_unlocked: bool = false
+var capacitor_unlocked: bool = false
+var turbocharged_unlocked: bool = false
+var natural_talent_unlocked: bool = false
+var fruit_per_bet_placed_unlocked: bool = false
+var rock_out_payout_unlocked: bool = false
+
+##________________----------------------------------------------________________
+##________________----------------------------------------------________________
+##________________*********************************************________________
+##__________________VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV_______________
+##===============================-hi ==============================
 var difficulty_data = {
 	"Tier -3": preload("res://Convenience/Difficulty/diff_tier_neg3.tres"),
 	"Tier -2": preload("res://Convenience/Difficulty/diff_tier_neg2.tres"),
@@ -336,18 +456,13 @@ var difficulty_data = {
 }   #===================================================================================
 #---------CLASS PARAMETERS--------#
 var class_data = {
-	"Mulligan": preload("res://Convenience/Classes/class_Mulligan.tres"),
-	"Larry": preload("res://Convenience/Classes/class_Larry.tres"),
-	"Sniper": preload("res://Convenience/Classes/class_Sniper.tres"),
-	"Comboisseur": preload("res://Convenience/Classes/class_Comboisseur.tres"),
-	"Mineral": preload("res://Convenience/Classes/class_Mineral.tres"),
-	"Tycoon": preload("res://Convenience/Classes/class_Tycoon.tres"),
-	"Ghost": preload("res://Convenience/Classes/class_Ghost.tres"),
-	"Doubles": preload("res://Convenience/Classes/class_Doubles.tres"),
+	"Mulligan": preload("res://Convenience/Classes/mulligan.tres"),
+	"Larry": preload("res://Convenience/Classes/larry.tres"),
+	"Doubles": preload("res://Convenience/Classes/doubles.tres"),
 }
 
 
-
+##"Colors", "Patterns", "Backgrounds", "Avatars", "Banners", "Frames"
 var cosmetic_data = {
 	"Colors": {
 		"Default Lime": {"name": "Default Lime", "fang_cost": 0, "hex_code": "#00ff00", "description": "Default Lime"},
@@ -454,9 +569,7 @@ var cosmetic_data = {
 		"3 Card Monty Icon": {"name": "3-Card Monty Icon", "fang_cost": 50, "icon_path": "res://Assets/PNGs/UpgradeIcons/3CardMontyIcon.png", "description": "Get this exclusive upgrade icon as a pfp!"},
 		"Afterburner Icon": {"name": "Afterburner Icon", "fang_cost": 50, "icon_path": "res://Assets/PNGs/UpgradeIcons/AfterburnerIcon.png", "description": "Get this exclusive upgrade icon as a pfp!"},
 		"Arcane Flow Icon": {"name": "Arcane Flow", "fang_cost": 50, "icon_path": "res://Assets/PNGs/UpgradeIcons/ArcaneFlowIcon.png", "description": "Get this exclusive upgrade icon as a pfp!"},
-		"Autotomy Icon": {"name": "Autotomy Icon", "fang_cost": 50, "icon_path": "res://Assets/PNGs/UpgradeIcons/AutotomyIcon.png", "description": "Get this exclusive upgrade icon as a pfp!" },
 		"Banana Bounty Icon": {"name": "Banana Bounty Icon", "fang_cost": 50, "icon_path": "res://Assets/PNGs/UpgradeIcons/BananaBountyIcon.png", "description": "Get this exclusive upgrade icon as a pfp!"},
-		"Blink Icon": {"name": "Blink Icon", "fang_cost": 50, "icon_path": "res://Assets/PNGs/UpgradeIcons/BlinkIcon.png", "description": "Get this exclusive upgrade icon as a pfp!"},
 		"Border Czar Icon": {"name": "Border Czar Icon", "fang_cost": 50, "icon_path": "res://Assets/PNGs/UpgradeIcons/BorderCzarIcon.png", "description": "Get this exclusive upgrade icon as a pfp!"},
 		"Burrow Icon": {"name": "Burrow Icon", "fang_cost": 50, "icon_path": "res://Assets/PNGs/UpgradeIcons/BurrowIcon.png", "description": "Get this exclusive upgrade icon as a pfp!"},
 		"Calculated Risk Icon": {"name": "Calculated Risk Icon", "fang_cost": 50, "icon_path": "res://Assets/PNGs/UpgradeIcons/CalculatedRiskIcon.png", "description": "Get this exclusive upgrade icon as a pfp!"},
@@ -676,6 +789,7 @@ var milestone_data = {
 func _ready():
 	_load_all_upgrades(UPGRADES_DIR)
 	_load_all_meta_upgrades(META_UPGRADES_DIR)
+	stand_pool.load_all_bundles()
 	
 func _load_all_upgrades(dir_path: String):
 	var dir = DirAccess.open(dir_path)
@@ -729,30 +843,8 @@ func _load_all_meta_upgrades(dir_path: String):
 	dir.list_dir_end()
 
 
-func apply_meta_upgrade(item_id: String):
-	match item_id:
-		"juice_box":
-			juice += current_garden
-		"handicap":
-			max_ability_slots += 1
-			# We'll need a new flag to enforce this cap
-			extra_lives_are_capped = true 
-		"elephant_devoured":
-			# Set the level directly to the max defined in its upgrade_data
-			while es_portions_level < upgrades["Elephant Sized Portions"].max_level:
-				apply_esp_level_up()
-
-
-func reset_for_new_garden():
-	# This function resets all stats that should be fresh for a new garden.
-	
-	# Reset the player's level back to 1.
-	player_level = 1
-	
-	# Reset the XP and goals back to their starting values.
-	score_at_level_start = 1
-	score_needed_for_next_level = get_length_for_level(2)
-	
+## This function resets all stats that should be fresh for a new garden.
+func reset_for_new_garden(): 
 	# Crucially, we do NOT reset juice, pulp, or any purchased upgrades.
 	
 	golden_fruits_eaten_this_garden = 0
@@ -769,24 +861,6 @@ func go_to_scene(scene_path):
 
 
 
-func get_golden_fruit_chance(rock_count: int = 0) -> float:
-	if all_fruits_special:
-		return 1.0
-
-	var total_chance: float = 0.0
-	
-	var gs_rules = get_upgrade_rules("Golden Seeds") as UpgradeData
-	total_chance += gs_rules.get_value_at_level(GameManager.golden_seeds_level, 0.0) if gs_rules else 0.0
-	
-	if scales_favor_level > 0 and rock_count > 0:
-		var sf_rules = get_upgrade_rules("Scale's Favor")
-		var bonus_per_rock = sf_rules.get_value_at_level(scales_favor_level)
-		total_chance += rock_count * bonus_per_rock
-		
-	if special_fruit_chance_doubled:
-		total_chance *= 2.0
-	
-	return clampf(total_chance, 0.0, 1.0)
 
 
 func get_upgrade_rules(upgrade_key: String) -> UpgradeData:
@@ -814,33 +888,34 @@ func check_prerequisites(upgrade_key: String) -> bool:
 	return true
 
 func calculate_upgrade_cost(upgrade_key: String) -> int:
+	var current_level := get_upgrade_level_from_key(upgrade_key)
+	var base_cost: int = 1
+	if upgrade_key in CORE_SCALARS:
+		if upgrade_key == "Elephant Sized Portions" and max_esp_level > 0 and current_level >= max_esp_level:
+			return 999
+		base_cost = get_fibonacci_cost(current_level)
+		return _apply_cost_modifiers(upgrade_key, base_cost)
+
+	if upgrade_key in PREMIUM_SCALARS:
+		if current_level >= PREMIUM_MAX_LEVEL:
+			return 999
+		# Fib(L + 2) -> 2, 3, 5, 8, 13, 21, 34 (86 Juice to max all 7)
+		base_cost = get_fibonacci_cost(current_level + 2)
+		return _apply_cost_modifiers(upgrade_key, base_cost)
+
 	var upgrade = get_upgrade_rules(upgrade_key)
-	var is_fib_scalar: bool = upgrade_key in FIBONACCI_SCALARS
-	if not is_fib_scalar and not upgrade: 
+	if not upgrade or current_level >= upgrade.max_level:
 		return 999
-	
-	var current_level = get_upgrade_level_from_key(upgrade_key)
-	if current_level >= upgrade.max_level: return 999 # A high number for "unaffordable"
-	
-	var diff_data = difficulty_data.get(chosen_difficulty)
-	var chosen_class_data = class_data.get(chosen_class)
-	var base_cost: int = get_fibonacci_cost(current_level) if is_fib_scalar else upgrade.costs[current_level]
-	var diff_mod = diff_data.juice_cost_modifier if diff_data else 0
-	var class_mod = chosen_class_data.cost_modifiers.get(upgrade_key, 0) if chosen_class_data else 0
-	var final_cost = base_cost + diff_mod + class_mod
-	
-	# Apply cost reduction upgrades
-	if GameManager.three_card_monty_unlocked and upgrade_key != "3 Card Monty":
-		final_cost -= 1
-	if GameManager.market_crash_level > 0 and upgrade_key != "Market Crash":
-		final_cost -= GameManager.market_crash_level
-		
-	return max(1, final_cost)
+
+	base_cost = upgrade.costs[current_level]
+	return _apply_cost_modifiers(upgrade_key, base_cost)
 
 func get_upgrade_level_from_key(upgrade_key: String) -> int:
 	match upgrade_key:
 		"Elephant Sized Portions": return es_portions_level
-		"Mulligan Munchie": return extra_lives
+		"Mulligan Munchie": return mulligan_purchases
+		"Four Leaf Clover": return four_leaf_clover_level
+		"Edge Lord": return edge_lord_level
 		"3 Card Monty": return 1 if three_card_monty_unlocked else 0
 		"Juke N Jive": return 1 if juke_and_jive_unlocked else 0
 
@@ -859,9 +934,7 @@ func get_upgrade_level_from_key(upgrade_key: String) -> int:
 	return 0
 
 func apply_esp_level_up():
-	var upgrade = get_upgrade_rules("Elephant Sized Portions")
-	var max_lvl = upgrade.max_level if upgrade else 20
-	if es_portions_level < max_lvl:
+	if max_esp_level <= 0 or es_portions_level < max_esp_level:
 		es_portions_level += 1
 
 
@@ -903,55 +976,51 @@ func get_total_juice_spent_in_path(path_upgrades: Array) -> int:
 	return total_spent
 
 func start_new_game_s_plus():
-	print("Starting New Game S+!")
+	juice = 0
+	new_game_s_plus_active = true
 	current_garden = 1
 	start_game(true)
-	
+
+
+
 func start_game(is_prestige_run: bool = false):
 	if not is_prestige_run:
-		# If it's a totally new run, we reset EVERYTHING.
 		_reset_career_variables()
 	_reset_garden_variables()
 	var diff_data = difficulty_data.get(chosen_difficulty)
 	var class_data_chosen = class_data.get(chosen_class)
-	# --- 3. Apply Modifiers from the chosen DIFFICULTY ---
-	# We only add starting Juice on a non-prestige run.
+
 	if diff_data:
 		current_difficulty_tier = diff_data.tier
 		if not is_prestige_run:
 			juice += diff_data.start_juice
-			max_ability_slots = 0 if is_tier_active(3) else diff_data.start_slots
+			max_ability_slots = diff_data.start_slots
 
 		for upgrade_key in diff_data.start_upgrades:
 			_apply_starting_upgrade(upgrade_key, diff_data.start_upgrades[upgrade_key])
-	
-	# Tier -2 Modifier
+
+	# Tier -2 Modifier (+5 max fruits)
 	if is_tier_active(-2):
 		max_fruits_on_screen += 5
-	
-	
-	# --- 4. Apply Modifiers from the chosen CLASS ---
+
 	if class_data_chosen:
 		for upgrade_key in class_data_chosen.start_upgrades:
 			_apply_starting_upgrade(upgrade_key, class_data_chosen.start_upgrades[upgrade_key])
-		
+
 		for stat_key in class_data_chosen.start_stats:
 			match stat_key:
 				"extra_lives": extra_lives += class_data_chosen.start_stats[stat_key]
 				"max_fruits": max_fruits_on_screen = class_data_chosen.start_stats[stat_key]
-				"fruit_reward_multiplier": fruit_reward *= class_data_chosen.start_stats[stat_key]
+				"fruit_reward_multiplier": fruit_reward = roundi(fruit_reward * class_data_chosen.start_stats[stat_key])
 				"max_fruits_cap":
-					max_fruits_cap = class_data_chosen.start_stats[stat_key] 
-					max_fruits_on_screen = class_data_chosen.start_stats[stat_key] 
-				# This will need a check in the "More Mice" upgrade
+					max_fruits_cap = class_data_chosen.start_stats[stat_key]
+					max_fruits_on_screen = class_data_chosen.start_stats[stat_key]
 				"juice_tax_rate": juice_tax_rate = class_data_chosen.start_stats[stat_key]
 				"max_esp_level": max_esp_level = class_data_chosen.start_stats[stat_key]
 				"global_juice_cost_multiplier": global_juice_cost_multiplier = class_data_chosen.start_stats[stat_key]
 				"speed_multiplier": speed_multiplier_class_mod = class_data_chosen.start_stats[stat_key]
 				"obstacle_modifier": obstacle_modifier = class_data_chosen.start_stats[stat_key]
 				"disabled_paths": disabled_paths = class_data_chosen.start_stats[stat_key]
-				# --- Boolean Flags/ Other ---
-				"juice_on_level_up_disabled": juice_on_level_up_disabled = true
 				"juice_chance_on_eat": juice_chance_on_eat = class_data_chosen.start_stats[stat_key]
 				"geological_survey_multiplies": geological_survey_multiplies = true
 				"all_fruits_special": all_fruits_special = true
@@ -961,37 +1030,34 @@ func start_game(is_prestige_run: bool = false):
 				"dynamic_fruit_reward": dynamic_fruit_reward = true
 				"gambling_disabled": gambling_disabled = true
 				"juice_menu_disabled": juice_menu_disabled = true
-				"pulp_gain_disabled": pulp_gain_disabled = true	
-
-	#-------------finally------------
+				"no_stipend": no_stipend = bool(class_data_chosen.start_stats[stat_key])
+				"no_interest": no_interest = bool(class_data_chosen.start_stats[stat_key])
+				"min_wager_ratio": min_wager_ratio = float(class_data_chosen.start_stats[stat_key])
+		
+		if not is_prestige_run:
+			for starter_bundle: PulpBundleData in class_data_chosen.starting_bundles:
+				apply_bundle_immediately(starter_bundle)
+	
 	new_game_s_plus_active = is_prestige_run
 	reset_for_new_garden()
 	SceneTransition.transition_to("res://Scenes/main.tscn", "spiral")
 	get_tree().paused = false
 
-#per garden reset
 func _reset_garden_variables():
 	print("Resetting stats for new garden.")
-	player_level = 1
-	score_needed_for_next_level = 5
-	score_at_level_start = 0
 	has_died_this_garden = false
 	juice_spent_this_garden = 0
 	abilities_used_this_garden = 0
-	garden_start_time = run_time # Set the start time to the current run time
+	garden_start_time = run_time
 	segments_to_restore = 0
 	passive_gps = 0.0
-	
+
+	fruits_eaten_this_garden = 0
 	golden_fruits_eaten_this_garden = 0
 	is_zenith_active = false
 	current_combo = 0
-	
-	# Reset any "once per garden" flags
-	juice_press_used_this_garden = false
-	garden_weaver_used_this_garden = false
-	
+
 	# --- CLASS & DIFFICULTY MODIFIERS ---
-	juice_on_level_up_disabled = false
 	juice_chance_on_eat = 0.0
 	obstacle_modifier = 1.0
 	geological_survey_multiplies = false
@@ -1003,179 +1069,269 @@ func _reset_garden_variables():
 	dynamic_max_fruits = false
 	dynamic_fruit_reward = false
 	global_juice_cost_multiplier = 1.0
-	max_esp_level = 20 # The default max level
+	max_esp_level = -1
 	gambling_disabled = false
 	juice_menu_disabled = false
-	pulp_gain_disabled = false
 	juice_tax_rate = 0.0
 	max_fruits_cap = -1
-	#---EE stuff---#
+	no_stipend = false
+	no_interest = false
+	min_wager_ratio = 0.0
+	# --- EE stuff ---
 	highest_combo_this_garden = 0
 	garden_11_juke_count = 0
 	garden_10_special_fruits_eaten = []
-	
-	# Reset easter egg progress if it's not a prestige run
+
 	if not new_game_s_plus_active:
 		ascension_steps_completed.clear()
 		paradox_engine_active = false
+		
 
-# Fresh run reset
 func _reset_career_variables():
-	#-----Base Stat Reset------
 	juice = 0
-	pulp = 0
 	current_garden = 1
+	fruit_reward = BASE_FRUIT_REWARD
+	max_fruits_on_screen = 1
 	golden_fruits_eaten_this_garden = 0
-	#--------Run Stat Tracking----------#
 	run_time = 0.0
 	total_juice_earned_this_run = 0
-	total_juice_earned_this_run = juice
-	total_pulp_earned_this_run = 0
 	rocks_destroyed_this_run = 0
 	upgrades_purchased_this_run = 0
 	times_died_this_run = 0
 	fruits_eaten_this_run = 0
-	#---EE Tracking for Super EE---#
+	fruits_eaten_this_garden = 0
 	super_egg_step_10_complete = false
 	super_egg_step_11_complete = false
-	#---END GAME FLAGS---------
 	free_upgrades_unlocked = false
 	roll_credits_unlocked = false
-	# --- Reset all upgrade levels and unlocks ---
-		# --- "PULP" META-UPGRADE LEVELS ---
+
+	# Premium scalars
 	four_leaf_clover_level = 0
-	chroma_scales_level = 0
-	themed_tickers_level = 0
-	compound_interest_level = 0
-	the_gambit_level = 0
-	#-----------The Core-------------
-		#Idle
+	mulligan_purchases = 0
+	extra_lives = 0
+	extra_lives_are_capped = false
+	edge_lord_level = 0
+
+	# Core 4 scalars
+	es_portions_level = 0
+	more_mice_level = 0
 	snake_clicker_level = 0
-	get_rich_quick_unlocked = false
-	custom_aftertaste_unlocked = false
-	arcane_flow_unlocked = false
-	pulp_reactor_unlocked = false
+	chain_reaction_level = 0
+
+	# Remaining passives / keystones / bundles
 	unstable_metabolism_unlocked = false
-	different_breed_unlocked = false
-		#Planner
-	diet_slith_level = 0
+
+
 	fruit_foresight_unlocked = false
-	ghost_tail_level = 0
 	geological_survey_unlocked = false
 	sovereign_trail_level = 0
-	garden_weaver_unlocked = false
-		#Ledger
-			# Path A (Juice Focus)
-	liquid_assets_level = 0
+
 	gluttons_greed_unlocked = false
 	market_crash_level = 0
 	liquidation_unlocked = false
-			# Path B (Pulp Focus)
-	principal_pulp_level = 0
 	golden_handshake_level = 0
 	golden_goods_level = 0
-			# Juice Press is an active ability, so it will be handled by hotbar system
-	#-----------The Harvest-------------
-		#Glutton
-	es_portions_level = 0
-	more_mice_level = 0
+
 	golden_seeds_level = 0
 	patient_gardener_level = 0
 	is_bounty_active = false
-		#Wrangler
+
 	extended_reach_level = 0
 	active_gratification_level = 0
 	double_lasso_unlocked = false
 	lasso_rhythm_unlocked = false
 	lasso_rhythm_counter = 0
-		#Geomancer
+
 	fertile_ground_level = 0
 	mineral_rich_soil_level = 0
 	rockmuncher_unlocked = false
 	geode_cracker_unlocked = false
 	calculated_risk_unlocked = false
 	scales_favor_level = 0
-	#-----------The Redline-------------
-		#Acrobat
-	slither_sauce_level = 0
+
 	gold_split_level = 0
 	juke_and_jive_unlocked = false
 	afterburner_level = 0
 	pop_rocks_unlocked = false
-	autotomy_unlocked = false
-	autotomy_is_active = false
-	autotomy_used_this_garden = false
-		#Frenzy
-	sugar_rush_unlocked = false
-	chain_reaction_level = 0
+
 	overdrive_level = 0
 	lingering_rush_level = 0
 	is_zenith_active = false
 	current_combo = 0
 	combo_is_pure = true
 	golden_opportunity_unlocked = false
-		#SURVIVOR
-	extra_lives = 0
+
 	phoenix_dawn_unlocked = false
 	last_stand_unlocked = false
 	death_defied_unlocked = false
 	martyrdom_unlocked = false
-	#-----------The Ssscale-------------
-		#Architect
-	edge_lord_level = 0
+
 	zoning_ordinance_level = 0
 	border_czar_unlocked = false
-	active_pocket_garden_rect = null
 	fold_space_unlocked = false
 	masters_blueprint_unlocked = false
 	shatter_reality_unlocked = false
-		#Magician/Illusionist
+
 	ghost_tail_level = 0
 	eye_beholder_level = 0
 	three_card_monty_unlocked = false
 	fractured_self_unlocked = false
 	dazzle_pie_unlocked = false
 	fast_track_unlocked = false
-	#-----------Snake Eyes-------------
+
 	coin_flip_curious_unlocked = false
 	passive_income_unlocked = false
 	correct_bets_this_run = 0
-	#-----Clear Abilities-----
+
 	ability_charges.clear()
 	equipped_abilities.clear()
 	legendary_items_seen_this_run.clear()
-	#----Reset Easter Egg Progress----#
+
 	paradox_engine_active = false
 	paradox_engine_is_upgraded = false
 	special_fruit_chance_doubled = false
 	ascension_steps_completed.clear()
-	# --- OUROBOROS BOSS STATE ---
+
 	is_ouroboros_fight_active = false
-	ouroboros_phase = 1 # Can be 1, 2, or 3
+	ouroboros_phase = 1
 	current_trial_key = ""
 	trial_failed = false
-	# --- TRIAL-SPECIFIC TRACKERS ---
 	trial_haste_fruits_eaten = 0
 	trial_patience_fruits_eaten = 0
 	trial_illusion_phases = 0
 	trial_memory_sequence = []
 	trial_memory_progress = 0
-	# --- Super Egg Boss Flag --- #
 	should_spawn_corrupted_ouroboros = false
-	#---Floating ledger for juice per upgrade---#
 	juice_spent_per_sub_path.clear()
-	
+
 	reset_pulp_stand_run_state()
 
+func reset_pulp_stand_run_state() -> void:
+	claimed_pulp_bundles.clear()
+	pulp_bundle_history.clear()
+	awakened_sets.clear()
+	bets_placed_this_run = 0
+	controls_reversed = false
+	chroma_scales_enabled = true
+	bundle_x_mult = 1.0
+	bundle_flat_gps = 0.0
+	bundle_percent_gps = 0.0
+	bundle_gps_per_rock = 0.0
+	bundle_gps_per_death = 0.0
+	bundle_flat_fruit_reward = 0
+	bundle_percent_fruit_reward = 0.0
+	bundle_fruit_per_active_fruit = 0.0
+	bundle_fruit_per_rock = 0.0
+	bundle_chaos_growth_bonus = 0.0
+	bundle_flat_rocks = 0
+	bundle_rock_scale_bonus = 0.0
+	bundle_rock_retention_mult = 1.0
+	bundle_max_combo_bonus = 0
+	bundle_max_fruits_bonus = 0
+	bundle_extra_claims_per_visit = 0
+	# --- Extended Bundle Accumulators ---
+	total_juice_spent_this_run = 0
+	total_rerolls_this_run = 0
+	consecutive_no_spend_visits = 0
+
+	bundle_percent_all_growth = 0.0
+	bundle_all_growth_per_rock_destroyed = 0.0
+	bundle_all_growth_per_juice_spent = 0.0
+	bundle_all_growth_per_reroll = 0.0
+	bundle_all_growth_per_bundle = 0.0
+
+	bundle_gps_percent_on_combo = 0.0
+	bundle_gps_per_combo_stack = 0.0
+	bundle_gps_per_juice = 0.0
+	bundle_gps_per_reroll = 0.0
+	bundle_gps_percent_per_bet_won = 0.0
+	bundle_gps_per_common_bundle = 0.0
+	bundle_gps_percent_per_rare_bundle = 0.0
+	bundle_gps_per_bundle = 0.0
+
+	bundle_fruit_per_bet_won = 0.0
+	bundle_fruit_per_reroll = 0.0
+	bundle_fruit_percent_per_eaten = 0.0
+	bundle_combo_timer_bonus = 0.0
+	bundle_combo_gain_bonus = 0
+	bundle_golden_combo_bonus = 0
+	bundle_max_fruits_mult = 1.0
+
+	bundle_rock_reduction_per_death = 0.0
+	bundle_speed_mult = 1.0
+
+	bundle_stipend_bonus = 0
+	bundle_harvest_juice_per_fruit = 0.0
+	bundle_harvest_juice_mult = 1.0
+	bundle_interest_threshold_reduction = 0
+	bundle_interest_cap_bonus = 0
+	bundle_free_rerolls = 0
+	bundle_extra_bets_per_visit = 0
+	bundle_flat_cost_reduction = 0
+	bundle_percent_cost_reduction = 0.0
+	bundle_juice_per_ability = 0
+	bundle_juice_per_death = 0
+	bundle_golden_reward_mult = 1.0
+
+	# Unique bundle flags
+	auto_renew_unlocked = false
+	reservation_unlocked = false
+	loaded_die_unlocked = false
+	golden_extract_unlocked = false
+	free_lunch_unlocked = false
+	fasting_unlocked = false
+	diamond_dave_unlocked = false
+	close_shave_unlocked = false
+	multiball_unlocked = false
+	applesauce_unlocked = false
+	last_stand_gps_unlocked = false
+	stone_blood_unlocked = false
+	perma_ghost_tail_unlocked = false
+	
+	bets_placed_this_run = 0
+	bounties_collected_this_run = 0
+	golden_fruits_eaten_this_run = 0
+	max_combo_gardens_hit = 0
+	free_next_roll_charges = 0
+	per_garden_upgrade_keys.clear()
+
+	# Live xMult scalers
+	bundle_x_all_per_common = 0.0
+	bundle_x_all_per_upgrade = 0.0
+	bundle_x_all_per_golden = 0.0
+	bundle_x_all_per_snake_clicker = 0.0
+	bundle_x_all_per_bounty = 0.0
+	bundle_x_all_per_max_combo_garden = 0.0
+	bundle_x_all_per_active_fruit = 0.0
+	bundle_x_all_per_reroll = 0.0
+	bundle_x_all_per_set_touched = 0.0
+	bundle_x_all_per_tile_per_sec = 0.0
+
+	# GPS / Fruit / Economy additions
+	bundle_x_gps_mult = 1.0
+	bundle_gps_per_active_fruit = 0.0
+	bundle_gps_x_per_juice = 0.0
+	bundle_x_fruit_mult = 1.0
+	bundle_fruit_x_per_eaten_garden = 0.0
+	bundle_golden_chance_bonus = 0.0
+	bundle_clean_clear_bonus = 0
+	doubles_stipend_unlocked = false
+
+	# New unique flags
+	flywheel_unlocked = false
+	capacitor_unlocked = false
+	turbocharged_unlocked = false
+	natural_talent_unlocked = false
+	fruit_per_bet_placed_unlocked = false
+	rock_out_payout_unlocked = false
+	
+	
 
 func _apply_starting_upgrade(upgrade_key: String, levels_to_add: int):
 	print("Applying starting upgrade: %s, Level: %s" % [upgrade_key, levels_to_add])
 	
 	# Define a list of all possible active abilities.
-	var active_abilities = [
-		"Burrow", "Phase Shift", "Blink", "Pocket Garden", "Banana Bounty", 
- 		"Meditate", "Zenith", "Autotomy", "Tenderizer", "Juice Press", "Lasso Larry"
-	]
+	var active_abilities = ["Burrow", "Phase Shift", "Banana Bounty", "Zenith", "Tenderizer", "Lasso Larry"]
 
 	for i in range(levels_to_add):
 		# Check if the upgrade is an active ability.
@@ -1209,49 +1365,19 @@ func purchase_or_upgrade_ability(ability_key: String):
 		ability_charges[ability_key].current += 1
 		ability_charges[ability_key].total += 1
 
-func get_length_for_level(target_level: int) -> int:
-	if target_level <= 1:
-		return 1
-	var ci_data = meta_upgrades.get("Compound Interest") as MetaUpgradeData
-	var discount = int(ci_data.get_value_at_level(compound_interest_level, 0.0)) if ci_data else 0
-	return max(2, (target_level * target_level) - discount)
+
 
 func is_tier_active(tier_num: int) -> bool:
 	if tier_num < 0:
 		return current_difficulty_tier <= tier_num
 	return current_difficulty_tier >= tier_num
 
-func get_effective_par_time() -> float:
-	return garden_bonus_data["par_time"]["time_limit"]
 
 
 func get_effective_garden_goal(garden_id: int) -> int:
 	return garden_data[garden_id]["score_goal"]
 
 
-func reset_pulp_stand_run_state() -> void:
-	claimed_pulp_bundles.clear()
-	pulp_bundle_history.clear()
-	controls_reversed = false
-	chroma_scales_enabled = true
-	#GPS
-	bundle_flat_gps = 0.0
-	bundle_percent_gps = 0.0
-	bundle_gps_per_rock = 0.0
-	bundle_gps_per_death = 0.0
-	#FReward
-	bundle_flat_fruit_reward = 0
-	bundle_percent_fruit_reward = 0.0
-	bundle_fruit_per_active_fruit = 0.0
-	bundle_fruit_per_rock = 0.0
-	bundle_chaos_growth_bonus = 0.0
-	#Rocks
-	bundle_flat_rocks = 0
-	bundle_rock_scale_bonus = 0.0
-	bundle_rock_retention_mult = 1.0
-	bundle_max_combo_bonus = 0
-	bundle_max_fruits_bonus = 0
-	bundle_juice_per_level_bonus = 0
 
 func is_larry_class() -> bool:
 	return chosen_class == "Larry"
@@ -1260,24 +1386,20 @@ func is_upgrade_unlocked(upgrade_key: String) -> bool:
 	return get_upgrade_level_from_key(upgrade_key) > 0
 
 func get_upgrade_max_level(upgrade_key: String) -> int:
+	if upgrade_key in CORE_SCALARS:
+		if upgrade_key == "Elephant Sized Portions" and max_esp_level > 0:
+			return max_esp_level
+		return 999
+	if upgrade_key in PREMIUM_SCALARS:
+		return PREMIUM_MAX_LEVEL
 	var upg: UpgradeData = upgrades.get(upgrade_key)
-	if upg == null:
-		return 0
-	if upgrade_key == "Elephant Sized Portions":
-		return mini(upg.max_level, max_esp_level)
-	return upg.max_level
+	return upg.max_level if upg else 0
 
 func can_receive_active_ability(ability_key: String) -> bool:
 	if ability_key in ability_charges:
 		return ability_charges[ability_key].total < get_upgrade_max_level(ability_key)
 	return equipped_abilities.size() < max_ability_slots
 
-func spend_pulp(amount: int) -> bool:
-	if pulp < amount:
-		return false
-	pulp -= amount
-	pulp_changed.emit(pulp)
-	return true
 
 func record_pulp_bundle_for_stats_tab(bundle: PulpBundleData) -> void:
 	claimed_pulp_bundles[bundle.id] = claimed_pulp_bundles.get(bundle.id, 0) + 1
@@ -1305,17 +1427,25 @@ func add_upgrade_level(upgrade_key: String, delta: int) -> void:
 		"Elephant Sized Portions":
 			es_portions_level = clampi(es_portions_level + delta, 0, max_lvl)
 			return
+		"More Mice":
+			more_mice_level = clampi(more_mice_level + delta, 0, max_lvl)
+			return
+		"Snake Clicker":
+			snake_clicker_level = clampi(snake_clicker_level + delta, 0, max_lvl)
+			return
+		"Chain Reaction":
+			chain_reaction_level = clampi(chain_reaction_level + delta, 0, max_lvl)
+			return
+		"Four Leaf Clover":
+			four_leaf_clover_level = clampi(four_leaf_clover_level + delta, 0, PREMIUM_MAX_LEVEL)
+			return
+		"Edge Lord":
+			edge_lord_level = clampi(edge_lord_level + delta, 0, PREMIUM_MAX_LEVEL)
+			return
 		"Mulligan Munchie":
 			if delta > 0 and extra_lives_are_capped:
 				return
 			extra_lives = maxi(0, extra_lives + delta)
-			return
-		"More Mice":
-			var old_lvl := more_mice_level
-			more_mice_level = clampi(more_mice_level + delta, 0, max_lvl)
-			max_fruits_on_screen = maxi(1, max_fruits_on_screen + (more_mice_level - old_lvl))
-			if max_fruits_cap > 0:
-				max_fruits_on_screen = mini(max_fruits_on_screen, max_fruits_cap)
 			return
 		"3 Card Monty":
 			three_card_monty_unlocked = delta > 0
@@ -1353,12 +1483,170 @@ func add_juice(amount: int) -> void:
 	juice += amount
 	if amount > 0:
 		total_juice_earned_this_run += amount
+	juice_changed.emit(juice)
+
+func spend_juice(amount: int) -> bool:
+	if amount <= 0:
+		return true
+	if juice < amount:
+		return false
+	juice -= amount
+	total_juice_spent_this_run += amount
+	juice_changed.emit(juice)
+	return true
 
 func travel_back_one_garden_immediately() -> void:
 	go_back_garden_requested.emit()
 
 func apply_reverse_controls() -> void:
 	controls_reversed = true
+
+
+func set_selected_difficulty_tier(tier: int) -> void:
+	current_difficulty_tier = clampi(tier, MIN_DIFFICULTY_TIER, MAX_DIFFICULTY_TIER)
+	chosen_difficulty = get_difficulty_key_for_tier(current_difficulty_tier)
+
+func apply_bundle_modifiers(bundle: PulpBundleData) -> void:
+	# ALL growth
+	if bundle.x_all_growth_mult != 1.0:
+		bundle_x_mult *= bundle.x_all_growth_mult
+	bundle_percent_all_growth += bundle.percent_all_growth_bonus
+	bundle_all_growth_per_rock_destroyed += bundle.all_growth_per_rock_destroyed
+	bundle_all_growth_per_juice_spent += bundle.all_growth_per_juice_spent
+	bundle_x_all_per_common += bundle.x_all_per_common_bundle
+	bundle_x_all_per_upgrade += bundle.x_all_per_upgrade_bought
+	bundle_x_all_per_golden += bundle.x_all_per_golden_eaten
+	bundle_x_all_per_snake_clicker += bundle.x_all_per_snake_clicker
+	bundle_x_all_per_bounty += bundle.x_all_per_bounty
+	bundle_x_all_per_max_combo_garden += bundle.x_all_per_max_combo_garden
+	bundle_x_all_per_active_fruit += bundle.x_all_per_active_fruit
+	bundle_x_all_per_reroll += bundle.x_all_per_reroll
+	bundle_x_all_per_set_touched += bundle.x_all_per_set_touched
+	bundle_x_all_per_tile_per_sec += bundle.x_all_per_tile_per_sec
+
+	# Passive GPS
+	bundle_flat_gps += bundle.flat_gps_bonus
+	bundle_percent_gps += bundle.percent_gps_bonus
+	if bundle.x_gps_mult != 1.0:
+		bundle_x_gps_mult *= bundle.x_gps_mult
+	bundle_gps_per_rock += bundle.gps_per_rock_bonus
+	bundle_gps_per_active_fruit += bundle.gps_per_active_fruit
+	bundle_gps_per_reroll += bundle.gps_per_reroll
+	bundle_gps_percent_per_bet_won += bundle.gps_percent_per_bet_won
+	bundle_gps_x_per_juice += bundle.gps_x_per_juice_held
+
+	# Fruit, Gold & Combo
+	bundle_flat_fruit_reward += bundle.flat_fruit_reward_bonus
+	bundle_percent_fruit_reward += bundle.percent_fruit_reward_bonus
+	if bundle.x_fruit_reward_mult != 1.0:
+		bundle_x_fruit_mult *= bundle.x_fruit_reward_mult
+	bundle_fruit_x_per_eaten_garden += bundle.fruit_x_per_eaten_garden
+	bundle_fruit_per_active_fruit += bundle.fruit_reward_per_active_fruit
+	bundle_fruit_per_rock += bundle.fruit_reward_per_rock
+	bundle_fruit_per_bet_won += bundle.fruit_reward_per_bet_won
+	bundle_fruit_per_reroll += bundle.fruit_reward_per_reroll
+	bundle_max_combo_bonus += bundle.max_combo_bonus
+	bundle_combo_timer_bonus += bundle.combo_timer_bonus_sec
+	bundle_combo_gain_bonus += bundle.combo_gain_per_fruit_bonus
+	bundle_golden_combo_bonus += bundle.golden_combo_bonus
+	bundle_golden_chance_bonus += bundle.golden_chance_bonus
+	bundle_golden_reward_mult += bundle.golden_fruit_reward_mult_bonus
+	bundle_max_fruits_bonus += bundle.max_fruits_bonus
+	if bundle.max_fruits_multiplier != 1.0:
+		bundle_max_fruits_mult *= bundle.max_fruits_multiplier
+	bundle_extra_claims_per_visit += bundle.extra_claims_per_visit
+	# Rocks & Speed
+	bundle_flat_rocks += bundle.flat_rock_bonus
+	bundle_rock_scale_bonus += bundle.rock_scale_bonus
+	if bundle.rock_removal_percent > 0.0:
+		bundle_rock_retention_mult *= clampf(1.0 - bundle.rock_removal_percent, 0.0, 1.0)
+	if bundle.speed_multiplier_bonus != 1.0:
+		bundle_speed_mult *= bundle.speed_multiplier_bonus
+
+	# Economy & Shop
+	bundle_stipend_bonus += bundle.stipend_per_garden_bonus
+	if bundle.doubles_stipend:
+		doubles_stipend_unlocked = true
+	bundle_harvest_juice_per_fruit += bundle.harvest_juice_per_fruit_bonus
+	bundle_clean_clear_bonus += bundle.clean_clear_juice_bonus
+	bundle_interest_threshold_reduction = mini(4, bundle_interest_threshold_reduction + bundle.interest_threshold_reduction)
+	bundle_interest_cap_bonus = mini(25, bundle_interest_cap_bonus + bundle.interest_cap_bonus)
+	bundle_free_rerolls += bundle.free_rerolls_bonus
+	bundle_extra_bets_per_visit += bundle.extra_bets_per_visit
+	bundle_flat_cost_reduction += bundle.flat_cost_reduction
+	bundle_juice_per_death += bundle.juice_per_death
+
+	# Flags & per-garden grants
+	if bundle.per_garden_upgrade_key != "":
+		per_garden_upgrade_keys.append(bundle.per_garden_upgrade_key)
+	if bundle.grants_double_lasso: double_lasso_unlocked = true
+	if bundle.grants_free_next_roll: free_next_roll_charges += 1
+	if bundle.grants_auto_renew: auto_renew_unlocked = true
+	if bundle.grants_reservation: reservation_unlocked = true
+	if bundle.grants_loaded_die: loaded_die_unlocked = true
+	if bundle.grants_golden_extract: golden_extract_unlocked = true
+	if bundle.grants_free_lunch: free_lunch_unlocked = true
+	if bundle.grants_fasting: fasting_unlocked = true
+	if bundle.grants_diamond_dave: diamond_dave_unlocked = true
+	if bundle.grants_close_shave: close_shave_unlocked = true
+	if bundle.grants_multiball: multiball_unlocked = true
+	if bundle.grants_last_stand_gps: last_stand_gps_unlocked = true
+	if bundle.grants_stone_blood: stone_blood_unlocked = true
+	if bundle.grants_flywheel: flywheel_unlocked = true
+	if bundle.grants_capacitor: capacitor_unlocked = true
+	if bundle.grants_turbocharged: turbocharged_unlocked = true
+	if bundle.grants_natural_talent: natural_talent_unlocked = true
+	if bundle.grants_fruit_per_bet_placed: fruit_per_bet_placed_unlocked = true
+	if bundle.grants_rock_out_payout: rock_out_payout_unlocked = true
+
+func get_highest_claimed_stage_for_branch(branch: int) -> int:
+	if branch == PulpBundleData.BundleBranch.NONE:
+		return -1
+	var highest_stage: int = -1
+	for claimed in pulp_bundle_history:
+		if claimed.branch == branch and claimed.evolution_stage > highest_stage:
+			highest_stage = claimed.evolution_stage
+	return highest_stage
+
+func is_bundle_eligible(bundle: PulpBundleData) -> bool:
+	# 1. Per-run claim cap (0 or -1 = unlimited repeatable)
+	if bundle.max_claims_per_run > 0:
+		if claimed_pulp_bundles.get(bundle.id, 0) >= bundle.max_claims_per_run:
+			return false
+
+	# 2. Fire-sale upgrade gates (e.g., {"Elephant Sized Portions": 1} or {"Snake Clicker": 1})
+	for req_upg in bundle.required_upgrades:
+		if get_upgrade_level_from_key(req_upg) < int(bundle.required_upgrades[req_upg]):
+			return false
+
+	# 3. Optional explicit bundle ID gates
+	for req_id in bundle.required_bundle_ids:
+		if claimed_pulp_bundles.get(StringName(req_id), 0) <= 0:
+			return false
+
+	# 4. Live behavioral gates (Insurance Fraud / Natural Talent)
+	if bundle.requires_life_bought_or_owned:
+		if extra_lives <= 0 and mulligan_purchases <= 0 and times_died_this_run <= 0:
+			return false
+	if bundle.requires_bet_placed and bets_placed_this_run <= 0:
+		return false
+
+	return true
+
+
+func get_fibonacci_cost(level_index: int) -> int:
+	var a: int = 1
+	var b: int = 1
+	for i in range(level_index):
+		var next_val: int = a + b
+		a = b
+		b = next_val
+	return a
+
+func get_squared_scalar(level: int, starts_at_one: bool = true) -> int:
+	var n: int = level + (1 if starts_at_one else 0)
+	return n * n
+
 
 
 func get_difficulty_key_for_tier(tier: int) -> String:
@@ -1380,86 +1668,195 @@ func get_max_unlocked_tier(class_key: String) -> int:
 	var highest_beaten := get_highest_tier_beaten(class_key)
 	return clampi(highest_beaten + 1, 0, MAX_DIFFICULTY_TIER)
 
-func set_selected_difficulty_tier(tier: int) -> void:
-	current_difficulty_tier = clampi(tier, MIN_DIFFICULTY_TIER, MAX_DIFFICULTY_TIER)
-	chosen_difficulty = get_difficulty_key_for_tier(current_difficulty_tier)
-
-
-func apply_bundle_gps_modifiers(bundle: PulpBundleData) -> void:
-	bundle_flat_gps += bundle.flat_gps_bonus
-	bundle_percent_gps += bundle.percent_gps_bonus
-	bundle_gps_per_rock += bundle.gps_per_rock_bonus
-	bundle_gps_per_death += bundle.gps_per_death_bonus
-
-func apply_bundle_fruit_modifiers(bundle: PulpBundleData) -> void:
-	bundle_flat_fruit_reward += bundle.flat_fruit_reward_bonus
-	bundle_percent_fruit_reward += bundle.percent_fruit_reward_bonus
-	bundle_fruit_per_active_fruit += bundle.fruit_reward_per_active_fruit
-	bundle_fruit_per_rock += bundle.fruit_reward_per_rock
-	bundle_chaos_growth_bonus += bundle.chaos_growth_bonus
-
-func apply_bundle_rock_modifiers(bundle: PulpBundleData) -> void:
-	bundle_flat_rocks += bundle.flat_rock_bonus
-	bundle_rock_scale_bonus += bundle.rock_scale_bonus
-	if bundle.rock_removal_percent > 0.0:
-		bundle_rock_retention_mult *= clampf(1.0 - bundle.rock_removal_percent, 0.0, 1.0)
-
-
-
-func get_highest_claimed_stage_for_branch(branch: int) -> int:
-	if branch == PulpBundleData.BundleBranch.NONE:
-		return -1
-	var highest_stage: int = -1
-	for claimed in pulp_bundle_history:
-		if claimed.branch == branch and claimed.evolution_stage > highest_stage:
-			highest_stage = claimed.evolution_stage
-	return highest_stage
-
-func is_bundle_eligible(bundle: PulpBundleData) -> bool:
-	# 1. Per-run claim cap (set max_claims_per_run = 0 on repeatable filler bundles)
-	if bundle.max_claims_per_run > 0:
-		if claimed_pulp_bundles.get(bundle.id, 0) >= bundle.max_claims_per_run:
-			return false
-
-	# 2. Branch evolution & retirement check
-	if bundle.branch != PulpBundleData.BundleBranch.NONE:
-		var highest_stage := get_highest_claimed_stage_for_branch(bundle.branch)
-		# Not unlocked yet (e.g. Stage 1 requires Stage 0 to be claimed first)
-		if bundle.evolution_stage > highest_stage + 1:
-			return false
-		# Retired because the player already claimed this stage or evolved past it
-		if bundle.retires_previous_stages and highest_stage >= bundle.evolution_stage:
-			return false
-
-	# 3. Optional upgrade level gates
-	for req_upg in bundle.required_upgrades:
-		if get_upgrade_level_from_key(req_upg) < int(bundle.required_upgrades[req_upg]):
-			return false
-
-	# 4. Optional explicit bundle ID gates (great for cross-branch Legendaries)
-	for req_id in bundle.required_bundle_ids:
-		if claimed_pulp_bundles.get(req_id, 0) <= 0:
-			return false
-
-	return true
-
-
-func get_fibonacci_cost(level_index: int) -> int:
-	# level_index 0 -> 1, 1 -> 1, 2 -> 2, 3 -> 3, 4 -> 5, 5 -> 8...
-	var a: int = 1
-	var b: int = 1
-	for i in range(level_index):
-		var next_val: int = a + b
-		a = b
-		b = next_val
-	return a
-
-func get_base_max_combo() -> int:
-	return 1 + chain_reaction_level + bundle_max_combo_bonus
+func get_base_fruit_reward() -> int:
+	return get_squared_scalar(es_portions_level, true) + (fruit_reward - 1) + bundle_flat_fruit_reward
 
 func get_base_max_fruits() -> int:
-	var total := max_fruits_on_screen + bundle_max_fruits_bonus
+	var raw := float(get_squared_scalar(more_mice_level, true) + (max_fruits_on_screen - 1) + bundle_max_fruits_bonus)
+	var total := maxi(1, roundi(raw * bundle_max_fruits_mult))
 	return mini(total, max_fruits_cap) if max_fruits_cap > 0 else total
 
-func get_juice_per_level_bonus() -> int:
-	return liquid_assets_level + bundle_juice_per_level_bonus
+func get_base_max_combo() -> int:
+	var base := get_squared_scalar(chain_reaction_level, true) + bundle_max_combo_bonus
+	if reservation_unlocked:
+		base = maxi(base, juice)
+	return maxi(1, base)
+
+func get_base_passive_gps() -> float:
+	return float(get_squared_scalar(snake_clicker_level, false))
+
+## Mulligan / Death Defied: +100% to ALL growth (fruits + GPS) per death this run
+func get_death_defied_growth_multiplier() -> float:
+	if not death_defied_unlocked:
+		return 1.0
+	return 1.0 + float(times_died_this_run)
+
+## Four Leaf Clover now boosts both bundle rarity AND Snake Eyes Heads chance (50% -> 64% at L7)
+func get_heads_chance() -> float:
+	return clampf(0.50 + (0.02 * four_leaf_clover_level), 0.50, 0.64)
+
+
+
+## T6: Commons appear more often (read by PulpStandPool)
+func get_common_tier_weight_multiplier() -> float:
+	return 2.0 if is_tier_active(6) else 1.0
+
+func get_claimed_tier_count(target_tier: int) -> int:
+	var total := 0
+	for b: PulpBundleData in pulp_bundle_history:
+		if b.tier == target_tier:
+			total += 1
+	return total
+
+
+func _apply_cost_modifiers(upgrade_key: String, base_cost: int) -> int:
+	var discount_mult := global_juice_cost_multiplier * (1.0 - bundle_percent_cost_reduction)
+	var final_cost: int = roundi(base_cost * discount_mult)
+	final_cost -= bundle_flat_cost_reduction
+
+	if three_card_monty_unlocked and upgrade_key != "3 Card Monty":
+		final_cost -= 1
+	if market_crash_level > 0 and upgrade_key != "Market Crash":
+		final_cost -= market_crash_level
+
+	return maxi(1, final_cost)
+
+func apply_bundle_immediately(bundle: PulpBundleData) -> void:
+	if bundle == null:
+		return
+	record_pulp_bundle_for_stats_tab(bundle)
+	apply_bundle_modifiers(bundle)
+
+	for upg_key in bundle.upgrade_deltas:
+		if upg_key in ACTIVE_ABILITIES and max_ability_slots <= 0:
+			modify_ability_slots(1)
+		add_upgrade_level(upg_key, bundle.upgrade_deltas[upg_key])
+	for upg_key in bundle.unlocks:
+		unlock_upgrade(upg_key)
+	for upg_key in bundle.max_out_upgrades:
+		max_out_upgrade(upg_key)
+	if bundle.ability_slot_delta != 0:
+		modify_ability_slots(bundle.ability_slot_delta)
+
+	# Direct Juice payouts (Annuity +5, XXL +50, L Juice Box garden * 5)
+	if bundle.flat_juice_grant != 0:
+		add_juice(bundle.flat_juice_grant)
+	if bundle.juice_per_garden_mult > 0:
+		add_juice(maxi(5, current_garden * bundle.juice_per_garden_mult))
+
+	match bundle.special_effect:
+		PulpBundleData.SpecialEffect.GO_BACK_GARDEN:
+			travel_back_one_garden_immediately()
+		PulpBundleData.SpecialEffect.DOUBLE_JUICE_CAPPED:
+			add_juice(mini(juice, 50))
+		PulpBundleData.SpecialEffect.REVERSE_CONTROLS:
+			apply_reverse_controls()
+		PulpBundleData.SpecialEffect.DISABLE_CHROMA_SCALES:
+			chroma_scales_enabled = false
+		PulpBundleData.SpecialEffect.ADD_ALL_CORE_SCALARS:
+			for core_key in CORE_SCALARS:
+				add_upgrade_level(core_key, bundle.all_scalars_delta)
+
+
+	check_set_awakening(bundle.branch)
+
+
+func is_set_awakened(branch: int) -> bool:
+	return awakened_sets.get(branch, false)
+
+
+
+func get_distinct_sets_touched() -> int:
+	var seen: Dictionary = {}
+	for b: PulpBundleData in pulp_bundle_history:
+		if b.branch != PulpBundleData.BundleBranch.NONE:
+			seen[b.branch] = true
+	return seen.size()
+
+func get_golden_fruit_chance(rock_count: int = 0) -> float:
+	if all_fruits_special:
+		return 1.0
+	var total_chance: float = 0.05 + bundle_golden_chance_bonus
+	var gs_rules = get_upgrade_rules("Golden Seeds") as UpgradeData
+	total_chance += gs_rules.get_value_at_level(golden_seeds_level, 0.0) if gs_rules else 0.0
+	if scales_favor_level > 0 and rock_count > 0:
+		var sf_rules = get_upgrade_rules("Scale's Favor")
+		total_chance += rock_count * sf_rules.get_value_at_level(scales_favor_level)
+	if special_fruit_chance_doubled:
+		total_chance *= 2.0
+	return clampf(total_chance, 0.0, 1.0)
+
+func get_garden_stipend(garden_id: int) -> int:
+	if no_stipend:
+		return 0
+	var stipend: int = (6 + bundle_stipend_bonus) * garden_id
+	if doubles_stipend_unlocked:
+		stipend *= 2
+	if is_tier_active(4):
+		stipend = floori(stipend * 0.5)
+	return stipend
+
+func get_all_growth_multiplier(active_fruits: int = 0, tiles_per_sec: float = 0.0) -> float:
+	# Bucket 1: Additive % ALL (Rock n Roll, No Brainer, Snowballin')
+	var pct: float = bundle_percent_all_growth
+	pct += rocks_destroyed_this_run * bundle_all_growth_per_rock_destroyed
+	pct += total_juice_spent_this_run * bundle_all_growth_per_juice_spent
+	var mult: float = maxf(0.1, 1.0 + pct)
+
+	# Bucket 2: Shared Live-Scaler Pool (all scalers ADD together cleanly, then multiply Bucket 1)
+	var scaling_x: float = 1.0
+	scaling_x += get_claimed_tier_count(PulpBundleData.Tier.COMMON) * bundle_x_all_per_common
+	scaling_x += upgrades_purchased_this_run * bundle_x_all_per_upgrade
+	scaling_x += golden_fruits_eaten_this_run * bundle_x_all_per_golden
+	scaling_x += snake_clicker_level * bundle_x_all_per_snake_clicker
+	scaling_x += bounties_collected_this_run * bundle_x_all_per_bounty
+	scaling_x += max_combo_gardens_hit * bundle_x_all_per_max_combo_garden
+	scaling_x += active_fruits * bundle_x_all_per_active_fruit
+	scaling_x += total_rerolls_this_run * bundle_x_all_per_reroll
+	scaling_x += get_distinct_sets_touched() * bundle_x_all_per_set_touched
+	if tiles_per_sec > 0.0:
+		scaling_x += tiles_per_sec * bundle_x_all_per_tile_per_sec
+	mult *= scaling_x
+
+	# Bucket 3: True Multiplicative Capstones (Static Legendaries, Death Defied, Fasting / Diamond Dave)
+	mult *= bundle_x_mult
+	mult *= get_death_defied_growth_multiplier()
+	if consecutive_no_spend_visits > 0:
+		if fasting_unlocked:
+			mult *= 2.0
+		if diamond_dave_unlocked:
+			mult *= pow(2.0, consecutive_no_spend_visits)
+
+	return mult
+
+
+func get_owned_piece_count_for_branch(branch: int) -> int:
+	if branch == PulpBundleData.BundleBranch.NONE:
+		return 0
+	var distinct_pieces: Dictionary = {}
+	for b: PulpBundleData in pulp_bundle_history:
+		if b.branch == branch:
+			distinct_pieces[b.id] = true
+	return distinct_pieces.size()
+
+
+func check_set_awakening(branch: int) -> void:
+	if branch == PulpBundleData.BundleBranch.NONE or awakened_sets.has(branch):
+		return
+	if get_owned_piece_count_for_branch(branch) >= 3:
+		awakened_sets[branch] = true
+		var info: Dictionary = SET_AWAKENING_INFO.get(branch, {"title": "SET AWAKENED!", "desc": ""})
+		set_awakened.emit(branch, info.title, info.desc)
+
+
+
+
+func get_claims_per_visit() -> int:
+	return 1 + bundle_extra_claims_per_visit
+
+func get_free_rerolls_per_visit() -> int:
+	# Drop Larry's old bonus free roll (change `1` to `0 if is_larry_class() else 1` if Larry shouldn't even get the initial free reveal)
+	var free_rolls: int = 1 + bundle_free_rerolls
+	if is_tier_active(3):
+		free_rolls -= 1
+	return maxi(0, free_rolls)

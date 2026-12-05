@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://2jt1p7h5l7mc"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_evkpf"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_3cgie"]
+
+[resource]
+script = ExtResource("2_3cgie")
+id = &"auto_feed"
+display_name = "Auto-Feed"
+description = "Gain 1 ESP lvl start of each garden"
+tier = 2
+unique_per_run = true
+required_upgrades = {
+"Elephant Sized Portions": 1
+}
+exclude_larry = true
+per_garden_upgrade_key = "Elephant Sized Portions"

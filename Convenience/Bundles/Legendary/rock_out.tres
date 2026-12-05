@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cwjirry5yflc4"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_xcbpk"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_5dnk4"]
+
+[resource]
+script = ExtResource("2_5dnk4")
+id = &"rock_out"
+display_name = "Rock Out"
+description = "-100% rocks, gain 1 L/planned rock"
+tier = 2
+unique_per_run = true
+rock_removal_percent = 1.0
+grants_rock_out_payout = true

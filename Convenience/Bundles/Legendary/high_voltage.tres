@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://c2svl6prg0ydq"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_q5qjc"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_whb2y"]
+
+[resource]
+script = ExtResource("2_whb2y")
+id = &"high_voltage"
+display_name = "High Voltage"
+description = "x2.0GPS + 20% movement speed"
+tier = 2
+unique_per_run = true
+x_gps_mult = 2.0
+speed_multiplier_bonus = 0.8

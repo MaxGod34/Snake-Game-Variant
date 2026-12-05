@@ -13,9 +13,8 @@ var active_tween: Tween = null
 
 func _ready():
 	fill_sprite.modulate = fill_color
-	var gardener_level = GameManager.patient_gardener_level
-	if gardener_level > 0:
-		time_left_to_ripen = GameManager.patient_gardener_data[gardener_level]["time"]
+	var pg_rules = GameManager.get_upgrade_rules("Patient Gardener")
+	time_left_to_ripen = pg_rules.get_value_at_level(GameManager.patient_gardener_level, 10.0) if pg_rules else 10.0
 	if GameManager.masters_blueprint_unlocked:
 		fill_sprite.modulate = Color("FFC200")
 

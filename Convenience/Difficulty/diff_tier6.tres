@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_eipoi")
 display_name = "Purple Stuff"
-description = "Rerolls Scale Faster"
+description = "Commons Appear More Often"
 icon_path = "res://Assets/PNGs/Dice/snake_dice_128_dice_6.png"
 tier = 6
 start_slots = 0

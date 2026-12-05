@@ -2,6 +2,7 @@ class_name PulpStandPool
 extends RefCounted
 
 const BUNDLE_DIR := "res://Convenience/Bundles/"
+const CURSE_UNLOCK_TIER: int = -1
 
 var bundles_by_tier: Dictionary = {
 	PulpBundleData.Tier.COMMON: [],
@@ -10,13 +11,20 @@ var bundles_by_tier: Dictionary = {
 	PulpBundleData.Tier.CURSE: [],
 }
 
-## Tune these weights as you playtest (e.g., 58% Common, 26% Rare, 4% Legendary, 12% Curse)
+## Tune these weights as you playtest (e.g., 66.0% Common, 29.5% Rare, 4.5% Legendary)
 var tier_weights: Dictionary = {
-	PulpBundleData.Tier.COMMON: 58.0,
-	PulpBundleData.Tier.RARE: 26.0,
-	PulpBundleData.Tier.LEGENDARY: 4.0,
-	PulpBundleData.Tier.CURSE: 12.0,
+	PulpBundleData.Tier.COMMON: 66.0,
+	PulpBundleData.Tier.RARE: 29.5,
+	PulpBundleData.Tier.LEGENDARY: 4.5,
 }
+
+
+const SET_GRAVITY_WEIGHTS: Dictionary = {
+	0: 1.0,
+	1: 2.0, # Own 1/3 of a set -> remaining pieces weigh 2x within their tier
+	2: 4.0, # Own 2/3 of a set -> final piece weighs 4x within its tier
+}
+
 
 func load_all_bundles() -> void:
 	for tier in bundles_by_tier:
@@ -64,37 +72,57 @@ func roll_bundle(run_state: Object, exclude_id: StringName = &"") -> PulpBundleD
 		result = _roll_internal(run_state, &"")
 	return result
 
+
+func _get_effective_tier_weight(tier: int, run_state: Object) -> float:
+	var base: float = tier_weights.get(tier, 0.0)
+	var clover_lvl: int = run_state.four_leaf_clover_level
+	match tier:
+		PulpBundleData.Tier.COMMON:
+			return maxf(15.0, base - (5.0 * clover_lvl)) * run_state.get_common_tier_weight_multiplier()
+		PulpBundleData.Tier.RARE:
+			return base + (3.0 * clover_lvl)
+		PulpBundleData.Tier.LEGENDARY:
+			return base + (2.0 * clover_lvl)
+		_:
+			return base
+
 func _roll_internal(run_state: Object, exclude_id: StringName) -> PulpBundleData:
 	var valid_by_tier: Dictionary = {}
+	var effective_weights: Dictionary = {}
 	var total_weight := 0.0
 
 	for tier in tier_weights:
-		## KEEP CURSES IN TIER 4 BUDDY
-		if tier == PulpBundleData.Tier.CURSE and not run_state.is_tier_active(4):
-			continue
-		## QUIT USING THE BRIGHT COMMENTS ASSHOLE!
+		if tier == PulpBundleData.Tier.CURSE:
+			if CURSE_UNLOCK_TIER < 0 or not run_state.is_tier_active(CURSE_UNLOCK_TIER):
+				continue
+
 		var eligible: Array[PulpBundleData] = []
 		for bundle: PulpBundleData in bundles_by_tier[tier]:
-			if not GameManager.is_bundle_eligible(bundle):
+			if not run_state.is_bundle_eligible(bundle):
 				continue
 			if (exclude_id == &"" or bundle.id != exclude_id) and is_eligible(bundle, run_state):
 				eligible.append(bundle)
+
 		if not eligible.is_empty():
-			valid_by_tier[tier] = eligible
-			total_weight += tier_weights[tier]
-	# have you lost height? you look short asf shawty
+			var w := _get_effective_tier_weight(tier, run_state)
+			if w > 0.0:
+				valid_by_tier[tier] = eligible
+				effective_weights[tier] = w
+				total_weight += w
+
 	if total_weight <= 0.0:
 		return null
 
 	var roll := randf() * total_weight
 	var cursor := 0.0
 	for tier in valid_by_tier:
-		cursor += tier_weights[tier]
+		cursor += effective_weights[tier]
 		if roll <= cursor:
 			var pool: Array[PulpBundleData] = valid_by_tier[tier]
-			return pool[randi() % pool.size()]
+			return _pick_weighted_bundle(pool, run_state)
 
 	return null
+
 
 func is_eligible(bundle: PulpBundleData, run_state: Object) -> bool:
 	if bundle.exclude_larry and run_state.is_larry_class():
@@ -115,7 +143,8 @@ func is_eligible(bundle: PulpBundleData, run_state: Object) -> bool:
 				break
 		if not has_unowned:
 			return false
-
+	
+	
 	for upg_key in bundle.upgrade_deltas:
 		if bundle.upgrade_deltas[upg_key] > 0 and upg_key in GameManager.ACTIVE_ABILITIES:
 			if not run_state.can_receive_active_ability(upg_key):
@@ -134,7 +163,7 @@ func is_eligible(bundle: PulpBundleData, run_state: Object) -> bool:
 		PulpBundleData.SpecialEffect.GO_BACK_GARDEN:
 			if run_state.current_garden <= 1:
 				return false
-		PulpBundleData.SpecialEffect.DOUBLE_JUICE:
+		PulpBundleData.SpecialEffect.DOUBLE_JUICE_CAPPED:
 			if run_state.juice <= 0:
 				return false
 
@@ -151,3 +180,28 @@ func is_eligible(bundle: PulpBundleData, run_state: Object) -> bool:
 			return false
 
 	return true
+
+func _pick_weighted_bundle(pool: Array[PulpBundleData], run_state: Object) -> PulpBundleData:
+	var total_w: float = 0.0
+	var weights: Array[float] = []
+	weights.resize(pool.size())
+
+	for i in range(pool.size()):
+		var b: PulpBundleData = pool[i]
+		var w: float = 1.0
+		if b.branch != PulpBundleData.BundleBranch.NONE:
+			var owned_in_set: int = run_state.get_owned_piece_count_for_branch(b.branch)
+			w = SET_GRAVITY_WEIGHTS.get(owned_in_set, 1.0)
+		weights[i] = w
+		total_w += w
+
+	if total_w <= 0.0:
+		return pool[randi() % pool.size()]
+
+	var roll: float = randf() * total_w
+	var cursor: float = 0.0
+	for i in range(pool.size()):
+		cursor += weights[i]
+		if roll <= cursor:
+			return pool[i]
+	return pool.back()

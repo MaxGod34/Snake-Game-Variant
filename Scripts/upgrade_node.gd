@@ -17,6 +17,7 @@ func _ready():
 func update_display(p_upgrade_key: String, current_level: int, max_level: int, is_unlocked: bool, theme_color: Color, accent_color: Color, theme_name: String = "Default"):
 	self.upgrade_key = p_upgrade_key
 	$IndicatorContainer.visible = true
+	
 
 	# We now create a unique StyleBox for each of the button's states.
 
@@ -33,15 +34,15 @@ func update_display(p_upgrade_key: String, current_level: int, max_level: int, i
 		# Create the cool "frosty" look for the Pulp-sicle Stand.
 		style_normal.bg_color = Color(0.9, 0.9, 1.0, 0.1) # A faint, icy blue
 		style_normal.border_color = theme_color # The rarity color (Gray, Blue, or Gold)
-		style_normal.corner_radius_top_left = 16
-		style_normal.corner_radius_top_right = 16
-		style_normal.corner_radius_bottom_left = 16
-		style_normal.corner_radius_bottom_right = 16
+		style_normal.corner_radius_top_left = 4
+		style_normal.corner_radius_top_right = 4
+		style_normal.corner_radius_bottom_left = 4
+		style_normal.corner_radius_bottom_right = 4
 		style_normal.bg_color = Color(0, 0, 0, 0.4)
-		style_normal.border_width_top = 16
-		style_normal.border_width_bottom = 16
-		style_normal.border_width_left = 16
-		style_normal.border_width_right = 16
+		style_normal.border_width_top = 8
+		style_normal.border_width_bottom = 8
+		style_normal.border_width_left = 8
+		style_normal.border_width_right = 8
 	else:
 		if current_level >= max_level:
 			style_normal.border_color = theme_color # A solid gold/accent border when maxed
@@ -69,29 +70,45 @@ func update_display(p_upgrade_key: String, current_level: int, max_level: int, i
 
 	
 	# --- Update Level Indicators ---
-	var indicator_container = $IndicatorContainer
-	for child in indicator_container.get_children():
-		child.queue_free()
-		
-	for i in range(1, max_level + 1):
-		var block = ColorRect.new()
-		block.custom_minimum_size = Vector2(4, 4)
-		# We now use the theme color for the "empty" blocks.
-		block.color = Color.GOLD if i <= current_level else accent_color.darkened(0.5)
-		block.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		block.anchor_left = 0.0
-		block.anchor_top = 1.0
-		block.anchor_right = 1.0
-		block.anchor_bottom = 1.0
-		indicator_container.add_child(block)
-			
-	# Dim the entire node if the prerequisites aren't met
-	if not is_unlocked:
-		modulate = Color(0.5, 0.5, 0.5)
-		disabled = true
+	var indicator_container := get_node_or_null("IndicatorContainer")
+	var level_label := _get_or_create_level_label()
+	var is_infinite: bool = (max_level >= 999)
+
+	if is_instance_valid(indicator_container):
+		indicator_container.visible = not is_infinite
+		for child in indicator_container.get_children():
+			indicator_container.remove_child(child)
+			child.queue_free()
+
+	if is_infinite:
+		level_label.visible = true
+		level_label.text = "Lv.%d" % current_level
+		level_label.add_theme_color_override(
+			"font_color",
+			accent_color if current_level > 0 else Color(0.75, 0.75, 0.75, 0.85)
+		)
 	else:
-		modulate = Color.WHITE
-		disabled = (current_level >= max_level)
+		level_label.visible = false
+		if is_instance_valid(indicator_container):
+			for i in range(max_level):
+				var block = ColorRect.new()
+				block.custom_minimum_size = Vector2(4, 4)
+				# We now use the theme color for the "empty" blocks.
+				block.color = Color.GOLD if i <= current_level else accent_color.darkened(0.5)
+				block.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				block.anchor_left = 0.0
+				block.anchor_top = 1.0
+				block.anchor_right = 1.0
+				block.anchor_bottom = 1.0
+				indicator_container.add_child(block)
+				
+		# Dim the entire node if the prerequisites aren't met
+		if not is_unlocked:
+			modulate = Color(0.5, 0.5, 0.5)
+			disabled = true
+		else:
+			modulate = Color.WHITE
+			disabled = (current_level >= max_level)
 
 func display_pulp_item(icon_tex: Texture2D, main_color: Color, _accent_color: Color, _style_name: String = "Frosty"):
 	icon = icon_tex
@@ -115,7 +132,9 @@ func display_pulp_item(icon_tex: Texture2D, main_color: Color, _accent_color: Co
 	# while Claimed items still dim via node.modulate = Color.GRAY
 	var style_disabled = style_normal.duplicate()
 	style_disabled.border_color = main_color.darkened(0.25)
-
+	var level_label := get_node_or_null("LevelLabel") as Label
+	if is_instance_valid(level_label):
+		level_label.visible = false
 	add_theme_stylebox_override("normal", style_normal)
 	add_theme_stylebox_override("hover", style_hovered)
 	add_theme_stylebox_override("focus", style_hovered)
@@ -160,3 +179,23 @@ func display_class_node(icon_tex: Texture2D, is_unlocked: bool, is_selected: boo
 
 	disabled = not is_unlocked
 	modulate = Color.WHITE if is_unlocked else Color.DARK_GRAY
+
+
+func _get_or_create_level_label() -> Label:
+	var lbl := get_node_or_null("LevelLabel") as Label
+	if lbl != null:
+		return lbl
+
+	lbl = Label.new()
+	lbl.name = "LevelLabel"
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	lbl.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 4)
+	lbl.add_theme_font_override("font", preload("res://Assets/Fonts/easvhs.ttf"))
+	lbl.add_theme_font_size_override("font_size", 16)
+	lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	lbl.add_theme_constant_override("outline_size", 4)
+	lbl.custom_minimum_size = Vector2(0, 48)
+	add_child(lbl)
+	return lbl

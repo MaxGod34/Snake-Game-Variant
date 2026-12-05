@@ -4,9 +4,11 @@
 [ext_resource type="FontFile" uid="uid://cha75a3r45es6" path="res://Assets/Fonts/easvhs.ttf" id="2_fkyj3"]
 [ext_resource type="Script" uid="uid://colf33pfeqrbf" path="res://Scripts/player_banner.gd" id="2_s6con"]
 [ext_resource type="Texture2D" uid="uid://biarqt0bk0h8f" path="res://Assets/ClassIcons/GlutsClassIcon.png" id="3_i4xlm"]
-[ext_resource type="Texture2D" uid="uid://bss143c0o8jtj" path="res://Assets/Templates/basic_square_with_border.png" id="3_s6con"]
-[ext_resource type="Texture2D" uid="uid://ds4o12rm0f8qv" path="res://Assets/JuiceIcon.png" id="6_i4xlm"]
-[ext_resource type="Texture2D" uid="uid://caeckwq0ybiql" path="res://Assets/PulpIconv2.png" id="7_k0rpk"]
+[ext_resource type="Theme" uid="uid://dnreteqonpfva" path="res://Scenes/UI/settings_button_style.tres" id="3_k0rpk"]
+[ext_resource type="StyleBox" uid="uid://cwah74vudbgfi" path="res://Scenes/UI/settings_panel_stylebox.tres" id="3_od12b"]
+[ext_resource type="Texture2D" uid="uid://8xqosxok5u4b" path="res://Assets/Icons/gearicon.png" id="4_od12b"]
+[ext_resource type="Texture2D" uid="uid://c6w1o6h64vmci" path="res://Assets/PNGs/RotatingItemIcons/juice_box_icon.png" id="5_e4hx5"]
+[ext_resource type="Texture2D" uid="uid://7hts3u72f56" path="res://Assets/Icons/infoicon.png" id="5_k0rpk"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_e4hx5"]
 texture = ExtResource("1_e4hx5")
@@ -17,47 +19,43 @@ modulate_color = Color(0, 0.109804, 0.129412, 0.811765)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e4hx5"]
 bg_color = Color(0, 0, 0, 1)
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_32yff"]
-texture = ExtResource("3_s6con")
-axis_stretch_horizontal = 1
-axis_stretch_vertical = 2
-modulate_color = Color(0.94902, 0.972549, 0, 1)
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_g6miv"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g6miv"]
 border_width_right = 8
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_k0rpk"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3htvw"]
-
 [node name="PlayerBanner" type="PanelContainer" unique_id=404467815]
-anchors_preset = 2
+custom_minimum_size = Vector2(1280, 0)
+anchors_preset = 7
+anchor_left = 0.5
 anchor_top = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -192.0
-offset_right = 1284.0
+offset_left = -457.5
+offset_top = -160.0
+offset_right = 457.5
+grow_horizontal = 2
 grow_vertical = 0
-size_flags_horizontal = 0
-size_flags_vertical = 4
+size_flags_horizontal = 4
 theme_override_styles/panel = SubResource("StyleBoxTexture_e4hx5")
 script = ExtResource("2_s6con")
 
 [node name="HBoxMain" type="HBoxContainer" parent="." unique_id=525390184]
 custom_minimum_size = Vector2(832, 0)
 layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 4
-theme_override_constants/separation = 32
+theme_override_constants/separation = 0
+alignment = 2
 
 [node name="ProfileFrame" type="Panel" parent="HBoxMain" unique_id=2115544013]
-custom_minimum_size = Vector2(192, 192)
+custom_minimum_size = Vector2(160, 160)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_e4hx5")
 
 [node name="ProfilePicture" type="TextureRect" parent="HBoxMain/ProfileFrame" unique_id=26397264]
-custom_minimum_size = Vector2(160, 160)
+custom_minimum_size = Vector2(128, 128)
+custom_maximum_size = Vector2(128, 128)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -72,64 +70,21 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("3_i4xlm")
 
+[node name="VSeparator" type="VSeparator" parent="HBoxMain" unique_id=728689811]
+layout_mode = 2
+theme_override_constants/separation = 64
+theme_override_styles/separator = SubResource("StyleBoxEmpty_g6miv")
+
 [node name="StatsVbox" type="VBoxContainer" parent="HBoxMain" unique_id=1672031507]
 custom_minimum_size = Vector2(416, 0)
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 4
 size_flags_vertical = 4
 theme_override_constants/separation = 0
 alignment = 2
 
-[node name="NameLevelRow" type="HBoxContainer" parent="HBoxMain/StatsVbox" unique_id=28252914]
-layout_mode = 2
-
-[node name="PlayerNameLabel" type="Label" parent="HBoxMain/StatsVbox/NameLevelRow" unique_id=359599851]
-custom_minimum_size = Vector2(256, 35)
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0.937255, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 6
-theme_override_constants/shadow_outline_size = 6
-theme_override_fonts/font = ExtResource("2_fkyj3")
-theme_override_font_sizes/font_size = 28
-text = "Skunk McGee"
-vertical_alignment = 1
-
-[node name="LevelLabel" type="Label" parent="HBoxMain/StatsVbox/NameLevelRow" unique_id=2143812653]
-custom_minimum_size = Vector2(160, 35)
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0.972549, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 6
-theme_override_constants/shadow_outline_size = 6
-theme_override_fonts/font = ExtResource("2_fkyj3")
-theme_override_font_sizes/font_size = 28
-text = "Lvl 29"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="XPProgressBar" type="ProgressBar" parent="HBoxMain/StatsVbox" unique_id=886861161]
-custom_minimum_size = Vector2(416, 32)
-layout_mode = 2
-size_flags_horizontal = 0
-theme_override_styles/fill = SubResource("StyleBoxTexture_32yff")
-step = 0.067
-value = 100.0
-show_percentage = false
-
-[node name="HSeparator2" type="HSeparator" parent="HBoxMain/StatsVbox" unique_id=763742391]
-layout_mode = 2
-theme_override_constants/separation = 12
-theme_override_styles/separator = SubResource("StyleBoxFlat_g6miv")
-
 [node name="ScoreRow" type="Control" parent="HBoxMain/StatsVbox" unique_id=376098058]
-custom_minimum_size = Vector2(128, 48)
+custom_minimum_size = Vector2(480, 48)
 layout_mode = 2
 size_flags_vertical = 4
 layout_direction = 2
@@ -148,7 +103,7 @@ theme_override_constants/separation = 0
 alignment = 1
 
 [node name="ScoreLabel" type="Label" parent="HBoxMain/StatsVbox/ScoreRow/ScoreHBox" unique_id=75587686]
-custom_minimum_size = Vector2(192, 48)
+custom_minimum_size = Vector2(480, 48)
 layout_mode = 2
 size_flags_horizontal = 2
 theme_override_colors/font_color = Color(0.94902, 0.972549, 0, 1)
@@ -159,49 +114,31 @@ theme_override_constants/shadow_offset_y = 4
 theme_override_constants/outline_size = 12
 theme_override_constants/shadow_outline_size = 6
 theme_override_fonts/font = ExtResource("2_fkyj3")
-theme_override_font_sizes/font_size = 28
-text = "Score: 12 / 1200"
+theme_override_font_sizes/font_size = 42
+text = "Score: 11999 / 20000"
 vertical_alignment = 2
 
-[node name="UpgradePromptLabel" type="Label" parent="HBoxMain/StatsVbox/ScoreRow/ScoreHBox" unique_id=764130415]
-custom_minimum_size = Vector2(0, 48)
+[node name="HSeparator2" type="HSeparator" parent="HBoxMain/StatsVbox" unique_id=763742391]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94902, 0.972549, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 16
-theme_override_constants/shadow_outline_size = 6
-theme_override_fonts/font = ExtResource("2_fkyj3")
-theme_override_font_sizes/font_size = 24
-text = "[SPACE] to Shop"
-horizontal_alignment = 1
-vertical_alignment = 2
-
-[node name="HSeparator3" type="HSeparator" parent="HBoxMain/StatsVbox" unique_id=741918284]
-layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 theme_override_styles/separator = SubResource("StyleBoxFlat_g6miv")
 
-[node name="CurrencyVbox" type="VBoxContainer" parent="HBoxMain" unique_id=1565888078]
+[node name="HBoxJuice" type="HBoxContainer" parent="HBoxMain/StatsVbox" unique_id=1183627437]
+custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 16
-alignment = 2
+alignment = 1
 
-[node name="HBoxJuice" type="HBoxContainer" parent="HBoxMain/CurrencyVbox" unique_id=1183627437]
+[node name="JuiceIcon" type="TextureRect" parent="HBoxMain/StatsVbox/HBoxJuice" unique_id=174621854]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="JuiceIcon" type="TextureRect" parent="HBoxMain/CurrencyVbox/HBoxJuice" unique_id=174621854]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-size_flags_vertical = 4
-texture = ExtResource("6_i4xlm")
+texture = ExtResource("5_e4hx5")
 expand_mode = 1
+flip_h = true
 
-[node name="JuiceLabel" type="Label" parent="HBoxMain/CurrencyVbox/HBoxJuice" unique_id=970185467]
-custom_minimum_size = Vector2(192, 48)
+[node name="JuiceLabel" type="Label" parent="HBoxMain/StatsVbox/HBoxJuice" unique_id=970185467]
+custom_minimum_size = Vector2(320, 48)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0, 0, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
@@ -209,43 +146,38 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 9
 theme_override_constants/shadow_outline_size = 12
 theme_override_fonts/font = ExtResource("2_fkyj3")
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 text = "99999 L"
 vertical_alignment = 2
 
-[node name="HBoxPulp" type="HBoxContainer" parent="HBoxMain/CurrencyVbox" unique_id=287553656]
+[node name="BtnPanel" type="PanelContainer" parent="HBoxMain" unique_id=65416081]
+custom_minimum_size = Vector2(224, 0)
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_styles/panel = ExtResource("3_od12b")
 
-[node name="PulpIcon" type="TextureRect" parent="HBoxMain/CurrencyVbox/HBoxPulp" unique_id=1787713840]
+[node name="ButtonHbox" type="HBoxContainer" parent="HBoxMain/BtnPanel" unique_id=958773813]
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="SettingsButton" type="Button" parent="HBoxMain/BtnPanel/ButtonHbox" unique_id=923117060]
 custom_minimum_size = Vector2(48, 48)
+custom_maximum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-texture = ExtResource("7_k0rpk")
-expand_mode = 1
+theme = ExtResource("3_k0rpk")
+icon = ExtResource("4_od12b")
+icon_alignment = 1
+expand_icon = true
 
-[node name="PulpLabel" type="Label" parent="HBoxMain/CurrencyVbox/HBoxPulp" unique_id=60047894]
-custom_minimum_size = Vector2(192, 48)
+[node name="InformationButton" type="Button" parent="HBoxMain/BtnPanel/ButtonHbox" unique_id=562073507]
+custom_minimum_size = Vector2(48, 48)
+custom_maximum_size = Vector2(48, 48)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.972549, 0.90588236, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 1
-theme_override_constants/outline_size = 12
-theme_override_constants/shadow_outline_size = 12
-theme_override_fonts/font = ExtResource("2_fkyj3")
-theme_override_font_sizes/font_size = 32
-text = "98772 mg"
-vertical_alignment = 2
-
-[node name="HSeparator3" type="HSeparator" parent="HBoxMain/CurrencyVbox" unique_id=1333999220]
-layout_mode = 2
-theme_override_constants/separation = 16
-theme_override_styles/separator = SubResource("StyleBoxEmpty_k0rpk")
-
-[node name="VSeparator" type="VSeparator" parent="HBoxMain" unique_id=1714184012]
-layout_mode = 2
-theme_override_constants/separation = 16
-theme_override_styles/separator = SubResource("StyleBoxEmpty_3htvw")
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme = ExtResource("3_k0rpk")
+icon = ExtResource("5_k0rpk")
+icon_alignment = 1
+expand_icon = true

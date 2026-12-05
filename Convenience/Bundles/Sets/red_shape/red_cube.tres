@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://bb2v0gdlpebj0"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_61qru"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_w57d8"]
+
+[resource]
+script = ExtResource("2_w57d8")
+id = &"red_cube"
+display_name = "Red Cube"
+description = "x1.75  Fruit Reward"
+tier = 1
+branch = 9
+unique_per_run = true
+x_fruit_reward_mult = 1.75

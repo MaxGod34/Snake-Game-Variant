@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://bgfpr7enjolti"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_3ny18"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_q7hlh"]
+
+[resource]
+script = ExtResource("2_q7hlh")
+id = &"supply_influx"
+display_name = "Supply Influx"
+description = "X1.0 ALL growth; gains +0.2X every GoldenFruit"
+tier = 1
+unique_per_run = true
+x_all_per_golden_eaten = 0.2

@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://sgqsxt4choq5"]
+[gd_scene format=3 uid="uid://sgqsxt4choq5"]
 
 [ext_resource type="Script" uid="uid://7spvg3ukfoys" path="res://Scripts/scene_transition.gd" id="1_vin40"]
 [ext_resource type="Texture2D" uid="uid://bx3jyj02lw1sa" path="res://Assets/Templates/snake_lime.png" id="2_vin40"]
@@ -11,18 +11,14 @@ texture_region_size = Vector2i(32, 32)
 
 [sub_resource type="TileSet" id="TileSet_sd3nk"]
 tile_size = Vector2i(32, 32)
+occlusion_layer_0/light_mask = 1
 sources/0 = SubResource("TileSetAtlasSource_8sxkv")
 
-[node name="SceneTransition" type="CanvasLayer"]
+[node name="SceneTransition" type="CanvasLayer" unique_id=1675650199]
 layer = 10
 script = ExtResource("1_vin40")
 
-[node name="TileMap" type="TileMap" parent="."]
-tile_set = SubResource("TileSet_sd3nk")
-format = 2
-layer_0/z_index = 10
-
-[node name="InputBlocker" type="ColorRect" parent="."]
+[node name="InputBlocker" type="ColorRect" parent="." unique_id=1287746155]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
@@ -30,3 +26,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(1, 1, 1, 0)
+
+[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1358157424]
+use_parent_material = true
+tile_set = SubResource("TileSet_sd3nk")
+rendering_quadrant_size = 5

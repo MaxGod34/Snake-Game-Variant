@@ -17,16 +17,11 @@ func _ready():
 
 func get_icon_for_ability(ability_key: String) -> Texture2D:
 	match ability_key:
-		"Autotomy": return preload("res://Assets/PNGs/UpgradeIcons/AutotomyIcon.png")
 		"Banana Bounty": return preload("res://Assets/PNGs/UpgradeIcons/BananaBountyIcon.png")
-		"Blink": return preload("res://Assets/PNGs/UpgradeIcons/BlinkIcon.png")
 		"Burrow": return preload("res://Assets/PNGs/UpgradeIcons/BurrowIcon.png")
-		"Garden Weaver": return preload("res://Assets/PNGs/UpgradeIcons/GardenWeaverIcon.png")
 		"Lasso Larry": return preload("res://Assets/PNGs/UpgradeIcons/LassoLarryIcon.png")
-		"Meditate": return preload("res://Assets/PNGs/UpgradeIcons/MeditateIcon.png")
 		"Mulligan Munchie": return preload("res://Assets/PNGs/UpgradeIcons/MulliganMunchieIcon.png")
 		"Phase Shift": return preload("res://Assets/PNGs/UpgradeIcons/PhaseShiftIcon.png")
-		"Pocket Garden": return preload("res://Assets/PNGs/UpgradeIcons/PocketGardenIcon.png")
 		"Tenderizer": return preload("res://Assets/PNGs/UpgradeIcons/TenderizerIcon.png")
 		"Zenith": return preload("res://Assets/PNGs/UpgradeIcons/ZenithIcon.png")
 		_: return preload("res://Assets/Templates/snake_fill.png")

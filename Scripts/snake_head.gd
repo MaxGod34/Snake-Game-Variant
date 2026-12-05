@@ -27,9 +27,8 @@ var juke_and_jive_is_active: bool = false
 @onready var juke_timer: Timer = $JukeTimer
 @onready var juke_duration_timer: Timer = $JukeDurationTimer
 @onready var phase_timer: Timer = $PhaseTimer
-@onready var meditate_timer: Timer = $MeditateTimer
 @onready var afterburner_timer: Timer = $AfterburnerTimer
-@onready var autotomy_timer: Timer = $AutotomyTimer 
+
 #------Overdrive--------
 @onready var overdrive_particles = $OverdriveParticles
 var is_overdrive_active = false
@@ -47,8 +46,6 @@ func _ready():
 	juke_timer.timeout.connect(_on_juke_timer_timeout)
 	juke_duration_timer.timeout.connect(_on_juke_duration_timer_timeout)
 	phase_timer.timeout.connect(_on_phase_timer_timeout)
-	meditate_timer.timeout.connect(_on_meditate_timer_timeout)
-	autotomy_timer.timeout.connect(_on_autotomy_timer_timeout)
 	temp_speed_boost_timer.timeout.connect(_on_temp_speed_boost_timer_timeout)
 
 func _process(_delta):
@@ -135,29 +132,42 @@ func on_move_timer_timeout():
 	var next_position = global_position + (current_direction * tile_size)
 
 	# --- Collision Checks ---
+	# --- Self-Collision Check (Auto-Trigger Phase Shift) ---
 	if not GameManager.is_phasing and not juke_and_jive_is_active and main.is_position_occupied(next_position):
-		emit_signal("hit_self")
-		return
-	
-	if main.is_position_out_of_bounds(next_position):
-		if GameManager.fold_space_unlocked:
-			var grid_pos = (next_position - main.tile_offset) / main.tile_size
-			if grid_pos.x < 0: grid_pos.x = main.grid_width - 1
-			if grid_pos.x >= main.grid_width: grid_pos.x = 0
-			if grid_pos.y < 0: grid_pos.y = main.grid_height - 1
-			if grid_pos.y >= main.grid_height: grid_pos.y = 0
-			next_position = (grid_pos * tile_size) + main.tile_offset
-		
-		elif GameManager.burrow_is_active:
-			var grid_pos = (next_position - main.tile_offset) / main.tile_size
-			if grid_pos.x < 0: grid_pos.x = main.grid_width - 1
-			if grid_pos.x >= main.grid_width: grid_pos.x = 0
-			if grid_pos.y < 0: grid_pos.y = main.grid_height - 1
-			if grid_pos.y >= main.grid_height: grid_pos.y = 0
-			next_position = (grid_pos * tile_size) + main.tile_offset
-			GameManager.burrow_is_active = false
+		var phase_data = GameManager.ability_charges.get("Phase Shift")
+		if phase_data and phase_data.current > 0:
+			phase_data.current -= 1
+			GameManager.abilities_used_this_garden += 1
+			if GameManager.bundle_juice_per_ability > 0:
+				GameManager.add_juice(GameManager.bundle_juice_per_ability)
+			activate_phase_shift(2.0)
 			main.update_hud()
-			reset_head_color()
+		else:
+			emit_signal("hit_self")
+			return
+
+	# --- Wall Check (Fold Space or Auto-Trigger Burrow) ---
+	if main.is_position_out_of_bounds(next_position):
+		var burrow_data = GameManager.ability_charges.get("Burrow")
+		var can_burrow: bool = GameManager.burrow_is_active or (burrow_data != null and burrow_data.current > 0)
+		if GameManager.fold_space_unlocked or can_burrow:
+			var grid_pos = (next_position - main.tile_offset) / main.tile_size
+			if grid_pos.x < 0: grid_pos.x = main.grid_width - 1
+			if grid_pos.x >= main.grid_width: grid_pos.x = 0
+			if grid_pos.y < 0: grid_pos.y = main.grid_height - 1
+			if grid_pos.y >= main.grid_height: grid_pos.y = 0
+			next_position = (grid_pos * tile_size) + main.tile_offset
+
+			if not GameManager.fold_space_unlocked:
+				if GameManager.burrow_is_active:
+					GameManager.burrow_is_active = false
+				else:
+					burrow_data.current -= 1
+					GameManager.abilities_used_this_garden += 1
+					if GameManager.bundle_juice_per_ability > 0:
+						GameManager.add_juice(GameManager.bundle_juice_per_ability)
+				main.update_hud()
+				reset_head_color()
 		else:
 			emit_signal("hit_self")
 			return
@@ -191,29 +201,18 @@ func _on_head_area_area_entered(area):
 		
 		# Check all invulnerability states
 		if not GameManager.is_phasing and not juke_and_jive_is_active:
-			if GameManager.autotomy_is_active:
-				main.perform_autotomy(area)
-				GameManager.autotomy_is_active = false
-				GameManager.autotomy_used_this_garden = true
-				$AutotomyTimer.stop()
-				reset_head_color()
-			else:
-				emit_signal("hit_self")
-				return
+			emit_signal("hit_self")
+			return
 	if area.is_in_group("dividing_walls"):
 		emit_signal("hit_self")
 		return
 	if area is Rock:
-		if GameManager.rockmuncher_unlocked or GameManager.geode_cracker_unlocked:
+		if GameManager.stone_blood_unlocked:
 			main.destroy_obstacle(area)
-			if GameManager.rockmuncher_unlocked:
-				main.grow_snake(2)
-			if GameManager.geode_cracker_unlocked:
-				GameManager.juice += 1
-				GameManager.total_juice_earned_this_run += 1
-				main.update_hud()
+			#if GameManager.rockmuncher_unlocked:
+				#main.update_combo_meter(false)
+			main.update_hud()
 			return
-		
 
 		var tenderizer_data = GameManager.ability_charges.get("Tenderizer")
 		if tenderizer_data and tenderizer_data.current > 0:
@@ -224,17 +223,6 @@ func _on_head_area_area_entered(area):
 			emit_signal("hit_self")
 		return
 
-
-func activate_meditate():
-	move_timer.stop()
-	var duration = 3.0
-	$MeditateTimer.wait_time = duration
-	$MeditateTimer.start()
-
-
-func activate_autotomy():
-	GameManager.autotomy_is_active = true
-	$AutotomyTimer.start(2.0)
 
 
 func activate_phase_shift(duration: float):
@@ -310,6 +298,8 @@ func handle_juke_and_jive():
 		juke_and_jive_is_active = true
 		juke_duration_timer.start(move_speed * 5)
 		main.report_juke_and_jive_success()
+		if not main.combo_timer.is_stopped():
+			main.combo_timer.start(main.combo_timer.time_left + 1.5)
 		get_node("FillSprite").modulate = Color.DEEP_SKY_BLUE
 		juke_timer.stop()
 		juke_inputs = 0
@@ -326,23 +316,13 @@ func _on_phase_timer_timeout():
 	GameManager.is_phasing = false
 
 
-func _on_meditate_timer_timeout():
-	move_timer.start()
-
-
-func _on_autotomy_timer_timeout():
-	GameManager.autotomy_is_active = false
 
 # helper function to safely reset the head color
 func reset_head_color():
-	
 	if GameManager.masters_blueprint_unlocked:
 		fill_sprite.modulate = Color("AFEEEE") # The blueprint glow color
 		return
 	
-	
-	if GameManager.autotomy_is_active:
-		fill_sprite.modulate = Color.ORANGE_RED
 	elif juke_and_jive_is_active:
 		fill_sprite.modulate = Color.DEEP_SKY_BLUE
 	elif GameManager.is_phasing:
@@ -352,10 +332,8 @@ func reset_head_color():
 	elif GameManager.is_zenith_active:
 		fill_sprite.modulate = Color.MAGENTA
 	else:
-		# If no other state is active, use the default color.
 		fill_sprite.modulate = head_color
 
-	
 func activate_temporary_speed_boost(speed_multiplier: float, duration: float):
 	print("SPEED BOOST for %s seconds!" % duration)
 	move_timer.wait_time *= speed_multiplier

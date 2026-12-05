@@ -1,0 +1,9 @@
+[gd_resource type="StyleBoxTexture" format=3 uid="uid://cwah74vudbgfi"]
+
+[ext_resource type="Texture2D" uid="uid://hfifmlb5wchm" path="res://Assets/Icons/blackquadrant.png" id="1_5kop8"]
+
+[resource]
+texture = ExtResource("1_5kop8")
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+modulate_color = Color(0.078431375, 0.078431375, 0.078431375, 1)

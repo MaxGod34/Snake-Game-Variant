@@ -108,19 +108,19 @@ grow_vertical = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=1162174223]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 32
 
 [node name="GameTitleLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=189480518]
 z_index = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(1, 1, 0, 1)
+theme_override_colors/font_shadow_color = Color(1, 0, 0, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/line_spacing = 64
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/outline_size = 24
-theme_override_constants/shadow_outline_size = 28
+theme_override_constants/line_spacing = 48
+theme_override_constants/shadow_offset_x = -1
+theme_override_constants/shadow_offset_y = -4
+theme_override_constants/outline_size = 16
+theme_override_constants/shadow_outline_size = 12
 theme_override_fonts/font = ExtResource("3_j4kqa")
 theme_override_font_sizes/font_size = 64
 theme_override_styles/normal = SubResource("StyleBoxFlat_yhxw7")
@@ -150,6 +150,10 @@ anchor_left = 0.75
 anchor_top = 0.95
 anchor_right = 0.82
 anchor_bottom = 1.07
+offset_left = -4.0
+offset_top = 7.0
+offset_right = -4.0
+offset_bottom = 7.0
 grow_horizontal = 2
 grow_vertical = 0
 rotation = -0.436332
@@ -163,17 +167,17 @@ anchor_left = 0.18
 anchor_top = 0.89
 anchor_right = 0.25
 anchor_bottom = 1.03
-offset_left = 4.1199875
-offset_top = 9.209991
-offset_right = 4.1199875
-offset_bottom = 9.209991
+offset_left = 7.119995
+offset_top = 11.209991
+offset_right = 7.119995
+offset_bottom = 11.209991
 grow_horizontal = 2
 grow_vertical = 0
 rotation = 0.436332
 theme_override_styles/panel = SubResource("StyleBoxFlat_vr1f0")
 
 [node name="PlayButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=882109079]
-custom_minimum_size = Vector2(224, 80)
+custom_minimum_size = Vector2(256, 80)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
@@ -196,7 +200,7 @@ theme_override_styles/focus = ExtResource("4_anmaw")
 text = "Play"
 
 [node name="FangFundButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1180853476]
-custom_minimum_size = Vector2(224, 80)
+custom_minimum_size = Vector2(256, 80)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
@@ -219,7 +223,7 @@ theme_override_styles/focus = ExtResource("4_anmaw")
 text = "Fang Fund"
 
 [node name="TheShedButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=36121211]
-custom_minimum_size = Vector2(224, 80)
+custom_minimum_size = Vector2(256, 80)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
@@ -242,7 +246,7 @@ theme_override_styles/focus = ExtResource("4_anmaw")
 text = "The Shed"
 
 [node name="OptionsButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=576736938]
-custom_minimum_size = Vector2(224, 80)
+custom_minimum_size = Vector2(256, 80)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
@@ -265,7 +269,7 @@ theme_override_styles/focus = ExtResource("4_anmaw")
 text = "Options"
 
 [node name="QuitButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=64300486]
-custom_minimum_size = Vector2(224, 80)
+custom_minimum_size = Vector2(256, 80)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
@@ -302,9 +306,9 @@ stretch_mode = 4
 custom_minimum_size = Vector2(480, 0)
 anchors_preset = -1
 anchor_left = 0.65
-anchor_top = 0.825
+anchor_top = 0.85
 anchor_right = 0.71
-anchor_bottom = 0.825
+anchor_bottom = 0.85
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 4
@@ -320,13 +324,11 @@ layout_mode = 2
 texture = ExtResource("9_anmaw")
 
 [node name="FangIcon" type="TextureRect" parent="PlayerProfilePanel/XPDisplayRow" unique_id=1375972878]
-custom_minimum_size = Vector2(96, 80)
+custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
-size_flags_vertical = 0
 texture = ExtResource("10_anmaw")
 expand_mode = 1
-stretch_mode = 2
-flip_h = true
+stretch_mode = 6
 
 [node name="FangsLabel" type="Label" parent="PlayerProfilePanel/XPDisplayRow" unique_id=1353063422]
 custom_minimum_size = Vector2(192, 0)

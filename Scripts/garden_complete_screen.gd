@@ -1,30 +1,27 @@
 extends CanvasLayer
 
-# This signal tells main.gd that the player is ready to move on.
 signal continue_pressed
 
+const BONUS_FONT = preload("res://Assets/Fonts/easvhs.ttf")
 # --- Node References ---
-# Get direct references to the labels we need to update.
-# Make sure these paths match THIS scene tree exactly!
 @onready var title_label = $CenterContainer/PanelContainer/VBoxContainer/TitleLabel
 @onready var stats_label = $CenterContainer/PanelContainer/VBoxContainer/StatsLabel
 @onready var bonus_list_container = $CenterContainer/PanelContainer/VBoxContainer/BonusListContainer
-@onready var total_pulp_label = $CenterContainer/PanelContainer/VBoxContainer/TotalPulpLabel
-@onready var grand_total_label = $CenterContainer/PanelContainer/VBoxContainer/GrandTotalLabel
-@onready var continue_button = $ContinueButton
+@onready var total_juice_label = $CenterContainer/PanelContainer/VBoxContainer/TotalPulpLabel
+@onready var continue_button = $CenterContainer/PanelContainer/VBoxContainer/ContinueButton
 
-
-
-# --- The Master "Setup" Function ---
-# This one function now handles EVERYTHING.
-func display_results(garden_name, bonus_list: Array, pulp_this_garden: int, is_final_garden: bool, is_final_win: bool):
-	# --- Part 1: Handle the "Game Win" state ---
-	# This is the logic from the old 'setup' function.
+func _ready() -> void:
+	stats_label.visible = false
 	bonus_list_container.visible = false
-	total_pulp_label.visible = false
-	grand_total_label.visible = false
+	total_juice_label.visible = false
 	continue_button.visible = false
-	
+
+func display_results(garden_name: String, bonus_list: Array, juice_this_garden: int, is_final_garden: bool, is_final_win: bool):
+	stats_label.visible = false
+	bonus_list_container.visible = false
+	total_juice_label.visible = false
+	continue_button.visible = false
+	continue_button.disabled = false
 
 	if is_final_win:
 		title_label.text = "YOU ARE A SNAKE GOD!"
@@ -34,95 +31,56 @@ func display_results(garden_name, bonus_list: Array, pulp_this_garden: int, is_f
 		continue_button.text = "Finish"
 	else:
 		title_label.text = "Garden Complete!"
-		continue_button.text = "To the\nPulpsicle Stand!"
-	
+		continue_button.text = "+ %s L" % juice_this_garden
+
+	# Animate "You cleared <garden>!" in smoothly before the bonus cascade
 	stats_label.text = "You cleared %s!" % garden_name
-	stats_label.visible = true
-	await get_tree().create_timer(1.25).timeout
+	await _pop_control(stats_label, 0.35, Tween.TRANS_BACK)
+	await get_tree().create_timer(0.75).timeout
 
-	# Now, make the bonus section visible and start the animation.
-	bonus_list_container.visible = true
-	
-
-	# --- Part 2: Display the Bonuses ---
-	# This is the logic from new 'display_results' function.
-	
-	# First, clear out any old bonus labels from the previous time.
+	# Clear old bonus labels safely before adding new ones
 	for child in bonus_list_container.get_children():
+		bonus_list_container.remove_child(child)
 		child.queue_free()
-		
-		
-		
-		
-	# Now, loop through the list of bonuses and create a new label for each one.
+
+	bonus_list_container.visible = true
+
 	for bonus_text in bonus_list:
-		var new_label = Label.new()
+		var new_label := Label.new()
 		new_label.text = bonus_text
-		
-		
-
-		# Load the font file (this works, but you can't set size at runtime)
-		var font = load("res://Assets/Fonts/easvhs.ttf")  # <-- See note below!
-		var color = Color("ffff00")
-		var border_color = Color("8d0000")
-		new_label.add_theme_font_override("font", font)
+		new_label.add_theme_font_override("font", BONUS_FONT)
 		new_label.add_theme_font_size_override("font_size", 28)
-		new_label.add_theme_color_override("font_color", color)
-		new_label.add_theme_color_override("font_outline_color", border_color)
-		new_label.add_theme_constant_override("outline", 16)
-
+		new_label.add_theme_color_override("font_color", Color("ffff00"))
+		new_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		new_label.add_theme_constant_override("outline_size", 16)
 		new_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		new_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		
-		new_label.modulate.a = 0.0
-		new_label.scale = Vector2.ZERO
+
 		bonus_list_container.add_child(new_label)
-		
-		# Create a tween for the "bop" animation.
-		var tween = create_tween()
-		# Use TRANS_BACK for a satisfying, slightly bouncy effect.
-		tween.tween_property(new_label, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		# Fade it in at the same time.
-		tween.parallel().tween_property(new_label, "modulate:a", 1.0, 0.1)
-		
-		# Play a satisfying "tick" sound here if you have one.
-		
-		# Wait for the animation to finish before showing the next bonus.
-		await tween.finished
-		await get_tree().create_timer(0.1).timeout # A tiny extra pause
+		await _pop_control(new_label, 0.3, Tween.TRANS_BACK)
+		await get_tree().create_timer(0.1).timeout
 
-	# --- Part 3: The Final Totals ---
-	await get_tree().create_timer(0.5).timeout # A dramatic pause
+	await get_tree().create_timer(0.4).timeout
 
-	# Make the total labels visible for their animation.
-	total_pulp_label.visible = true
-	
-	total_pulp_label.scale = Vector2.ZERO
-	
+	total_juice_label.text = "Total This Garden: +%d L of Juice" % juice_this_garden
+	await _pop_control(total_juice_label, 0.4, Tween.TRANS_ELASTIC)
+	await get_tree().create_timer(0.35).timeout
 
-	# Animate the final totals popping in.
-	total_pulp_label.text = "Total This Garden: +%s mg of Pulp" % pulp_this_garden
-	var tween1 = create_tween()
-	tween1.tween_property(total_pulp_label, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	await _pop_control(continue_button, 0.4, Tween.TRANS_ELASTIC)
+	continue_button.disabled = false
 
-	await get_tree().create_timer(0.6).timeout  # Wait before showing the next label
-	
-	grand_total_label.modulate.a = 0.0
-	grand_total_label.visible = true
-	grand_total_label.scale = Vector2.ZERO
-	grand_total_label.text = "New Grand Total: %s mg of Pulp" % GameManager.pulp
-	var tween2 = create_tween()
-	tween2.tween_property(grand_total_label, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	tween2.parallel().tween_property(grand_total_label, "modulate:a", 1.0, 0.1)
-	
-	# Play a satisfying "cha-ching" sound here.
-	await get_tree().create_timer(0.6).timeout
-	
-	var tween3 = create_tween()
-	continue_button.scale = Vector2.ZERO
-	tween3.tween_property(continue_button, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	
-	continue_button.visible = true
-# This function just sends the signal when the button is clicked.
+
+func _pop_control(ctrl: Control, duration: float, trans_type: Tween.TransitionType = Tween.TRANS_ELASTIC) -> void:
+	ctrl.modulate.a = 0.0
+	ctrl.visible = true
+	await get_tree().process_frame
+	ctrl.pivot_offset = ctrl.size / 2.0
+	ctrl.scale = Vector2.ZERO
+
+	var tween := create_tween()
+	tween.tween_property(ctrl, "scale", Vector2.ONE, duration).set_trans(trans_type).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(ctrl, "modulate:a", 1.0, 0.1)
+	await tween.finished
+
 func _on_continue_button_pressed():
 	emit_signal("continue_pressed")

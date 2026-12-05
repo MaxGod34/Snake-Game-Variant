@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://5pj2c12qyfa4"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_vi01i"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_plrv2"]
+
+[resource]
+script = ExtResource("2_plrv2")
+id = &"annuity"
+display_name = "Annuity"
+description = "x1.0 GPS; +x0.05/L held; +5 L"
+tier = 2
+branch = 6
+unique_per_run = true
+gps_x_per_juice_held = 0.05
+flat_juice_grant = 5

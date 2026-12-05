@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://bh486tus7tm45"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_3g6a0"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_ng2cs"]
+
+[resource]
+script = ExtResource("2_ng2cs")
+id = &"cure_all"
+display_name = "Cure All"
+description = "x1.0 all growth; gains 0.25x per Common claimed"
+tier = 1
+unique_per_run = true
+x_all_per_common_bundle = 0.25

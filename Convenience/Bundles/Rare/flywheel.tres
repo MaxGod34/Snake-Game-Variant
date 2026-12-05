@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://bp1pyxm3e11ku"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_watkk"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_hh7wy"]
+
+[resource]
+script = ExtResource("2_hh7wy")
+id = &"flywheel"
+display_name = "Flywheel"
+description = "Passive GPS ramps 3% every sec. you stay alive"
+tier = 1
+unique_per_run = true
+grants_flywheel = true

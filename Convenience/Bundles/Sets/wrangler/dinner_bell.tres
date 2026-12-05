@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cgioxq4eg4uic"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_ob20v"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_e2mv3"]
+
+[resource]
+script = ExtResource("2_e2mv3")
+id = &"dinner_bell"
+display_name = "Dinner Bell"
+description = "+1 Lasso Charge +1 MoreMice"
+branch = 1
+unique_per_run = true
+upgrade_deltas = {
+"Lasso Larry": 1,
+"More Mice": 1
+}

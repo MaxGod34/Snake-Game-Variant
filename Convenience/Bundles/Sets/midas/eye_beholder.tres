@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://d0w0yle3cuu2p"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_hpwiu"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_ie8pd"]
+
+[resource]
+script = ExtResource("2_ie8pd")
+id = &"eye_beholder"
+display_name = "Eye Beholder"
+description = "+5% golden fruit chace; Increase Reward"
+branch = 8
+unique_per_run = true
+golden_chance_bonus = 0.05
+upgrade_deltas = {
+"Eye Beholder": 1
+}

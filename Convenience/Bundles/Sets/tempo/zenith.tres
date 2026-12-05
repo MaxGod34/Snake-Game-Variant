@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://dh86uiwj7s572"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_p71ax"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_o2h20"]
+
+[resource]
+script = ExtResource("2_o2h20")
+id = &"zenith"
+display_name = "Zenith"
+description = "Sets combo to max, pauses timer. double growth while timer paused"
+tier = 2
+branch = 3
+unique_per_run = true
+upgrade_deltas = {
+"Zenith": 1
+}

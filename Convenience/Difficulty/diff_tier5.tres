@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_t1os1")
 display_name = "Code Red"
-description = "On Lvl Up; Spawn a Rock"
+description = "Double Rocks"
 icon_path = "res://Assets/PNGs/Dice/snake_dice_128_dice_5.png"
 tier = 5
 start_slots = 0

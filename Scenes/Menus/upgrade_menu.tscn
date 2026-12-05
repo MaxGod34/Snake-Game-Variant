@@ -1,98 +1,46 @@
 [gd_scene format=3 uid="uid://c4g22t44wwwae"]
 
 [ext_resource type="Script" uid="uid://brr6y1tuydbhc" path="res://Scripts/upgrade_menu.gd" id="1_ltp0x"]
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="2_8yb1c"]
 [ext_resource type="StyleBox" uid="uid://byx0xroldfrqj" path="res://Assets/Styles/tab_styles/tab_unselected.tres" id="3_2hr16"]
 [ext_resource type="StyleBox" uid="uid://bvvxp1nruai3g" path="res://Assets/Styles/tab_styles/tab_hovered.tres" id="3_mpwqm"]
 [ext_resource type="StyleBox" uid="uid://cgram6fp0uqbv" path="res://Assets/Styles/panels/panel_bg.tres" id="5_m70ya"]
-[ext_resource type="Texture2D" uid="uid://dalylrv3nmm1u" path="res://Assets/PNGs/UpgradeIcons/get_rich_quick_icon.png" id="9_0x031"]
-[ext_resource type="Texture2D" uid="uid://dih0xry8qm6qp" path="res://Assets/PNGs/UpgradeIcons/CustomAfterTasteIcon.png" id="10_s71hj"]
-[ext_resource type="Texture2D" uid="uid://dsnih0ojtn154" path="res://Assets/PNGs/UpgradeIcons/ArcaneFlowIcon.png" id="11_0nbp8"]
-[ext_resource type="Texture2D" uid="uid://8ps3c01nt8ia" path="res://Assets/PNGs/UpgradeIcons/PulpReactorIcon.png" id="12_fhovb"]
+[ext_resource type="StyleBox" uid="uid://clfv57urns5pw" path="res://Assets/Styles/frost_style_box_normal.tres" id="7_u52jj"]
+[ext_resource type="StyleBox" uid="uid://bhby3tccknbv7" path="res://Assets/Styles/frost_style_box_hover.tres" id="8_dm4i6"]
+[ext_resource type="StyleBox" uid="uid://cucxgmrtkup41" path="res://Assets/Styles/frost_style_box_disabled.tres" id="9_ftkym"]
+[ext_resource type="Texture2D" uid="uid://dmj6ta0j3erh6" path="res://Assets/PNGs/UpgradeIcons/FourLeafCloverIcon.png" id="10_o7au4"]
+[ext_resource type="Texture2D" uid="uid://fdtv3jgmg1b3" path="res://Assets/ClassIcons/MulliganClassIcon.png" id="11_a6n01"]
 [ext_resource type="PackedScene" uid="uid://dkrhbgusv7j3h" path="res://Scenes/UI/upgrade_node.tscn" id="12_hesgk"]
-[ext_resource type="Texture2D" uid="uid://bf48top7ajdft" path="res://Assets/PNGs/UpgradeIcons/UnstableMetabolismIcon.png" id="13_d8bjv"]
+[ext_resource type="Texture2D" uid="uid://b8t4gaoip440y" path="res://Assets/PulpsicleStandBanner.png" id="13_jj11i"]
 [ext_resource type="FontFile" uid="uid://cha75a3r45es6" path="res://Assets/Fonts/easvhs.ttf" id="13_ojj7b"]
 [ext_resource type="Texture2D" uid="uid://dr5egvpedn6ap" path="res://Assets/PNGs/GambleSprites/snake_poker_chip_heads - Copy.png" id="13_xuba0"]
-[ext_resource type="Texture2D" uid="uid://qtr742tbof35" path="res://Assets/PNGs/UpgradeIcons/DietSlithIcon.png" id="14_8yb1c"]
 [ext_resource type="Texture2D" uid="uid://bss143c0o8jtj" path="res://Assets/Templates/basic_square_with_border.png" id="14_o5sko"]
 [ext_resource type="Texture2D" uid="uid://4wfxlb580sqs" path="res://Assets/PNGs/GambleSprites/snake_poker_chip_tails.png" id="14_og3kt"]
-[ext_resource type="Texture2D" uid="uid://c0oh7q2d5pxl0" path="res://Assets/PNGs/UpgradeIcons/FruitForesightIcon.png" id="15_1kxdu"]
+[ext_resource type="Texture2D" uid="uid://bh8oa7fr2w80f" path="res://Assets/PNGs/RotatingItemIcons/rerollicon.png" id="15_kbnfh"]
 [ext_resource type="Texture2D" uid="uid://dxmuhmy4wk4uh" path="res://Assets/PNGs/GambleSprites/snake_poker_chip_white.png" id="15_xbikd"]
-[ext_resource type="Texture2D" uid="uid://0fvl3yt5opeq" path="res://Assets/PNGs/UpgradeIcons/GeologicalSurveyIcon.png" id="16_3fdgn"]
+[ext_resource type="Texture2D" uid="uid://dic538ovhfvqd" path="res://Assets/PNGs/UpgradeIcons/NewGameSPlusIcon.png" id="16_070fx"]
 [ext_resource type="Texture2D" uid="uid://c7whfatb4n6in" path="res://Assets/PNGs/Dice/snake_dice_128_dice_1.png" id="16_645ey"]
-[ext_resource type="StyleBox" uid="uid://dlfl1jfmqdeth" path="res://Assets/Styles/block_buttons/yellow_resume_button_hover.tres" id="16_vdgk6"]
-[ext_resource type="Texture2D" uid="uid://dnwwp7najdwbx" path="res://Assets/PNGs/UpgradeIcons/SovereignTrailIcon.png" id="17_8yb1c"]
-[ext_resource type="StyleBox" uid="uid://bopt61ixlb04i" path="res://Assets/Styles/block_buttons/yellow_resume_block_disabled.tres" id="17_dd5dw"]
-[ext_resource type="StyleBox" uid="uid://3emtmxyay1dr" path="res://Assets/Styles/block_buttons/yellow_resume_block_pressed.tres" id="18_0hpf0"]
-[ext_resource type="Texture2D" uid="uid://lcu3c05qkgs2" path="res://Assets/PNGs/UpgradeIcons/MeditateIcon.png" id="18_1kxdu"]
-[ext_resource type="StyleBox" uid="uid://dmh4fpjetbw13" path="res://Assets/Styles/block_buttons/yellow_resume_block_normal.tres" id="19_02rna"]
-[ext_resource type="Texture2D" uid="uid://ietmw6cqcgjl" path="res://Assets/PNGs/UpgradeIcons/GardenWeaverIcon.png" id="19_3fdgn"]
-[ext_resource type="Texture2D" uid="uid://bpkn1wr8ua5m8" path="res://Assets/PNGs/UpgradeIcons/LiquidAssetsIcon.png" id="20_f675g"]
+[ext_resource type="StyleBox" uid="uid://d2bghixg6rqp0" path="res://Assets/Styles/block_buttons/block_red_button_normal.tres" id="17_r257i"]
+[ext_resource type="StyleBox" uid="uid://cwkxotx0hirlx" path="res://Assets/Styles/block_buttons/block_red_hovered.tres" id="18_1t1dk"]
+[ext_resource type="StyleBox" uid="uid://c4x5aco0jmudg" path="res://Assets/Styles/block_buttons/block_button_red_disabled.tres" id="19_tt5yh"]
 [ext_resource type="PackedScene" uid="uid://bdqnq8u7m75ue" path="res://Scenes/UI/description_panel.tscn" id="21_lwbsw"]
-[ext_resource type="Texture2D" uid="uid://bjj8mfy8tlflw" path="res://Assets/PNGs/UpgradeIcons/WormholeIcon.png" id="21_u52jj"]
-[ext_resource type="Texture2D" uid="uid://dgukh558gm1fi" path="res://Assets/PNGs/UpgradeIcons/GluttonsGreedIcon.png" id="22_dm4i6"]
 [ext_resource type="Texture2D" uid="uid://c10igihv1lt4f" path="res://Assets/PNGs/UpgradeIcons/MarketCrashIcon.png" id="23_dm4i6"]
-[ext_resource type="Texture2D" uid="uid://bjp5g6vkq5ohd" path="res://Assets/PNGs/UpgradeIcons/PrincipalPulpIcon.png" id="24_o7au4"]
-[ext_resource type="Texture2D" uid="uid://dhvsn3ntcdvpf" path="res://Assets/PNGs/UpgradeIcons/GoldenHandshakeIcon.png" id="25_a6n01"]
-[ext_resource type="Texture2D" uid="uid://cml7nulp4xgoy" path="res://Assets/PNGs/UpgradeIcons/JuicePressIcon.png" id="26_jj11i"]
-[ext_resource type="Texture2D" uid="uid://cnb54lf3p1qfq" path="res://Assets/PNGs/UpgradeIcons/LiquidationIcon.png" id="27_kbnfh"]
 [ext_resource type="Texture2D" uid="uid://b5hlyar5fa4xp" path="res://Assets/PNGs/UpgradeIcons/ESPortionsIcon.png" id="28_kbnfh"]
 [ext_resource type="Texture2D" uid="uid://i5ymowtdvdif" path="res://Assets/PNGs/UpgradeIcons/MoreMiceIcon.png" id="29_1t1dk"]
-[ext_resource type="Texture2D" uid="uid://dvuimk0jrjg06" path="res://Assets/PNGs/UpgradeIcons/GoldenSeedsIcon.png" id="30_tt5yh"]
-[ext_resource type="Texture2D" uid="uid://bf1cnxj26v7wq" path="res://Assets/PNGs/UpgradeIcons/PatientGardenerIcon.png" id="31_j2qp1"]
-[ext_resource type="Texture2D" uid="uid://pmqen11x20x2" path="res://Assets/PNGs/UpgradeIcons/BananaBountyIcon.png" id="32_j2qp1"]
-[ext_resource type="Texture2D" uid="uid://cj231owmlh5xd" path="res://Assets/PNGs/UpgradeIcons/extendedreach.png" id="34_7tg6c"]
-[ext_resource type="Texture2D" uid="uid://blc6o3rtrrkww" path="res://Assets/PNGs/UpgradeIcons/activegratification.png" id="35_v6u0p"]
-[ext_resource type="Texture2D" uid="uid://cejds41wnjyen" path="res://Assets/PNGs/UpgradeIcons/LassoLarryIcon.png" id="36_ymci1"]
-[ext_resource type="Texture2D" uid="uid://8qkyj6p6jwr4" path="res://Assets/PNGs/UpgradeIcons/doublelasso.png" id="37_sc3ha"]
-[ext_resource type="Texture2D" uid="uid://qgr0w1o6y0uy" path="res://Assets/PNGs/UpgradeIcons/lassorhythm.png" id="38_6plnu"]
-[ext_resource type="Texture2D" uid="uid://dru6k5p1hqpn0" path="res://Assets/PNGs/UpgradeIcons/FertileGroundIcon.png" id="41_3lowy"]
-[ext_resource type="Texture2D" uid="uid://bsuvg08eaqq4w" path="res://Assets/PNGs/UpgradeIcons/MineralRichSoilIcon.png" id="42_vj0ii"]
-[ext_resource type="Texture2D" uid="uid://dh4u53ovggagq" path="res://Assets/PNGs/UpgradeIcons/RockmuncherIcon.png" id="45_8af8k"]
-[ext_resource type="Texture2D" uid="uid://dlu148quqtwmo" path="res://Assets/PNGs/UpgradeIcons/GeodeCrackerIcon.png" id="46_8af8k"]
-[ext_resource type="Texture2D" uid="uid://cnffb62xwudvy" path="res://Assets/PNGs/UpgradeIcons/CalculatedRiskIcon.png" id="49_h52a5"]
-[ext_resource type="Texture2D" uid="uid://b3geswlr1r31j" path="res://Assets/PNGs/UpgradeIcons/SlitherSauceIcon.png" id="50_vwbkp"]
-[ext_resource type="Texture2D" uid="uid://cwcdfp8qsqu70" path="res://Assets/PNGs/UpgradeIcons/TenderizerIcon.png" id="51_4i0w6"]
-[ext_resource type="Texture2D" uid="uid://bnpnyvgnxaacc" path="res://Assets/PNGs/UpgradeIcons/GoldenGlazeIcon.png" id="51_ymci1"]
-[ext_resource type="Texture2D" uid="uid://b23ywnxli004" path="res://Assets/PNGs/UpgradeIcons/JukeNJiveIcon.png" id="52_4i0w6"]
-[ext_resource type="Texture2D" uid="uid://cy3ypcp4md1j3" path="res://Assets/PNGs/UpgradeIcons/AfterburnerIcon.png" id="53_0sr15"]
-[ext_resource type="Texture2D" uid="uid://6kaywickcga0" path="res://Assets/PNGs/UpgradeIcons/PopRocksIcon.png" id="54_xcbkb"]
-[ext_resource type="Texture2D" uid="uid://csvwuv7j5jqrk" path="res://Assets/PNGs/UpgradeIcons/AutotomyIcon.png" id="55_stkns"]
-[ext_resource type="Texture2D" uid="uid://dbfjpi08toraa" path="res://Assets/PNGs/UpgradeIcons/SugarRushIcon.png" id="56_mterq"]
+[ext_resource type="Theme" uid="uid://6x406om6tspf" path="res://Scenes/UI/SelectionTHEME.tres" id="32_d8bjv"]
+[ext_resource type="Texture2D" uid="uid://c6w1o6h64vmci" path="res://Assets/PNGs/RotatingItemIcons/juice_box_icon.png" id="33_j2qp1"]
 [ext_resource type="Texture2D" uid="uid://uegfg4f1so4s" path="res://Assets/PNGs/UpgradeIcons/ChainReactionIcon.png" id="57_641wg"]
-[ext_resource type="Texture2D" uid="uid://dhhfhrpe27u1p" path="res://Assets/PNGs/UpgradeIcons/OverdriveIcon.png" id="58_55di1"]
-[ext_resource type="Texture2D" uid="uid://ui6n5mmh5eik" path="res://Assets/PNGs/UpgradeIcons/LingeringRushIcon.png" id="59_641wg"]
-[ext_resource type="Texture2D" uid="uid://bprkfkeycl2d3" path="res://Assets/PNGs/UpgradeIcons/ZenithIcon.png" id="61_tnop2"]
-[ext_resource type="Texture2D" uid="uid://0qf5cn5n8vpj" path="res://Assets/PNGs/UpgradeIcons/MulliganMunchieIcon.png" id="62_7m1o1"]
-[ext_resource type="Texture2D" uid="uid://dx0uaosq5f1cp" path="res://Assets/PNGs/UpgradeIcons/PhoenixDawnIcon.png" id="63_55di1"]
-[ext_resource type="Texture2D" uid="uid://c56jk76c6jbup" path="res://Assets/PNGs/UpgradeIcons/LastStandIcon.png" id="65_2wxcq"]
-[ext_resource type="Texture2D" uid="uid://ux2vmnjwxqi0" path="res://Assets/PNGs/UpgradeIcons/DeathDefiedIcon.png" id="66_2wxcq"]
-[ext_resource type="Texture2D" uid="uid://bg3k00gm4s2s" path="res://Assets/PNGs/UpgradeIcons/MartyrdomIcon.png" id="68_puhfl"]
-[ext_resource type="Texture2D" uid="uid://cfnxthqu1am8d" path="res://Assets/PNGs/UpgradeIcons/GhostTailIcon.png" id="69_puhfl"]
-[ext_resource type="Texture2D" uid="uid://bg26sx2nr3f02" path="res://Assets/PNGs/UpgradeIcons/PhaseShiftIcon.png" id="70_ttmb4"]
-[ext_resource type="Texture2D" uid="uid://cd0ecm4ku8a7i" path="res://Assets/PNGs/UpgradeIcons/BlinkIcon.png" id="71_y3pwa"]
-[ext_resource type="Texture2D" uid="uid://0wxbfj6hkb6c" path="res://Assets/PNGs/UpgradeIcons/3CardMontyIcon.png" id="72_i7e00"]
-[ext_resource type="Texture2D" uid="uid://c6wq26y8pg268" path="res://Assets/PNGs/UpgradeIcons/FracturedSelfIcon.png" id="73_myfcn"]
-[ext_resource type="Texture2D" uid="uid://pg1340v7aknm" path="res://Assets/PNGs/UpgradeIcons/DazzlePieIcon.png" id="74_y3pwa"]
 [ext_resource type="Texture2D" uid="uid://83ag8anpnnwd" path="res://Assets/PNGs/UpgradeIcons/EdgeLordIcon.png" id="75_i7e00"]
-[ext_resource type="Texture2D" uid="uid://cyftsapj57gcy" path="res://Assets/PNGs/UpgradeIcons/ZoningOrdinanceIcon.png" id="75_vxegg"]
-[ext_resource type="Texture2D" uid="uid://e2l8j4grsls7" path="res://Assets/PNGs/UpgradeIcons/BorderCzarIcon.png" id="76_uxp3x"]
 [ext_resource type="Texture2D" uid="uid://c7s4ogavu7gfs" path="res://Assets/Icons/white_swatch.png" id="76_ymci1"]
 [ext_resource type="Texture2D" uid="uid://ka46hsl82hlp" path="res://Assets/Templates/ShopTransitionTileSet.png" id="77_sc3ha"]
 [ext_resource type="StyleBox" uid="uid://dro1n1la3mlvb" path="res://Assets/Styles/block_buttons/casinobutton_style.tres" id="78_6plnu"]
-[ext_resource type="Texture2D" uid="uid://r4xd40p83pn" path="res://Assets/PNGs/UpgradeIcons/BurrowIcon.png" id="78_8ybj1"]
-[ext_resource type="Texture2D" uid="uid://c52jsyl2lykjb" path="res://Assets/PNGs/UpgradeIcons/PocketGardenIcon.png" id="80_v6u0p"]
-[ext_resource type="Texture2D" uid="uid://bp6646o0h2u53" path="res://Assets/PNGs/UpgradeIcons/FoldSpaceIcon.png" id="81_8ybj1"]
-[ext_resource type="Texture2D" uid="uid://dttaheokqcher" path="res://Assets/PNGs/UpgradeIcons/ShatterRealityIcon.png" id="82_v6u0p"]
-[ext_resource type="Texture2D" uid="uid://bdd53eb7ltv4q" path="res://Assets/PNGs/UpgradeIcons/MastersBlueprintIcon.png" id="82_ymci1"]
-[ext_resource type="Texture2D" uid="uid://caeckwq0ybiql" path="res://Assets/PulpIconv2.png" id="93_v6u0p"]
-[ext_resource type="Texture2D" uid="uid://b4bt0q6fc4lii" path="res://Assets/PNGs/UpgradeIcons/CoinFlipCuriousIcon.png" id="95_6plnu"]
-[ext_resource type="Texture2D" uid="uid://kq5s56v31o0r" path="res://Assets/PNGs/UpgradeIcons/PassiveIncomeIcon.png" id="96_l1y2w"]
-[ext_resource type="Texture2D" uid="uid://ds4o12rm0f8qv" path="res://Assets/JuiceIcon.png" id="98_ymci1"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6dxpo"]
-bg_color = Color(0.843137, 1, 0.678431, 0.431373)
+bg_color = Color(0.15294118, 0, 0.1764706, 1)
 
 [sub_resource type="Theme" id="Theme_d1lbs"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_g6miv"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m70ya"]
 content_margin_left = 10.0
@@ -101,15 +49,117 @@ bg_color = Color(0.372549, 0.682353, 0.372549, 0.835294)
 border_width_left = 5
 border_width_top = 5
 border_width_right = 5
-border_width_bottom = 5
+border_width_bottom = 4
 border_color = Color(0, 0, 0, 1)
 corner_radius_top_left = 15
 corner_radius_top_right = 15
-expand_margin_left = 5.0
-expand_margin_top = 12.0
-expand_margin_right = 5.0
+expand_margin_left = 8.0
+expand_margin_right = 8.0
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sc3ha"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d4d5q"]
+bg_color = Color(0.976471, 0, 0, 0.909804)
+border_width_left = 25
+border_width_top = 48
+border_width_right = 25
+border_width_bottom = 24
+border_blend = true
+corner_radius_top_left = 320
+corner_radius_top_right = 320
+corner_radius_bottom_right = 75
+corner_radius_bottom_left = 75
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8l8h5"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dy1uq"]
+bg_color = Color(0.933333, 0.933333, 0.933333, 0.317647)
+border_width_top = 8
+border_blend = true
+corner_radius_bottom_right = 75
+corner_radius_bottom_left = 75
+expand_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nkldi"]
+content_margin_left = 20.0
+content_margin_top = 4.0
+content_margin_right = 20.0
+content_margin_bottom = 4.0
+bg_color = Color(0.6, 1, 0.0470588, 1)
+draw_center = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fqyal"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(1, 1, 1, 1)
+border_blend = true
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xgsnk"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(1, 0, 0, 1)
+border_blend = true
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vsm7p"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(1, 1, 0, 1)
+border_blend = true
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3lowy"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vj0ii"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(1, 1, 0, 1)
+border_blend = true
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lwbsw"]
+bg_color = Color(0.403922, 0.388235, 0.368627, 0.752941)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 200
+corner_radius_bottom_left = 200
+shadow_color = Color(0.211765, 0.211765, 0.211765, 0.827451)
+shadow_size = 16
+shadow_offset = Vector2(-2, 12)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_le8vw"]
 content_margin_left = 40.0
@@ -122,50 +172,7 @@ expand_margin_top = 20.0
 expand_margin_right = 20.0
 expand_margin_bottom = 20.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v6u0p"]
-bg_color = Color(0, 0, 0, 1)
-border_width_left = 16
-border_width_top = 16
-border_width_right = 16
-border_width_bottom = 16
-border_color = Color(1, 0, 0, 1)
-border_blend = true
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ymci1"]
-bg_color = Color(0, 0, 0, 0.196078)
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
-border_color = Color(1, 1, 0, 1)
-border_blend = true
-corner_radius_top_left = 15
-corner_radius_top_right = 15
-corner_radius_bottom_right = 15
-corner_radius_bottom_left = 15
-corner_detail = 16
-expand_margin_left = 8.0
-expand_margin_top = 8.0
-expand_margin_right = 8.0
-expand_margin_bottom = 8.0
-shadow_color = Color(0.133333, 0.133333, 0.133333, 0.447059)
-shadow_size = 1
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_og3kt"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lwbsw"]
-bg_color = Color(0.403922, 0.388235, 0.368627, 0.752941)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 200
-corner_radius_bottom_left = 200
-shadow_color = Color(0.211765, 0.211765, 0.211765, 0.827451)
-shadow_size = 16
-shadow_offset = Vector2(-2, 12)
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s71hj"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_7tg6c"]
 texture = ExtResource("76_ymci1")
@@ -207,7 +214,40 @@ border_blend = true
 expand_margin_top = 10.0
 expand_margin_bottom = 10.0
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s71hj"]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sc3ha"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v6u0p"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 16
+border_width_top = 16
+border_width_right = 16
+border_width_bottom = 16
+border_color = Color(1, 0, 0, 1)
+border_blend = true
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ymci1"]
+bg_color = Color(0, 0, 0, 0.196078)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(1, 1, 0, 1)
+border_blend = true
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+corner_detail = 16
+expand_margin_left = 8.0
+expand_margin_top = 8.0
+expand_margin_right = 8.0
+expand_margin_bottom = 8.0
+shadow_color = Color(0.133333, 0.133333, 0.133333, 0.447059)
+shadow_size = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kr3ym"]
 bg_color = Color(0.152941, 0, 0.176471, 1)
@@ -238,6 +278,15 @@ expand_margin_bottom = 4.0
 [node name="UpgradeMenu" type="CanvasLayer" unique_id=1317981386]
 visible = false
 script = ExtResource("1_ltp0x")
+mystery_question_icon = ExtResource("2_8yb1c")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=223581940]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.15294118, 0, 0.1764706, 1)
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1005036761]
 custom_minimum_size = Vector2(1080, 800)
@@ -246,24 +295,28 @@ anchor_left = 0.1
 anchor_top = 0.1
 anchor_right = 0.9
 anchor_bottom = 1.0
+offset_left = -128.0
+offset_right = 128.0
+offset_bottom = -64.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1013826029]
-custom_minimum_size = Vector2(1088, 576)
+custom_minimum_size = Vector2(1088, 640)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6dxpo")
 
 [node name="VBoxMain" type="VBoxContainer" parent="CenterContainer/PanelContainer" unique_id=1168953045]
 layout_mode = 2
 theme_override_constants/separation = -2
-alignment = 2
+alignment = 1
 
 [node name="TopTabs" type="TabContainer" parent="CenterContainer/PanelContainer/VBoxMain" unique_id=1619283697]
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
+size_flags_vertical = 3
 theme = SubResource("Theme_d1lbs")
 theme_override_colors/font_selected_color = Color(0.843137, 1, 0, 1)
 theme_override_colors/font_hovered_color = Color(0.610372, 0.726582, 0, 1)
@@ -272,282 +325,23 @@ theme_override_colors/font_disabled_color = Color(0.843137, 1, 0, 0.407843)
 theme_override_colors/font_outline_color = Color(0.152941, 0, 0.176471, 1)
 theme_override_constants/outline_size = 14
 theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 32
+theme_override_styles/panel = SubResource("StyleBoxEmpty_g6miv")
 theme_override_styles/tab_unselected = ExtResource("3_2hr16")
 theme_override_styles/tab_hovered = ExtResource("3_mpwqm")
 theme_override_styles/tab_selected = SubResource("StyleBoxFlat_m70ya")
 theme_override_styles/tab_focus = ExtResource("3_mpwqm")
 tab_alignment = 1
-current_tab = 5
+current_tab = 0
+tabs_position = 1
 
-[node name="Stats" type="Panel" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs" unique_id=35992840]
-visible = false
-custom_minimum_size = Vector2(1280, 640)
+[node name="Stand" type="Panel" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs" unique_id=2131153497]
+custom_minimum_size = Vector2(1280, 544)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("5_m70ya")
 metadata/_tab_index = 0
 
-[node name="StatsMain" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats" unique_id=2104331440]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 8
-
-[node name="HSeparator3" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain" unique_id=1591065059]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_sc3ha")
-
-[node name="StatsHBOX" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain" unique_id=1867371090]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 12
-alignment = 1
-
-[node name="ClassLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/StatsHBOX" unique_id=281213390]
-custom_minimum_size = Vector2(256, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0.152941, 0, 0.176471, 1)
-theme_override_constants/shadow_offset_x = 5
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 16
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = "Class:"
-horizontal_alignment = 1
-
-[node name="DifficultyLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/StatsHBOX" unique_id=69934597]
-custom_minimum_size = Vector2(256, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0.152941, 0, 0.176471, 1)
-theme_override_constants/shadow_offset_x = 5
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 16
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = "Difficulty:"
-horizontal_alignment = 1
-
-[node name="LevelLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/StatsHBOX" unique_id=978960820]
-custom_minimum_size = Vector2(256, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0.152941, 0, 0.176471, 1)
-theme_override_constants/shadow_offset_x = 5
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 16
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = "Level:"
-horizontal_alignment = 1
-
-[node name="MainRowHBOX" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain" unique_id=1616940038]
-layout_mode = 2
-theme_override_constants/separation = 128
-alignment = 1
-
-[node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX" unique_id=1349422183]
-custom_minimum_size = Vector2(480, 0)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_v6u0p")
-horizontal_scroll_mode = 0
-
-[node name="PulpLootGrid" type="GridContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/ScrollContainer" unique_id=1462494456]
-layout_mode = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
-columns = 5
-
-[node name="LevelUpStatsContainer" type="PanelContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX" unique_id=969057726]
-custom_minimum_size = Vector2(480, 0)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_ymci1")
-
-[node name="VBoxStats" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer" unique_id=1423210044]
-layout_mode = 2
-alignment = 1
-
-[node name="FruitRewardStatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=121563515]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = -4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 14
-theme_override_constants/shadow_outline_size = 3
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 28
-text = "Growth / fruit = "
-
-[node name="MaxFruitsStatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=1464559208]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = -4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 14
-theme_override_constants/shadow_outline_size = 3
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 28
-text = "Max fruits = "
-
-[node name="GridSizeStatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=1763913463]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = -4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 14
-theme_override_constants/shadow_outline_size = 3
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 28
-text = "Grid Size = "
-
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=327398095]
-layout_mode = 2
-theme_override_constants/separation = 32
-theme_override_styles/separator = SubResource("StyleBoxEmpty_sc3ha")
-
-[node name="TotalFruitsStatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=342972926]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = -4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 14
-theme_override_constants/shadow_outline_size = 3
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 28
-text = "Fruits eaten this run:"
-
-[node name="TotalJuiceStatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=1798823118]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = -4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 14
-theme_override_constants/shadow_outline_size = 3
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 28
-text = "Juice earned this Run:"
-
-[node name="TotalPulpStatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=37989911]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = -4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 14
-theme_override_constants/shadow_outline_size = 3
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 28
-text = "Pulp earned this Run:"
-
-[node name="HSeparator2" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=1011536485]
-layout_mode = 2
-theme_override_constants/separation = 32
-theme_override_styles/separator = SubResource("StyleBoxEmpty_sc3ha")
-
-[node name="NextGardenGoalLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=1282390621]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = -4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 14
-theme_override_constants/shadow_outline_size = 3
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 28
-text = "Next Garden at:"
-
-[node name="HSeparator4" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain" unique_id=1246513975]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_sc3ha")
-
-[node name="HSeparator2" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain" unique_id=166240356]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_sc3ha")
-
-[node name="EssentialsHBOX" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain" unique_id=1583594626]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 96
-alignment = 1
-
-[node name="EssentialsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/EssentialsHBOX" unique_id=776285253]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = -4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 14
-theme_override_constants/shadow_outline_size = 3
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 42
-text = "Essentials"
-horizontal_alignment = 1
-
-[node name="EssentialElephantSizedPortionsNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/EssentialsHBOX" unique_id=850135723 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-size_flags_horizontal = 2
-size_flags_vertical = 2
-icon = ExtResource("28_kbnfh")
-
-[node name="EssentialMoreMiceNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/EssentialsHBOX" unique_id=692122067 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-size_flags_horizontal = 2
-size_flags_vertical = 2
-icon = ExtResource("29_1t1dk")
-
-[node name="EssentialLiquidAssetsNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/EssentialsHBOX" unique_id=778927226 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-size_flags_horizontal = 2
-size_flags_vertical = 2
-icon = ExtResource("20_f675g")
-
-[node name="EssentialSnakeClickerNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/EssentialsHBOX" unique_id=612052555 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-size_flags_horizontal = 2
-size_flags_vertical = 2
-
-[node name="EssentialEdgeLordNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/EssentialsHBOX" unique_id=464884544 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-size_flags_horizontal = 2
-size_flags_vertical = 2
-icon = ExtResource("75_i7e00")
-
-[node name="The Core" type="Panel" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs" unique_id=1960089334]
-visible = false
-custom_minimum_size = Vector2(1280, 640)
-layout_mode = 2
-theme_override_styles/panel = ExtResource("5_m70ya")
-metadata/_tab_index = 1
-
-[node name="CoreMain" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core" unique_id=1100956771]
+[node name="PulpsicleStandMain" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand" unique_id=1223380957]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -557,844 +351,318 @@ grow_vertical = 2
 theme_override_constants/separation = 160
 alignment = 1
 
-[node name="IdleVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain" unique_id=815706488]
+[node name="MainContainer" type="MarginContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain" unique_id=2012156333]
+custom_minimum_size = Vector2(640, 0)
+custom_maximum_size = Vector2(800, -1)
 layout_mode = 2
-theme_override_constants/separation = 64
-alignment = 1
+size_flags_horizontal = 3
+theme_override_constants/margin_top = 4
 
-[node name="IdleTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/IdleVBox" unique_id=569190330]
+[node name="Panel" type="Panel" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer" unique_id=1415351182]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.411765, 0.823529, 0.639216, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 8
-theme_override_constants/shadow_outline_size = 4
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 48
-text = "Idle"
-horizontal_alignment = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_d4d5q")
 
-[node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/IdleVBox" unique_id=652531901]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 5
-alignment = 1
-
-[node name="SnakeClickerNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/IdleVBox/TopRow" unique_id=1713634067 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-
-[node name="Tier2Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/IdleVBox" unique_id=1311008322]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 5
-theme_override_constants/separation = 32
-alignment = 1
-
-[node name="GetRichQuickNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/IdleVBox/Tier2Row" unique_id=752705507 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("9_0x031")
-
-[node name="CustomAftertasteNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/IdleVBox/Tier2Row" unique_id=1149552061 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("10_s71hj")
-
-[node name="ArcaneFlowNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/IdleVBox/Tier2Row" unique_id=1052622019 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("11_0nbp8")
-
-[node name="Tier3Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/IdleVBox" unique_id=1435654356]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 5
-theme_override_constants/separation = 32
-alignment = 1
-
-[node name="DifferentBreedNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/IdleVBox/Tier3Row" unique_id=1554353339 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("56_mterq")
-
-[node name="UnstableMetabolismNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/IdleVBox/Tier3Row" unique_id=249306662 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("13_d8bjv")
-
-[node name="PulpReactorNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/IdleVBox/Tier3Row" unique_id=1366441816 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("12_fhovb")
-
-[node name="LedgerContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain" unique_id=1610285788]
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer" unique_id=1770634554]
 layout_mode = 2
 theme_override_constants/separation = 32
 alignment = 1
 
-[node name="LedgerTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/LedgerContainer" unique_id=1407102396]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.960784, 0.65098, 0.137255, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 8
-theme_override_constants/shadow_outline_size = 4
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 48
-text = "Ledger"
-horizontal_alignment = 1
-
-[node name="LedgerPathContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/LedgerContainer" unique_id=1269480874]
-layout_mode = 2
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="LedgerPathAVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer" unique_id=954837481]
+[node name="PremiumCol" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer" unique_id=1374454700]
+custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="PremiumRow" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/PremiumCol" unique_id=193215827]
+layout_mode = 2
+size_flags_vertical = 3
 theme_override_constants/separation = 48
 alignment = 2
 
-[node name="LiquidAssetsNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathAVBox" unique_id=803171445 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
+[node name="FourLeafCloverNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/PremiumCol/PremiumRow" unique_id=2017498284 instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
-size_flags_horizontal = 2
-size_flags_vertical = 2
-icon = ExtResource("20_f675g")
-
-[node name="GluttonsGreedNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathAVBox" unique_id=834794203 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 6
+size_flags_horizontal = 0
 size_flags_vertical = 4
-icon = ExtResource("22_dm4i6")
+theme_override_styles/normal = ExtResource("7_u52jj")
+theme_override_styles/pressed = ExtResource("8_dm4i6")
+theme_override_styles/hover = ExtResource("8_dm4i6")
+theme_override_styles/hover_pressed = ExtResource("8_dm4i6")
+theme_override_styles/disabled = ExtResource("9_ftkym")
+theme_override_styles/focus = ExtResource("8_dm4i6")
+icon = ExtResource("10_o7au4")
+autowrap_mode = 0
+vertical_icon_alignment = 1
 
-[node name="MarketCrashNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathAVBox" unique_id=36936137 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
+[node name="MulliganMunchieNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/PremiumCol/PremiumRow" unique_id=617781669 instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
-size_flags_horizontal = 6
+size_flags_horizontal = 0
 size_flags_vertical = 4
-icon = ExtResource("23_dm4i6")
+theme_override_styles/normal = ExtResource("7_u52jj")
+theme_override_styles/pressed = ExtResource("8_dm4i6")
+theme_override_styles/hover = ExtResource("8_dm4i6")
+theme_override_styles/hover_pressed = ExtResource("8_dm4i6")
+theme_override_styles/disabled = ExtResource("9_ftkym")
+theme_override_styles/focus = ExtResource("8_dm4i6")
+icon = ExtResource("11_a6n01")
+autowrap_mode = 0
+vertical_icon_alignment = 1
 
-[node name="LiquidationNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathAVBox" unique_id=54872636 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
+[node name="EdgeLordNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/PremiumCol/PremiumRow" unique_id=238467572 instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
-size_flags_horizontal = 6
+size_flags_horizontal = 0
 size_flags_vertical = 4
-icon = ExtResource("27_kbnfh")
+theme_override_styles/normal = ExtResource("7_u52jj")
+theme_override_styles/pressed = ExtResource("8_dm4i6")
+theme_override_styles/hover = ExtResource("8_dm4i6")
+theme_override_styles/hover_pressed = ExtResource("8_dm4i6")
+theme_override_styles/disabled = ExtResource("9_ftkym")
+theme_override_styles/focus = ExtResource("8_dm4i6")
+icon = ExtResource("75_i7e00")
+autowrap_mode = 0
+vertical_icon_alignment = 1
 
-[node name="LedgerPathBVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer" unique_id=174286075]
+[node name="HSeparator9" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/PremiumCol" unique_id=2140060417]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 48
+theme_override_constants/separation = 80
+theme_override_styles/separator = SubResource("StyleBoxEmpty_8l8h5")
 
-[node name="PrincipalPulpNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathBVBox" unique_id=2057768177 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-size_flags_horizontal = 2
-size_flags_vertical = 2
-icon = ExtResource("24_o7au4")
-
-[node name="GoldenGoodsNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathBVBox" unique_id=475106358 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
-
-[node name="JuicePressNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathBVBox" unique_id=1419277819 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
-icon = ExtResource("26_jj11i")
-
-[node name="GoldenHandshakeNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/LedgerContainer/LedgerPathContainer/LedgerPathBVBox" unique_id=1712771395 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
-icon = ExtResource("25_a6n01")
-
-[node name="PlannerVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain" unique_id=1788961769]
-layout_mode = 2
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="PlannerTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/PlannerVBox" unique_id=1738970032]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.898039, 0.898039, 0.898039, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 8
-theme_override_constants/shadow_outline_size = 4
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 48
-text = "Planner"
-horizontal_alignment = 1
-
-[node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/PlannerVBox" unique_id=2073356005]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 5
-alignment = 1
-
-[node name="DietSlithNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/PlannerVBox/TopRow" unique_id=528908091 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("14_8yb1c")
-
-[node name="Tier2Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/PlannerVBox" unique_id=1402733726]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 5
-theme_override_constants/separation = 32
-alignment = 1
-
-[node name="FruitForesightNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/PlannerVBox/Tier2Row" unique_id=375071116 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("15_1kxdu")
-
-[node name="GeologicalSurveyNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/PlannerVBox/Tier2Row" unique_id=544873265 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("16_3fdgn")
-
-[node name="SovereignTrailNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/PlannerVBox/Tier2Row" unique_id=74819151 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("17_8yb1c")
-
-[node name="Tier3Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/PlannerVBox" unique_id=1049926760]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 5
-theme_override_constants/separation = 48
-alignment = 1
-
-[node name="MeditateNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/PlannerVBox/Tier3Row" unique_id=371457332 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("18_1kxdu")
-
-[node name="GardenWeaverNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core/CoreMain/PlannerVBox/Tier3Row" unique_id=1085999590 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("19_3fdgn")
-
-[node name="ConnectionLines" type="Line2D" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Core" unique_id=837508790]
-width = 3.0
-default_color = Color(0.556863, 1, 0, 1)
-
-[node name="The Harvest" type="Panel" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs" unique_id=1934794853]
+[node name="BottomPanel" type="PanelContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/PremiumCol" unique_id=900527370]
 visible = false
-custom_minimum_size = Vector2(1280, 640)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("5_m70ya")
-metadata/_tab_index = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dy1uq")
 
-[node name="HarvestMain" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest" unique_id=1158638809]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 128
-alignment = 1
-
-[node name="GluttonVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain" unique_id=1740992952]
-layout_mode = 2
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="GluttonTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GluttonVBox" unique_id=1622025056]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.952941, 0.478431, 0.137255, 1)
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 48
-text = "Glutton"
-horizontal_alignment = 1
-
-[node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GluttonVBox" unique_id=1584264541]
+[node name="Middle" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer" unique_id=1308845670]
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 5
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="ColorRect" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle" unique_id=301135806]
+custom_maximum_size = Vector2(320, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("13_jj11i")
+
+[node name="HSeparator8" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle" unique_id=921665726]
+layout_mode = 2
 theme_override_constants/separation = 32
-alignment = 1
+theme_override_styles/separator = SubResource("StyleBoxEmpty_8l8h5")
 
-[node name="ElephantSizedPortionsNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GluttonVBox/TopRow" unique_id=2063908126 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
+[node name="BottomPanel" type="PanelContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle" unique_id=1442540242]
+visible = false
 layout_mode = 2
-icon = ExtResource("28_kbnfh")
+theme_override_styles/panel = SubResource("StyleBoxFlat_dy1uq")
 
-[node name="MoreMiceNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GluttonVBox/TopRow" unique_id=1759721605 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("29_1t1dk")
-
-[node name="Tier2Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GluttonVBox" unique_id=360814964]
+[node name="RouletteContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle" unique_id=1084098275]
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 5
-theme_override_constants/separation = 64
-alignment = 1
+size_flags_vertical = 4
+theme_override_constants/separation = 16
 
-[node name="GoldenSeedsNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GluttonVBox/Tier2Row" unique_id=1811324111 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
+[node name="RouletteTitle" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer" unique_id=1152091139]
 layout_mode = 2
-icon = ExtResource("30_tt5yh")
-
-[node name="PatientGardenerNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GluttonVBox/Tier2Row" unique_id=1121848534 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("31_j2qp1")
-
-[node name="Tier3Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GluttonVBox" unique_id=2086257426]
-layout_mode = 2
-size_flags_vertical = 5
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="BananaBountyNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GluttonVBox/Tier3Row" unique_id=392023226 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 6
-icon = ExtResource("32_j2qp1")
-
-[node name="GeodeContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain" unique_id=1766746747]
-layout_mode = 2
-theme_override_constants/separation = 48
-alignment = 1
-
-[node name="GeodeTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GeodeContainer" unique_id=190511536]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.545098, 0.341176, 0.164706, 1)
+theme_override_colors/font_color = Color(0.992157, 0.960784, 0.901961, 1)
+theme_override_colors/font_outline_color = Color(1, 0.298098, 0.253889, 1)
+theme_override_constants/outline_size = 16
 theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 48
-text = "Geode"
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_nkldi")
+text = "Today's Special:"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="GeodeHBox" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GeodeContainer" unique_id=728056974]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 48
-alignment = 1
-
-[node name="GeodeTier1Col" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox" unique_id=1610303620]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 96
-
-[node name="FertileGroundNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GeodeTier1Col" unique_id=1052446963 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("41_3lowy")
-
-[node name="MineralRichSoilNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GeodeTier1Col" unique_id=888145332 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("42_vj0ii")
-
-[node name="GedodeTier2Col" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox" unique_id=71607333]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 32
-
-[node name="RockmuncherNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GedodeTier2Col" unique_id=429650206 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("45_8af8k")
-
-[node name="GeodeCrackerNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GedodeTier2Col" unique_id=522164645 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("46_8af8k")
-
-[node name="GeodeTier3Col" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox" unique_id=1966942859]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 96
-alignment = 1
-
-[node name="CalculatedRiskNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GeodeTier3Col" unique_id=1386904753 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("49_h52a5")
-
-[node name="ScalesFavorNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/GeodeContainer/GeodeHBox/GeodeTier3Col" unique_id=149859084 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("51_ymci1")
-
-[node name="WranglerVbox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain" unique_id=1785197211]
-layout_mode = 2
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="WranglerTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/WranglerVbox" unique_id=1555390606]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.972549, 0.905882, 0.109804, 1)
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 48
-text = "Wrangler"
-horizontal_alignment = 1
-
-[node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/WranglerVbox" unique_id=1580138585]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 32
-alignment = 1
-
-[node name="ExtendedReachNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/WranglerVbox/TopRow" unique_id=671394172 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("34_7tg6c")
-
-[node name="ActiveGratificationNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/WranglerVbox/TopRow" unique_id=2095294698 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("35_v6u0p")
-
-[node name="Tier2Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/WranglerVbox" unique_id=1067750117]
+[node name="RotatingItemRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer" unique_id=950819968]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="LassoLarryNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/WranglerVbox/Tier2Row" unique_id=1904012721 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
+[node name="RotatingItemNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer/RotatingItemRow" unique_id=778081840 instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(160, 160)
 layout_mode = 2
-icon = ExtResource("36_ymci1")
+size_flags_horizontal = 4
+size_flags_vertical = 6
+theme_override_styles/normal = ExtResource("7_u52jj")
+theme_override_styles/pressed = ExtResource("8_dm4i6")
+theme_override_styles/hover = ExtResource("8_dm4i6")
+theme_override_styles/hover_pressed = ExtResource("8_dm4i6")
+theme_override_styles/disabled = ExtResource("9_ftkym")
+theme_override_styles/focus = ExtResource("8_dm4i6")
+icon = ExtResource("23_dm4i6")
+autowrap_mode = 0
+vertical_icon_alignment = 1
 
-[node name="Tier3Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/WranglerVbox" unique_id=78206069]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer/RotatingItemRow" unique_id=767712605]
+layout_mode = 2
+alignment = 1
+
+[node name="RerollCostLabel" type="RichTextLabel" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer/RotatingItemRow/VBoxContainer" unique_id=161944709]
+custom_minimum_size = Vector2(128, 64)
+layout_mode = 2
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(1, 0.40535185, 0.33678278, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_outline_size = 3
+theme_override_constants/shadow_offset_x = -2
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 8
+theme_override_fonts/normal_font = ExtResource("13_ojj7b")
+theme_override_font_sizes/normal_font_size = 32
+text = "8 L"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RerollButton" type="Button" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer/RotatingItemRow/VBoxContainer" unique_id=985466249]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/separation = 32
-alignment = 1
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_fqyal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_xgsnk")
+theme_override_styles/hover = SubResource("StyleBoxFlat_vsm7p")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_3lowy")
+theme_override_styles/focus = SubResource("StyleBoxFlat_vj0ii")
+icon = ExtResource("15_kbnfh")
+expand_icon = true
 
-[node name="DoubleLassoNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/WranglerVbox/Tier3Row" unique_id=1143475553 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("37_sc3ha")
-
-[node name="LassoRhythmNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest/HarvestMain/WranglerVbox/Tier3Row" unique_id=884296879 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("38_6plnu")
-
-[node name="ConnectionLines" type="Line2D" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Harvest" unique_id=1867965985]
-width = 3.0
-default_color = Color(0.556863, 1, 0, 1)
-
-[node name="The Redliner" type="Panel" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs" unique_id=1969534716]
+[node name="BnousButtonRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer" unique_id=1716488315]
 visible = false
-custom_minimum_size = Vector2(1280, 640)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("5_m70ya")
-metadata/_tab_index = 3
 
-[node name="RedlinerMain" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner" unique_id=1318078495]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 96
-alignment = 1
-
-[node name="AcrobatVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain" unique_id=1365275054]
-custom_minimum_size = Vector2(320, 0)
+[node name="NewGameSPlusButton" type="Button" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer/BnousButtonRow" unique_id=441858377]
+custom_minimum_size = Vector2(160, 64)
 layout_mode = 2
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="AcrobatLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/AcrobatVBox" unique_id=1866644855]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.972549, 0.905882, 0.109804, 1)
+size_flags_horizontal = 8
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0, 1, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 1, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 1, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 1, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 1, 0, 1)
+theme_override_colors/font_disabled_color = Color(0, 1, 0, 1)
 theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 48
-text = "Acrobat"
-horizontal_alignment = 1
+text = "new game s+"
+icon = ExtResource("16_070fx")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
 
-[node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/AcrobatVBox" unique_id=908856818]
+[node name="SkipGardenButton" type="Button" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer/BnousButtonRow" unique_id=781715314]
+custom_minimum_size = Vector2(160, 64)
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="SlitherSauceNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/AcrobatVBox/TopRow" unique_id=1261598966 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-icon = ExtResource("50_vwbkp")
-
-[node name="GoldSplitNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/AcrobatVBox/TopRow" unique_id=818930463 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-icon = ExtResource("25_a6n01")
-
-[node name="Tier2Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/AcrobatVBox" unique_id=1020763565]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="TenderizerNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/AcrobatVBox/Tier2Row" unique_id=568999398 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("51_4i0w6")
-
-[node name="JukeNJiveNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/AcrobatVBox/Tier2Row" unique_id=1800901433 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("52_4i0w6")
-
-[node name="AfterburnerNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/AcrobatVBox/Tier2Row" unique_id=1871634622 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("53_0sr15")
-
-[node name="Tier3Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/AcrobatVBox" unique_id=1075234374]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 48
-alignment = 1
-
-[node name="PopRocksNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/AcrobatVBox/Tier3Row" unique_id=96439708 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("54_xcbkb")
-
-[node name="AutotomyNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/AcrobatVBox/Tier3Row" unique_id=592468941 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("55_stkns")
-
-[node name="SurvivorVbox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain" unique_id=566047001]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-theme_override_constants/separation = 48
-alignment = 1
-
-[node name="SurvivorTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/SurvivorVbox" unique_id=180446557]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.556863, 0.556863, 0.576471, 1)
+theme_override_colors/font_color = Color(0.225337, 0.789171, 1, 1)
+theme_override_colors/font_focus_color = Color(0.223529, 0.788235, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.223529, 0.788235, 1, 1)
+theme_override_colors/font_hover_color = Color(0.223529, 0.788235, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.223529, 0.788235, 1, 1)
+theme_override_colors/font_disabled_color = Color(1.39579e-06, 0.453443, 0.594383, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_constants/line_spacing = 6
 theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 48
-text = "Survivor"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = ExtResource("17_r257i")
+theme_override_styles/pressed = ExtResource("18_1t1dk")
+theme_override_styles/hover = ExtResource("18_1t1dk")
+theme_override_styles/hover_pressed = ExtResource("18_1t1dk")
+theme_override_styles/disabled = ExtResource("19_tt5yh")
+theme_override_styles/focus = ExtResource("18_1t1dk")
+text = "Fast
+Track
+Skip"
 
-[node name="SurvivorPathContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/SurvivorVbox" unique_id=1056065190]
+[node name="CoreCol" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer" unique_id=970060538]
+custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 80
-
-[node name="SurvivorColL" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer" unique_id=809660233]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
 theme_override_constants/separation = 32
+alignment = 2
 
-[node name="MulliganMunchieNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColL" unique_id=1538169499 instance=ExtResource("12_hesgk")]
+[node name="ElephantSizedPortionsNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/CoreCol" unique_id=1555909810 instance=ExtResource("12_hesgk")]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
-icon = ExtResource("62_7m1o1")
-
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColL" unique_id=2073392700]
-layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_og3kt")
-
-[node name="PhoenixDawnNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColL" unique_id=88376479 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-icon = ExtResource("63_55di1")
-
-[node name="SurvivorColR" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer" unique_id=1483736579]
-layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 6
 size_flags_vertical = 4
-theme_override_constants/separation = 64
+theme_override_styles/normal = ExtResource("7_u52jj")
+theme_override_styles/pressed = ExtResource("8_dm4i6")
+theme_override_styles/hover = ExtResource("8_dm4i6")
+theme_override_styles/hover_pressed = ExtResource("8_dm4i6")
+theme_override_styles/disabled = ExtResource("9_ftkym")
+theme_override_styles/focus = ExtResource("8_dm4i6")
+icon = ExtResource("28_kbnfh")
+alignment = 0
+autowrap_mode = 0
+vertical_icon_alignment = 1
 
-[node name="LastStandNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColR" unique_id=1295336131 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("65_2wxcq")
-
-[node name="DeathDefiedNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColR" unique_id=693018907 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("66_2wxcq")
-
-[node name="MartyrdomNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/SurvivorVbox/SurvivorPathContainer/SurvivorColR" unique_id=1343642916 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("68_puhfl")
-
-[node name="FrenzyVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain" unique_id=1645525566]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="FrenzyTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox" unique_id=1605328662]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0, 1, 1)
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 48
-text = "Frenzy"
-horizontal_alignment = 1
-
-[node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox" unique_id=1834537403]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="ChainReactionNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/TopRow" unique_id=578455100 instance=ExtResource("12_hesgk")]
+[node name="MoreMiceNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/CoreCol" unique_id=791949563 instance=ExtResource("12_hesgk")]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+theme_override_styles/normal = ExtResource("7_u52jj")
+theme_override_styles/pressed = ExtResource("8_dm4i6")
+theme_override_styles/hover = ExtResource("8_dm4i6")
+theme_override_styles/hover_pressed = ExtResource("8_dm4i6")
+theme_override_styles/disabled = ExtResource("9_ftkym")
+theme_override_styles/focus = ExtResource("8_dm4i6")
+icon = ExtResource("29_1t1dk")
+alignment = 0
+autowrap_mode = 0
+vertical_icon_alignment = 1
+
+[node name="SnakeClickerNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/CoreCol" unique_id=19305387 instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+theme_override_styles/normal = ExtResource("7_u52jj")
+theme_override_styles/pressed = ExtResource("8_dm4i6")
+theme_override_styles/hover = ExtResource("8_dm4i6")
+theme_override_styles/hover_pressed = ExtResource("8_dm4i6")
+theme_override_styles/disabled = ExtResource("9_ftkym")
+theme_override_styles/focus = ExtResource("8_dm4i6")
+alignment = 0
+autowrap_mode = 0
+vertical_icon_alignment = 1
+
+[node name="ChainReactionNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/CoreCol" unique_id=711801040 instance=ExtResource("12_hesgk")]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+theme_override_styles/normal = ExtResource("7_u52jj")
+theme_override_styles/pressed = ExtResource("8_dm4i6")
+theme_override_styles/hover = ExtResource("8_dm4i6")
+theme_override_styles/hover_pressed = ExtResource("8_dm4i6")
+theme_override_styles/disabled = ExtResource("9_ftkym")
+theme_override_styles/focus = ExtResource("8_dm4i6")
 icon = ExtResource("57_641wg")
+alignment = 0
+autowrap_mode = 0
+vertical_icon_alignment = 1
 
-[node name="LingeringRushNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/TopRow" unique_id=1737578384 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(80, 80)
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/CoreCol" unique_id=294400890]
 layout_mode = 2
-icon = ExtResource("59_641wg")
+theme_override_constants/separation = 16
 
-[node name="Tier2Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox" unique_id=1394855357]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="GoldenOpportunityNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/Tier2Row" unique_id=1201976701 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("51_ymci1")
-
-[node name="OverdriveNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/Tier2Row" unique_id=69646903 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("58_55di1")
-
-[node name="Tier3Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox" unique_id=562774162]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="ZenithNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner/RedlinerMain/FrenzyVBox/Tier3Row" unique_id=1362517428 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("61_tnop2")
-
-[node name="ConnectionLines" type="Line2D" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Redliner" unique_id=1739298869]
-width = 3.0
-default_color = Color(0.556863, 1, 0, 1)
-
-[node name="The Ssscale" type="Panel" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs" unique_id=2131153497]
-visible = false
-custom_minimum_size = Vector2(1280, 640)
-layout_mode = 2
-theme_override_styles/panel = ExtResource("5_m70ya")
-metadata/_tab_index = 4
-
-[node name="SsscaleMain" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale" unique_id=1223380957]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 160
-alignment = 1
-
-[node name="IllusionistContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain" unique_id=185894142]
-layout_mode = 2
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="IllusionistTitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer" unique_id=64187835]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.313726, 0.890196, 0.760784, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_y = 6
-theme_override_constants/outline_size = 18
-theme_override_constants/shadow_outline_size = 8
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 48
-text = "Illusionist"
-horizontal_alignment = 1
-
-[node name="TopRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer" unique_id=8253548]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="GhostTailNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer/TopRow" unique_id=980714363 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("69_puhfl")
-
-[node name="EyeBeholderNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer/TopRow" unique_id=216884590 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("74_y3pwa")
-
-[node name="Tier2Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer" unique_id=1289207391]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 48
-alignment = 1
-
-[node name="PhaseShiftNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer/Tier2Row" unique_id=2036220165 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("70_ttmb4")
-
-[node name="BlinkNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer/Tier2Row" unique_id=1502884600 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("71_y3pwa")
-
-[node name="3CardMontyNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer/Tier2Row" unique_id=358306334 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("72_i7e00")
-
-[node name="Tier3Row" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer" unique_id=2024286058]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 48
-alignment = 1
-
-[node name="FracturedSelfNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer/Tier3Row" unique_id=1784393710 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("73_myfcn")
-
-[node name="FastTrackNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer/Tier3Row" unique_id=1362637999 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("21_u52jj")
-
-[node name="DazzlePieNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/IllusionistContainer/Tier3Row" unique_id=1698953927 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("74_y3pwa")
-
-[node name="ArchitectContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain" unique_id=54716396]
-layout_mode = 2
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="ArchitectLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer" unique_id=879679176]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.290196, 0.564706, 0.886275, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_y = 6
-theme_override_constants/outline_size = 18
-theme_override_constants/shadow_outline_size = 8
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 48
-text = "Architect"
-horizontal_alignment = 1
-
-[node name="TopRowLifestyle" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer" unique_id=283757414]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 64
-
-[node name="EdgeLordNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer/TopRowLifestyle" unique_id=1692413365 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-icon = ExtResource("75_i7e00")
-
-[node name="MiddleRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer" unique_id=1489279603]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="BorderCzarNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer/MiddleRow" unique_id=1802965811 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 1
-icon = ExtResource("76_uxp3x")
-
-[node name="MastersBlueprintNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer/MiddleRow" unique_id=813834962 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 1
-icon = ExtResource("82_ymci1")
-
-[node name="ZoningOrdinanceNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer/MiddleRow" unique_id=1738493981 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 1
-icon = ExtResource("75_vxegg")
-
-[node name="BottomRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer" unique_id=731666919]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 48
-
-[node name="BurrowNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer/BottomRow" unique_id=1804918147 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("78_8ybj1")
-
-[node name="ShatterRealityNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer/BottomRow" unique_id=1294441088 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("82_v6u0p")
-
-[node name="FoldSpaceNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer/BottomRow" unique_id=31537217 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("81_8ybj1")
-
-[node name="PocketGardenNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale/SsscaleMain/ArchitectContainer/BottomRow" unique_id=1006667065 instance=ExtResource("12_hesgk")]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-icon = ExtResource("80_v6u0p")
-
-[node name="ConnectionLines" type="Line2D" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/The Ssscale" unique_id=1837028452]
+[node name="ConnectionLines" type="Line2D" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand" unique_id=1837028452]
 width = 3.0
 default_color = Color(0.556863, 1, 0, 1)
 
 [node name="SnakeEyes" type="Panel" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs" unique_id=294582084]
-custom_minimum_size = Vector2(1280, 640)
+visible = false
+custom_minimum_size = Vector2(1280, 544)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("5_m70ya")
-metadata/_tab_index = 5
+metadata/_tab_index = 1
 
 [node name="MainContent" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes" unique_id=826938034]
 layout_mode = 1
@@ -1403,49 +671,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
-alignment = 1
-
-[node name="LeftColumn" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent" unique_id=403750761]
-custom_minimum_size = Vector2(448, 0)
-layout_mode = 2
 theme_override_constants/separation = 64
 alignment = 1
 
-[node name="SnakeEyesLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/LeftColumn" unique_id=1373701801]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.960784, 0.65098, 0.137255, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 5
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 16
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 48
-theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = "Gamba?"
-horizontal_alignment = 1
-vertical_alignment = 1
-text_direction = 1
-
-[node name="CoinFlipCuriousNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/LeftColumn" unique_id=186173541 instance=ExtResource("12_hesgk")]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("95_6plnu")
-expand_icon = false
-
-[node name="PassiveIncomeNode" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/LeftColumn" unique_id=872549050 instance=ExtResource("12_hesgk")]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("96_l1y2w")
-expand_icon = false
-
 [node name="PanelContainer" type="PanelContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent" unique_id=253443394]
-custom_minimum_size = Vector2(0, 480)
+custom_minimum_size = Vector2(480, 480)
 layout_mode = 2
-size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_lwbsw")
 
@@ -1476,12 +707,12 @@ You win 300 mg of Pulp!"
 horizontal_alignment = 1
 
 [node name="CoinContainerControl" type="Control" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/PanelContainer" unique_id=1789385222]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
 [node name="CoinSprite" type="Sprite2D" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/PanelContainer/CoinContainerControl" unique_id=890144037]
-visible = false
 scale = Vector2(2, 2)
 texture = ExtResource("15_xbikd")
 
@@ -1498,99 +729,9 @@ texture = ExtResource("16_645ey")
 custom_minimum_size = Vector2(448, 0)
 layout_mode = 2
 size_flags_horizontal = 4
+size_flags_vertical = 4
 theme_override_constants/separation = 48
 alignment = 1
-
-[node name="SnakeCoinContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn" unique_id=499209555]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 32
-alignment = 1
-
-[node name="SnakeCoinLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer" unique_id=957332084]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.960784, 0.65098, 0.137255, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 5
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 16
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
-text = "SnakeCoin 2:1"
-horizontal_alignment = 1
-vertical_alignment = 1
-text_direction = 1
-
-[node name="WagerInputRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer" unique_id=1213295393]
-layout_mode = 2
-theme_override_constants/separation = 64
-alignment = 1
-
-[node name="CallHeadsButton" type="Button" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer/WagerInputRow" unique_id=571675884]
-custom_minimum_size = Vector2(160, 80)
-layout_mode = 2
-size_flags_vertical = 5
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 14
-theme_override_constants/line_spacing = 6
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = ExtResource("78_6plnu")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
-theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
-theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
-theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
-theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
-text = "Heads
-(5000mL)"
-icon = ExtResource("13_xuba0")
-
-[node name="CallTailsButton" type="Button" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer/WagerInputRow" unique_id=2124724025]
-custom_minimum_size = Vector2(160, 80)
-layout_mode = 2
-size_flags_vertical = 5
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 14
-theme_override_constants/line_spacing = 6
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = ExtResource("78_6plnu")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
-theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
-theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
-theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
-theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
-text = "Tails
-(5 mL)"
-icon = ExtResource("14_og3kt")
-icon_alignment = 2
-
-[node name="WagerInputRow2" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer" unique_id=493294958]
-layout_mode = 2
-
-[node name="SnakeCoinSlider" type="HSlider" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer/WagerInputRow2" unique_id=668596504]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_icons/grabber = ExtResource("14_o5sko")
-theme_override_icons/grabber_highlight = ExtResource("14_o5sko")
-theme_override_styles/slider = SubResource("StyleBoxFlat_xbikd")
-min_value = 1.0
-value = 1.0
 
 [node name="HouseSpecialContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn" unique_id=1693699288]
 layout_mode = 2
@@ -1710,8 +851,292 @@ theme_override_styles/slider = SubResource("StyleBoxFlat_xbikd")
 min_value = 1.0
 value = 1.0
 
+[node name="SnakeCoinContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn" unique_id=499209555]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="SnakeCoinLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer" unique_id=957332084]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.960784, 0.65098, 0.137255, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 5
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
+text = "SnakeCoin 2:1"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_direction = 1
+
+[node name="WagerInputRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer" unique_id=1213295393]
+layout_mode = 2
+theme_override_constants/separation = 64
+alignment = 1
+
+[node name="CallHeadsButton" type="Button" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer/WagerInputRow" unique_id=571675884]
+custom_minimum_size = Vector2(160, 80)
+layout_mode = 2
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 14
+theme_override_constants/line_spacing = 6
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = ExtResource("78_6plnu")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
+theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
+theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
+text = "Heads
+(5000mL)"
+icon = ExtResource("13_xuba0")
+
+[node name="CallTailsButton" type="Button" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer/WagerInputRow" unique_id=2124724025]
+custom_minimum_size = Vector2(160, 80)
+layout_mode = 2
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 14
+theme_override_constants/line_spacing = 6
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = ExtResource("78_6plnu")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_7tg6c")
+theme_override_styles/hover = SubResource("StyleBoxTexture_7sh5a")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_6nmux")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_mvg52")
+theme_override_styles/focus = SubResource("StyleBoxTexture_l1y2w")
+text = "Tails
+(5 mL)"
+icon = ExtResource("14_og3kt")
+icon_alignment = 2
+
+[node name="WagerInputRow2" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer" unique_id=493294958]
+layout_mode = 2
+
+[node name="SnakeCoinSlider" type="HSlider" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/RightColumn/SnakeCoinContainer/WagerInputRow2" unique_id=668596504]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_icons/grabber = ExtResource("14_o5sko")
+theme_override_icons/grabber_highlight = ExtResource("14_o5sko")
+theme_override_styles/slider = SubResource("StyleBoxFlat_xbikd")
+min_value = 1.0
+value = 1.0
+
+[node name="Stats" type="Panel" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs" unique_id=35992840]
+visible = false
+custom_minimum_size = Vector2(1280, 544)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("5_m70ya")
+metadata/_tab_index = 2
+
+[node name="StatsMain" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats" unique_id=2104331440]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="HSeparator3" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain" unique_id=1591065059]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxEmpty_sc3ha")
+
+[node name="StatsHBOX" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain" unique_id=1867371090]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ClassLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/StatsHBOX" unique_id=281213390]
+custom_minimum_size = Vector2(256, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.152941, 0, 0.176471, 1)
+theme_override_constants/shadow_offset_x = 5
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
+text = "Class:"
+horizontal_alignment = 1
+
+[node name="DifficultyLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/StatsHBOX" unique_id=69934597]
+custom_minimum_size = Vector2(256, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.152941, 0, 0.176471, 1)
+theme_override_constants/shadow_offset_x = 5
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
+text = "Difficulty:"
+horizontal_alignment = 1
+
+[node name="GardenNumberLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/StatsHBOX" unique_id=978960820]
+custom_minimum_size = Vector2(256, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.152941, 0, 0.176471, 1)
+theme_override_constants/shadow_offset_x = 5
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_le8vw")
+text = "Garden 9: One Guitar"
+horizontal_alignment = 1
+
+[node name="MainRowHBOX" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain" unique_id=1616940038]
+layout_mode = 2
+theme_override_constants/separation = 128
+alignment = 1
+
+[node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX" unique_id=1349422183]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_v6u0p")
+horizontal_scroll_mode = 0
+
+[node name="PulpLootGrid" type="GridContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/ScrollContainer" unique_id=1462494456]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 5
+
+[node name="LevelUpStatsContainer" type="PanelContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX" unique_id=969057726]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ymci1")
+
+[node name="VBoxStats" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer" unique_id=1423210044]
+layout_mode = 2
+alignment = 1
+
+[node name="FruitRewardStatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=121563515]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = -4
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 14
+theme_override_constants/shadow_outline_size = 3
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 28
+text = "Growth / fruit = "
+
+[node name="MaxFruitsStatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=1464559208]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = -4
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 14
+theme_override_constants/shadow_outline_size = 3
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 28
+text = "Max fruits = "
+
+[node name="GridSizeStatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=1763913463]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = -4
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 14
+theme_override_constants/shadow_outline_size = 3
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 28
+text = "Grid Size = "
+
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=327398095]
+layout_mode = 2
+theme_override_constants/separation = 32
+theme_override_styles/separator = SubResource("StyleBoxEmpty_sc3ha")
+
+[node name="TotalFruitsStatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=342972926]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = -4
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 14
+theme_override_constants/shadow_outline_size = 3
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 28
+text = "Fruits eaten this run:"
+
+[node name="TotalJuiceStatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=1798823118]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = -4
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 14
+theme_override_constants/shadow_outline_size = 3
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 28
+text = "Juice earned this Run:"
+
+[node name="HSeparator2" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=1011536485]
+layout_mode = 2
+theme_override_constants/separation = 32
+theme_override_styles/separator = SubResource("StyleBoxEmpty_sc3ha")
+
+[node name="NextGardenGoalLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/MainRowHBOX/LevelUpStatsContainer/VBoxStats" unique_id=1282390621]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.843137, 1, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = -4
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 14
+theme_override_constants/shadow_outline_size = 3
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 28
+text = "Next Garden at:"
+
+[node name="HSeparator4" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain" unique_id=1246513975]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxEmpty_sc3ha")
+
+[node name="HSeparator2" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain" unique_id=166240356]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxEmpty_sc3ha")
+
 [node name="BottomPanel" type="PanelContainer" parent="." unique_id=364164375]
-custom_minimum_size = Vector2(0, 84)
+custom_minimum_size = Vector2(0, 128)
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
@@ -1720,69 +1145,27 @@ offset_top = -64.0
 grow_horizontal = 2
 grow_vertical = 0
 size_flags_horizontal = 4
-size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_kr3ym")
 
 [node name="BottomRowHBox" type="HBoxContainer" parent="BottomPanel" unique_id=176603033]
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
+theme_override_constants/separation = 0
 alignment = 1
 
-[node name="BottomPulpLabel" type="Label" parent="BottomPanel/BottomRowHBox" unique_id=1713619378]
-custom_minimum_size = Vector2(320, 64)
+[node name="JuiceIcon" type="TextureRect" parent="BottomPanel/BottomRowHBox" unique_id=228610716]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 0
-theme_override_colors/font_color = Color(1, 0.909804, 0.745098, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 6
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 12
-theme_override_constants/shadow_outline_size = 12
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 36
-text = "15000 mg"
-horizontal_alignment = 1
-vertical_alignment = 2
-
-[node name="PulpIcon" type="TextureRect" parent="BottomPanel/BottomRowHBox/BottomPulpLabel" unique_id=2061362186]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 1
-anchors_preset = 9
-anchor_bottom = 1.0
-grow_vertical = 2
-size_flags_horizontal = 4
 size_flags_vertical = 4
-texture = ExtResource("93_v6u0p")
+texture = ExtResource("33_j2qp1")
 expand_mode = 1
 
-[node name="ResumeButton" type="Button" parent="BottomPanel/BottomRowHBox" unique_id=2023398902]
-custom_minimum_size = Vector2(256, 96)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.686275, 0.933333, 0.933333, 1)
-theme_override_colors/font_focus_color = Color(0.686275, 0.933333, 0.933333, 1)
-theme_override_colors/font_pressed_color = Color(0.686275, 0.933333, 0.933333, 1)
-theme_override_colors/font_hover_color = Color(0.686275, 0.933333, 0.933333, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.686275, 0.933333, 0.933333, 1)
-theme_override_colors/font_outline_color = Color(0.152941, 0, 0.176471, 1)
-theme_override_constants/outline_size = 14
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = ExtResource("19_02rna")
-theme_override_styles/pressed = ExtResource("18_0hpf0")
-theme_override_styles/hover = ExtResource("16_vdgk6")
-theme_override_styles/hover_pressed = ExtResource("16_vdgk6")
-theme_override_styles/disabled = ExtResource("17_dd5dw")
-theme_override_styles/focus = ExtResource("16_vdgk6")
-text = "Resume"
-
 [node name="BottomJuiceLabel" type="Label" parent="BottomPanel/BottomRowHBox" unique_id=1966467675]
-custom_minimum_size = Vector2(320, 64)
+custom_minimum_size = Vector2(128, 80)
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 0
+size_flags_vertical = 1
 theme_override_colors/font_color = Color(0.960784, 0.603922, 0.25098, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -1791,27 +1174,19 @@ theme_override_constants/shadow_offset_y = 4
 theme_override_constants/outline_size = 12
 theme_override_constants/shadow_outline_size = 12
 theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 36
-text = "200 L"
-horizontal_alignment = 1
-vertical_alignment = 2
+theme_override_font_sizes/font_size = 48
+text = "20 L"
+vertical_alignment = 1
 
-[node name="JuiceIcon" type="TextureRect" parent="BottomPanel/BottomRowHBox/BottomJuiceLabel" unique_id=228610716]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -64.0
-offset_top = -64.0
-grow_horizontal = 0
-grow_vertical = 0
+[node name="NextGardenButton" type="Button" parent="BottomPanel/BottomRowHBox" unique_id=2023398902]
+custom_minimum_size = Vector2(256, 80)
+layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-texture = ExtResource("98_ymci1")
-expand_mode = 1
+theme = ExtResource("32_d8bjv")
+theme_override_fonts/font = ExtResource("13_ojj7b")
+theme_override_font_sizes/font_size = 32
+text = "Next Garden"
 
 [node name="DescriptionDelayTimer" type="Timer" parent="." unique_id=1994179671]
 wait_time = 0.2

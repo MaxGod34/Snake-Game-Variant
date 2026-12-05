@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://d22o2nuqpx8p4"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_f1yx4"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_0o0dk"]
+
+[resource]
+script = ExtResource("2_0o0dk")
+id = &"juke_n_jive"
+display_name = "Juke N Jive"
+description = "Unlocks Juke N Jive, jukes extend combo timer"
+tier = 1
+branch = 12
+unique_per_run = true
+unlocks = Array[String](["Juke N Jive"])

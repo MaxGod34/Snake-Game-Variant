@@ -11,6 +11,5 @@ description = "+1 to max combo"
 icon = ExtResource("1_mfi8n")
 path = "The Redline"
 sub_path = "Frenzy"
-costs = Array[int]([1, 1, 2, 3, 5, 8, 13, 21, 34])
-level_values = Array[float]([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0])
+costs = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 metadata/_custom_type_script = "uid://cufh03jas3moe"

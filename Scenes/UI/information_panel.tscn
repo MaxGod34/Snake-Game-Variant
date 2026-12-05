@@ -1,57 +1,68 @@
 [gd_scene format=3 uid="uid://cy78aj0eaeuv2"]
 
+[ext_resource type="StyleBox" uid="uid://cwah74vudbgfi" path="res://Scenes/UI/settings_panel_stylebox.tres" id="1_n4ka4"]
 [ext_resource type="FontFile" uid="uid://cha75a3r45es6" path="res://Assets/Fonts/easvhs.ttf" id="2_40xf2"]
 [ext_resource type="Script" uid="uid://b6hfbkpju0rb0" path="res://Scripts/information_panel.gd" id="2_dhsml"]
 [ext_resource type="PackedScene" uid="uid://tvxrdks8jhqx" path="res://Scenes/UI/gps_tracker.tscn" id="4_dhsml"]
+[ext_resource type="Texture2D" uid="uid://c7s4ogavu7gfs" path="res://Assets/Icons/white_swatch.png" id="4_ksswb"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_n4ka4"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n4ka4"]
-bg_color = Color(0, 0, 0, 0.6901961)
-border_width_left = 24
-border_width_top = 24
-border_width_right = 24
-border_width_bottom = 16
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_flvwp"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0, 0, 0, 0.84313726)
+border_width_left = 32
+border_width_top = 32
+border_width_right = 32
+border_width_bottom = 32
 border_color = Color(1, 0, 0, 1)
 border_blend = true
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5uits"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_k7x66"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+texture = ExtResource("4_ksswb")
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+modulate_color = Color(18.892157, 0, 0, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f22lx"]
-content_margin_top = 32.0
-bg_color = Color(0, 0, 0, 0.6901961)
-border_width_left = 16
-border_width_top = 16
-border_width_right = 16
-border_width_bottom = 16
-border_color = Color(1, 1, 0, 1)
-border_blend = true
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_7ht6i"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+texture = ExtResource("4_ksswb")
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+modulate_color = Color(0, 0.7294118, 0.29803923, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_n4ka4"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
 
 [node name="InformationPanel" type="PanelContainer" unique_id=783177589]
 custom_minimum_size = Vector2(344, 0)
-anchors_preset = 3
-anchor_left = 1.0
+anchors_preset = 2
 anchor_top = 1.0
-anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -320.0
-offset_top = -340.0
-grow_horizontal = 0
+offset_top = -352.0
+offset_right = 352.0
 grow_vertical = 0
 size_flags_horizontal = 8
-theme_override_styles/panel = SubResource("StyleBoxEmpty_n4ka4")
+size_flags_vertical = 8
+theme_override_styles/panel = ExtResource("1_n4ka4")
 script = ExtResource("2_dhsml")
 
 [node name="VBoxMain" type="VBoxContainer" parent="." unique_id=1316223528]
+custom_minimum_size = Vector2(352, 0)
 layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 0
 alignment = 2
 
 [node name="ComboMeter" type="VBoxContainer" parent="VBoxMain" unique_id=1762417039]
@@ -60,6 +71,26 @@ layout_mode = 2
 theme_override_constants/separation = 0
 alignment = 1
 
+[node name="ComboWindowLabel" type="RichTextLabel" parent="VBoxMain/ComboMeter" unique_id=821272975]
+custom_minimum_size = Vector2(164, 0)
+layout_mode = 2
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.72156864)
+theme_override_colors/font_shadow_color = Color(1, 0, 0, 1)
+theme_override_constants/shadow_outline_size = 16
+theme_override_constants/shadow_offset_x = -2
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/normal_font = ExtResource("2_40xf2")
+theme_override_font_sizes/normal_font_size = 48
+theme_override_styles/normal = SubResource("StyleBoxFlat_flvwp")
+bbcode_enabled = true
+text = "4.9 s
+"
+fit_content = true
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="ComboCounterLabel" type="RichTextLabel" parent="VBoxMain/ComboMeter" unique_id=459799323]
 custom_minimum_size = Vector2(128, 0)
 layout_mode = 2
@@ -67,43 +98,23 @@ theme_override_colors/default_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(1, 0, 0, 0.72156864)
 theme_override_colors/font_shadow_color = Color(1, 0, 0, 1)
 theme_override_constants/shadow_outline_size = 16
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = -2
+theme_override_constants/shadow_offset_x = -2
+theme_override_constants/shadow_offset_y = 1
 theme_override_constants/outline_size = 16
 theme_override_fonts/normal_font = ExtResource("2_40xf2")
 theme_override_font_sizes/normal_font_size = 48
-theme_override_styles/normal = SubResource("StyleBoxFlat_n4ka4")
+theme_override_styles/normal = SubResource("StyleBoxFlat_flvwp")
 bbcode_enabled = true
-text = "COMBO: 5"
+text = "5X"
 fit_content = true
 scroll_active = false
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ComboWindowLabel" type="RichTextLabel" parent="VBoxMain/ComboMeter" unique_id=821272975]
-custom_minimum_size = Vector2(164, 0)
+[node name="HSeparator2" type="HSeparator" parent="VBoxMain/ComboMeter" unique_id=220915773]
 layout_mode = 2
-theme_override_colors/default_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(1, 0, 0, 0.72156864)
-theme_override_colors/font_shadow_color = Color(1, 0, 0, 1)
-theme_override_constants/shadow_outline_size = 16
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = -2
-theme_override_constants/outline_size = 16
-theme_override_fonts/normal_font = ExtResource("2_40xf2")
-theme_override_font_sizes/normal_font_size = 48
-theme_override_styles/normal = SubResource("StyleBoxFlat_n4ka4")
-bbcode_enabled = true
-text = "TSLF: 5.7s"
-fit_content = true
-scroll_active = false
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="HSeparator" type="HSeparator" parent="VBoxMain" unique_id=1513698940]
-layout_mode = 2
-theme_override_constants/separation = 48
-theme_override_styles/separator = SubResource("StyleBoxEmpty_5uits")
+theme_override_constants/separation = 32
+theme_override_styles/separator = SubResource("StyleBoxTexture_k7x66")
 
 [node name="GardenDataContainer" type="VBoxContainer" parent="VBoxMain" unique_id=813628406]
 layout_mode = 2
@@ -112,17 +123,23 @@ theme_override_constants/separation = 0
 alignment = 2
 
 [node name="GPSTracker" parent="VBoxMain/GardenDataContainer" unique_id=1358797785 instance=ExtResource("4_dhsml")]
+custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
 size_flags_vertical = 8
 
+[node name="HSeparator" type="HSeparator" parent="VBoxMain/GardenDataContainer" unique_id=1520936852]
+layout_mode = 2
+theme_override_constants/separation = 32
+theme_override_styles/separator = SubResource("StyleBoxTexture_7ht6i")
+
 [node name="GardenStatus" type="VBoxContainer" parent="VBoxMain/GardenDataContainer" unique_id=848061882]
-custom_minimum_size = Vector2(0, 196)
+custom_minimum_size = Vector2(0, 160)
+custom_maximum_size = Vector2(-1, 160)
 layout_mode = 2
 theme_override_constants/separation = 0
 alignment = 1
 
-[node name="RunTimerLabel" type="Label" parent="VBoxMain/GardenDataContainer/GardenStatus" unique_id=1608725044]
-custom_minimum_size = Vector2(160, 0)
+[node name="GardenNameLabel" type="Label" parent="VBoxMain/GardenDataContainer/GardenStatus" unique_id=1120597646]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94902, 0.972549, 0, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
@@ -132,27 +149,23 @@ theme_override_constants/shadow_offset_y = 4
 theme_override_constants/outline_size = 12
 theme_override_constants/shadow_outline_size = 4
 theme_override_fonts/font = ExtResource("2_40xf2")
-theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_f22lx")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxEmpty_n4ka4")
+text = "G1: The Juice Box "
+horizontal_alignment = 1
+
+[node name="RunTimerLabel" type="Label" parent="VBoxMain/GardenDataContainer/GardenStatus" unique_id=1608725044]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94902, 0.972549, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = -4
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 12
+theme_override_constants/shadow_outline_size = 4
+theme_override_fonts/font = ExtResource("2_40xf2")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxEmpty_n4ka4")
 text = "42.6s"
 horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="GardenNameLabel" type="Label" parent="VBoxMain/GardenDataContainer/GardenStatus" unique_id=1120597646]
-custom_minimum_size = Vector2(0, 192)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.94902, 0.972549, 0, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = -4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 12
-theme_override_constants/shadow_outline_size = 4
-theme_override_fonts/font = ExtResource("2_40xf2")
-theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_f22lx")
-text = "The Juice Box 
-(Garden 1)
-Goal: 4800"
-horizontal_alignment = 1
-vertical_alignment = 1
+vertical_alignment = 2

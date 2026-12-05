@@ -57,22 +57,18 @@ func update_display(data: Dictionary):
 	
 	run_timer_label.text = data["run_time_string"]
 	garden_name_label.text = "%s\n(Garden %s)\nGoal: %s" % [data["garden_name"], data["garden_number"], data["garden_goal"]]
-	if data["sugar_rush_unlocked"]:
+	if data["combo_is_active"]:
 		frenzy_meter_container.visible = true
-		
-		if data["combo_is_active"]:
-			combo_window_label.visible = true
-			combo_window_label.text = "Combo Window: %.1f" % data["combo_window_time"]
-		else:
-			combo_window_label.visible = false
-		
-		if data["combo_count"] > 1:
-			combo_counter_label.visible = true
-			combo_counter_label.text = "x%s COMBO!" % data["combo_count"]
-		else:
-			combo_counter_label.visible = false
+
+		combo_window_label.visible = true
+		combo_window_label.text = "Combo Window: %.1f" % data["combo_window_time"]
 	else:
-		frenzy_meter_container.visible = false
+		combo_window_label.text = "Combo DROPPED!"
+	if data["combo_count"] > 0:
+		combo_counter_label.visible = true
+		combo_counter_label.text = "x%s COMBO!" % data["combo_count"]
+	else:
+		combo_counter_label.text = "x0 COMBO?"
 
 	
 	

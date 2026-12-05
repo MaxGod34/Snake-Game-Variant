@@ -13,6 +13,7 @@ signal quit_pressed
 @onready var score_label: Label = $CenterContainer/CardPanel/VBoxMain/StatsGrid/ScoreLabel
 @onready var time_label: Label = $CenterContainer/CardPanel/VBoxMain/StatsGrid/TimeLabel
 @onready var fang_amount_label: Label = $CenterContainer/CardPanel/VBoxMain/StatsGrid/FangAmountLabel
+@onready var reroll_label: Label = $CenterContainer/CardPanel/VBoxMain/StatsGrid/RerollLabel
 
 @onready var restart_button: Button = $CenterContainer/CardPanel/VBoxMain/ButtonRow/RestartButton
 @onready var quit_button: Button = $CenterContainer/CardPanel/VBoxMain/ButtonRow/QuitButton
@@ -89,5 +90,8 @@ func show_results(summary: Dictionary) -> void:
 		fang_amount_label.text = "+%d Fangs  (First Clear!)" % fangs
 	else:
 		fang_amount_label.text = "+/- 0 Fangs"
-
+	
+	# 4. Reroll Lbl Text
+	reroll_label.text = "# of rerolls: %s" % GameManager.total_rerolls_this_run
+	
 	visible = true

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://7qnnqcbcsmv3"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_751lb"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_wqntq"]
+
+[resource]
+script = ExtResource("2_wqntq")
+id = &"gravity"
+display_name = "Gravity"
+description = "Extended Reach (5x5) + 2 MM lvl"
+tier = 1
+branch = 7
+unique_per_run = true
+upgrade_deltas = {
+"Extended Reach": 1,
+"More Mice": 2
+}

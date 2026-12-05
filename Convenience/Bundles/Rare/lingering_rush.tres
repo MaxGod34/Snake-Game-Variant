@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://w16deseiet3x"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_w1be6"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_xwp2j"]
+
+[resource]
+script = ExtResource("2_xwp2j")
+id = &"lingering_rush"
+display_name = "Lingering Rush"
+description = "X1.0 ALL growth; gains x0.35 if you reach max combo"
+tier = 1
+unique_per_run = true
+x_all_per_max_combo_garden = 0.35

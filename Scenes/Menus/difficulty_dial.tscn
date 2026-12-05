@@ -44,7 +44,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 alignment = 2
 
 [node name="TierModifierLabel" type="RichTextLabel" parent="VBoxMain" unique_id=456415069]
@@ -76,6 +76,7 @@ text = "1	Increase Speed 15%
 5	On lvl up, spawn a rock
 6	Rerolls Scale Faster
 7	Smaller Starting Area"
+fit_content = true
 vertical_alignment = 2
 
 [node name="TierStatusLabel" type="RichTextLabel" parent="VBoxMain" unique_id=581116844]

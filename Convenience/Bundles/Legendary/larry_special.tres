@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://vv6cvgr38iyg"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_mbevd"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_f5757"]
+
+[resource]
+script = ExtResource("2_f5757")
+id = &"larry_special"
+display_name = "Larry Special"
+description = "X1.5X all growth; +0.15X for every different set you own a piece of"
+tier = 2
+unique_per_run = true
+x_all_growth_mult = 1.5
+x_all_per_set_touched = 0.15

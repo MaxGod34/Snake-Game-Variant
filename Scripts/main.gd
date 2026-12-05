@@ -70,6 +70,11 @@ var trippy_grid_shader = preload("res://Shaders/trippy_grid.gdshader")
 var current_camera_quadrant: int = 0
 @onready var lighthouse_pivot = $LighthousePivot
 
+var multiball_clones_this_garden: int = 0
+var garden_elapsed_time: float = 0.0
+var hit_max_combo_this_garden: bool = false
+var visited_quadrants_this_garden: Dictionary = {0: true}
+var rocks_erased_this_garden: int = 0
 #-------SIGNALS--------#
 signal game_is_over(score)
 
@@ -80,8 +85,7 @@ func _ready():
 	var class_data = GameManager.class_data[GameManager.chosen_class]
 	# ---Reset Run Stats---
 	GameManager.has_died_this_garden = false
-	GameManager.garden_weaver_used_this_garden = false
-	GameManager.fruits_eaten_this_run = 0
+	GameManager.fruits_eaten_this_garden = 0
 	initial_snake_length = 1
 	# ---Speed Setup---
 	var start_speed = class_data.start_speed
@@ -126,14 +130,12 @@ func _ready():
 	head.hit_self.connect(game_over)
 	#-------MENUS AND TRANSITION SIGNALS------#
 		# ---MAIN REFERENCES---
-	$UI/PulpsicleStand.main_game = self
 	$UI/UpgradeMenu.main_game = self
 		# ---PULP STAND---
-	$UI/PulpsicleStand.skip_garden_pressed.connect(_on_skip_garden_pressed)
-	$UI/PulpsicleStand.continue_to_next_garden.connect(_on_pulpsicle_stand_continue_pressed)
+	$UI/UpgradeMenu.skip_garden_pressed.connect(_on_skip_garden_pressed)
+	$UI/UpgradeMenu.continue_to_next_garden.connect(_go_to_next_garden)
 	GameManager.go_back_garden_requested.connect(_on_go_back_garden_requested)
 		# ---UPGRADE MENU---
-	$UI/UpgradeMenu.resume_game_pressed.connect(_on_upgrade_menu_resume_game_pressed)
 		# ---GAME OVER SCREEN---
 	end_of_run_screen.restart_pressed.connect(_on_restart_pressed)
 	end_of_run_screen.quit_pressed.connect(_on_quit_to_menu_pressed)
@@ -156,6 +158,14 @@ func _ready():
 	# ---OBSTACLE SETUP---
 	setup_initial_obstacles()
 	# ---SPAWN INITIAL FRUITS---
+	multiball_clones_this_garden = 0
+	garden_elapsed_time = 0.0
+	hit_max_combo_this_garden = false
+	visited_quadrants_this_garden = {0: true}
+	for upg_key in GameManager.per_garden_upgrade_keys:
+		GameManager.add_upgrade_level(upg_key, 1)
+	if GameManager.auto_renew_unlocked and not GameManager.extra_lives_are_capped:
+		GameManager.extra_lives += 1
 	var pending_positions: Array = []
 	for i in range(get_effective_max_fruits()):
 		var pos := calculate_safe_spawn_position(pending_positions)
@@ -203,6 +213,7 @@ func _process(delta):
 
 		# If either of those is true, the clock runs.
 		GameManager.run_time += delta
+		garden_elapsed_time += delta
 		time_since_last_fruit += delta
 		
 		hud_refresh_timer += delta
@@ -217,7 +228,6 @@ func _process(delta):
 		last_fruit_label.text = "Combo: FROZEN (MAX)"
 	elif not combo_timer.is_stopped():
 		last_fruit_label.visible = true
-		combo_timer.paused = false
 		last_fruit_label.text = "Combo Window: %.1f" % combo_timer.time_left
 	else:
 		last_fruit_label.visible = false
@@ -266,20 +276,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		ee_debug_panel.visible = not ee_debug_panel.visible
 	if not _is_gameplay_active():
 		return
-	# ---U---
-	if event.is_action_pressed("open_upgrade_menu"):
-	# Check if the player has SP and the game is in an active state
-		if GameManager.juice > 0 and not get_tree().paused and not is_game_over:
-			# Call new transition/show menu function
-			open_upgrade_menu_with_transition()
-			$UI/UpgradeMenu.start_tickers()
+
 	for i in range(10):
 		if event.is_action_pressed("activate_slot_" + str(i + 1)):
 			_on_ability_slot_activated(i)
 	
 	
 	
-
+##Tenderizer, Burrow, Phase Shift Auto-Activate (move down list for active)
 func _on_ability_slot_activated(slot_index: int):
 	if not _is_gameplay_active():
 		return
@@ -292,8 +296,7 @@ func _on_ability_slot_activated(slot_index: int):
 	# Ability charge check
 	if ability_data and ability_data.current > 0:
 		if ability_data.current > 0:
-			if ability_key == "Tenderizer":
-				ability_data.current = ability_data.total
+			if ability_key in ["Tenderizer", "Burrow", "Phase Shift"]: return
 			else:
 				GameManager.abilities_used_this_garden += 1
 				ability_data.current -= 1
@@ -301,20 +304,18 @@ func _on_ability_slot_activated(slot_index: int):
 		match ability_key:
 			"Burrow": activate_burrow()
 			"Phase Shift": head.activate_phase_shift(2.0) # Standard 2s duration
-			"Blink": perform_blink()
-			"Meditate": head.activate_meditate()
 			"Banana Bounty": activate_banana_bounty()
 			"Tenderizer": activate_tenderizer()
-			"Garden Weaver": perform_garden_weave()
-			"Autotomy": head.activate_autotomy()
-			"Pocket Garden": create_pocket_garden()
 			"Zenith": activate_zenith()
 			"Lasso Larry": perform_lasso_larry()
-			"Juice Press": perform_juice_press()
 			"Mulligan Munchie": ability_data.current += 1
 
+		if GameManager.bundle_juice_per_ability > 0:
+			GameManager.add_juice(GameManager.bundle_juice_per_ability)
+			
 		print("Ability used: ", ability_key)
 		update_hud()
+			
 
 func toggle_pause():
 	if get_tree().paused:
@@ -328,87 +329,16 @@ func toggle_pause():
 		get_tree().paused = true
 		$PauseMenu.visible = true
 
+## Class Mod. * Bundle Spd Mod. * is_tier_1?
 func apply_persistent_upgrades():
-	# This function now calculates the final speed from base values every time.
-	# 1. Get the base speed for the current class and difficulty.
 	var class_data = GameManager.class_data[GameManager.chosen_class]
-	var base_speed = class_data.start_speed
-
-	# 2. Get the modification values.
-	var speed_up_mod = class_data.speed_upgrade_mod
-	var speed_up_level = GameManager.slither_sauce_level
-	var slow_down_level = GameManager.diet_slith_level
-
-	# 3. Calculate the final speed using the power function for both speed-ups and slow-downs.
-	var final_speed = base_speed * pow(speed_up_mod, speed_up_level) * pow(1.1, slow_down_level)
-	
-	final_speed *= GameManager.speed_multiplier_class_mod
-	
+	var final_speed: float = class_data.start_speed * GameManager.speed_multiplier_class_mod * GameManager.bundle_speed_mult
 	if GameManager.is_tier_active(1):
 		final_speed *= 0.85
-	
 	if GameManager.speed_increase_on_eat:
-		# We can apply a small multiplier for each fruit eaten.
 		final_speed *= pow(0.99, GameManager.fruits_eaten_this_run)
+	head.move_timer.wait_time = clampf(final_speed, 0.05, 1.0)
 
-	# 6. Set the timer's wait_time to the final calculated speed.
-	#    We add a clamp to ensure it never gets TOO fast or TOO slow.
-	head.move_timer.wait_time = clamp(final_speed, 0.05, 1.0)
-	print("Speed updated. New wait time: ", head.move_timer.wait_time)
-
-func open_upgrade_menu_with_transition():
-	# Larry doesn't get the menu
-	if GameManager.juice_menu_disabled:
-		print("The Larry class cannot open the upgrade menu!")
-		return
-	# ---Start---
-	# Stop the snake and block input
-	head.move_timer.stop()
-	GameManager.combo_is_pure = false
-	$UI/InputBlocker.show()
-	# ---Upgrade Menu Tile Map Transition
-	var tile_map = $UI/ShopTransitionTileMap
-	var size = Vector2i(40, 30)
-	var max_steps = size.x + size.y
-
-	# --- COVER SCREEN ANIMATION ---
-	for step in range(max_steps):
-		for x in range(step + 1):
-			var y = step - x
-			if x < size.x and y < size.y:
-				tile_map.set_cell(0, Vector2i(x, y), 0, Vector2i(0, 0))
-		await get_tree().create_timer(0.01).timeout
-
-	# --- SHOW THE FUNKY MESSAGE ---
-	var welcome_to_shop_messages = [
-		"shop shop shop", "he's/she's/they're doin' it!", 
-		"My thought exaclty", "Way to get out of there!", 
-		"The timer starts after you read this message!", 
-		"Speed is overhated!", "Glutton is overrated!", 
-		"Pick something new old timer!"
-	]
-	var random_message = welcome_to_shop_messages.pick_random()
-	
-	$UI/CountdownLabel.text = random_message
-	$UI/CountdownLabel.visible = true
-	await get_tree().create_timer(1.5).timeout
-	$UI/CountdownLabel.visible = false
-
-	# --- Prepare the menu for its animation ---
-	var upgrade_menu = $UI/UpgradeMenu
-	upgrade_menu.set_initial_state_and_update()
-	
-	# Set its starting scale to be tiny, but NOT zero.
-	upgrade_menu.scale = Vector2(0.001, 0.001)
-	upgrade_menu.visible = true
-
-	# Create the pop-up animation
-	var menu_tween = create_tween()
-	menu_tween.tween_property(upgrade_menu, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK)
-	await menu_tween.finished
-
-	# Unblock input so the player can use the menu
-	$UI/InputBlocker.hide()
 
 func check_for_garden_completion():
 	# If a garden is already complete, we don't need to check again.
@@ -431,93 +361,59 @@ func check_for_garden_completion():
 		# Add it to the game world
 		add_child(exclamation)
 
+func _calculate_garden_bonuses() -> Dictionary:
+	var bonuses := {"bonus_list": [], "total_juice": 0}
+	var garden_id: int = GameManager.current_garden
 
-func _calculate_garden_bonuses(p_score: int) -> Dictionary:
-	if GameManager.pulp_gain_disabled:
-		return {"bonus_list": ["Pulp gain disabled by Phoenix Coil!"], "total_pulp": 0}
-	
-	var bonuses = {"bonus_list": [], "total_pulp": 0}
-	var bonus_data = GameManager.garden_bonus_data
-	
-	var principal_rules = GameManager.get_upgrade_rules("Principal Pulp") as UpgradeData
-	var pulp_multiplier = principal_rules.get_value_at_level(GameManager.principal_pulp_level, 1.0)
-	var final_score_pulp = floori(p_score * pulp_multiplier)
-	# Base Score Bonus
-	bonuses.total_pulp += final_score_pulp
-	bonuses.bonus_list.append("Base Score: +%smg" % final_score_pulp)
-	
-	var handshake_rules = GameManager.get_upgrade_rules("Golden Handshake") as UpgradeData
-	var bonus_multiplier = handshake_rules.get_value_at_level(GameManager.golden_handshake_level, 1.0)
-#----------------------------	   extra bonuses		-----------------------------------------------
-	# Par Time Bonus
-	var garden_time = GameManager.run_time - GameManager.garden_start_time
-	var par_time_rules = GameManager.garden_bonus_data["par_time"]
-	if garden_time < GameManager.get_effective_par_time():
-		var gold_split_mult: float = 1.0
-		if GameManager.gold_split_level > 0:
-			var split_rules = GameManager.get_upgrade_rules("Gold Split")
-			gold_split_mult = split_rules.get_value_at_level(GameManager.gold_split_level, 1.0 + GameManager.gold_split_level) if split_rules else (1.0 + GameManager.gold_split_level)
-		var reward = floori(par_time_rules["base_reward"] * bonus_multiplier * gold_split_mult)
-		bonuses.total_pulp += reward
-		bonuses.bonus_list.append("Par Time: +%s mg" % reward)
-	# No upgrade Bonus
-	if GameManager.juice_spent_this_garden == 0:
-		var reward = floori(bonus_data["ascetic"]["reward"] * bonus_multiplier)
-		bonuses.total_pulp += reward
-		bonuses.bonus_list.append("No Juice Spent Bonus: + %s mg" % reward)
-	# No ability Bonus
-	if GameManager.abilities_used_this_garden == 0:
-		var reward = floori(bonus_data["pacifist"]["reward"] * bonus_multiplier)
-		bonuses.total_pulp += reward
-		bonuses.bonus_list.append("No Ability Bonus: + %s mg" % reward)
-
-	# Golden Harvest Bonus (scaled by Golden Handshake + Golden Goods)
-	if GameManager.golden_fruits_eaten_this_garden > 0:
-		var base_golden_pulp: int = bonus_data["golden_harvest"]["reward"]
-		var golden_goods_mult: float = 1.0
-		if GameManager.golden_goods_level > 0:
-			var gg_rules = GameManager.get_upgrade_rules("Golden Goods")
-			golden_goods_mult = gg_rules.get_value_at_level(GameManager.golden_goods_level, 1.0 + GameManager.golden_goods_level) if gg_rules else (1.0 + GameManager.golden_goods_level)
-		var reward = floori(GameManager.golden_fruits_eaten_this_garden * base_golden_pulp * bonus_multiplier * golden_goods_mult)
-		bonuses.total_pulp += reward
-		bonuses.bonus_list.append("Golden Harvest (%d): +%s mg" % [GameManager.golden_fruits_eaten_this_garden, reward])
-	# Juice Spent This Garden
-	if GameManager.juice_spent_this_garden > 0:
-		var gratification_mult = 1.0
-		if GameManager.active_gratification_level > 0:
-			var ag_rules = GameManager.get_upgrade_rules("Active Gratification")
-			var fallback_mult = 1.0 + GameManager.active_gratification_level
-			gratification_mult = ag_rules.get_value_at_level(GameManager.active_gratification_level, fallback_mult) if ag_rules else fallback_mult
-	
-		var reward_per_litre = floori(bonus_data["engagement"]["reward"]) * bonus_multiplier * gratification_mult
-		var total_engagement_pulp = floori(reward_per_litre * GameManager.juice_spent_this_garden)
-
-		bonuses.total_pulp += total_engagement_pulp
-		bonuses.bonus_list.append("Engagement Bonus + %s mg" % total_engagement_pulp)
-	#---------------JUICE BONUSES----------------------
-		#GEOLOGICAL SURVEY
-	if GameManager.geological_survey_unlocked:
-		# Get the number of rocks left on the screen.
-		var remaining_rocks = spawned_obstacles.size()
+	# 1. Flat Garden Stipend (0 on Doubles; T4 cuts by 50%)
+	var stipend: int = GameManager.get_garden_stipend(garden_id)
+	if stipend > 0:
+		bonuses.total_juice += stipend
+		bonuses.bonus_list.append("Garden %d Stipend: +%d L" % [garden_id, stipend])
 		
-		# Define the reward. Let's say +1 SP for every 5 rocks left.
-		var bonus_per_rock = 0.2 
+	# 2. Bankroll Interest (skipped on Doubles or Tycoon tax)
+	var threshold: int = maxi(1, 5 - GameManager.bundle_interest_threshold_reduction)
+	var cap: int = 5 + GameManager.bundle_interest_cap_bonus
+	if not GameManager.no_interest and GameManager.juice >= threshold and GameManager.juice_tax_rate <= 0.0:
+		var interest: int = mini(cap, floori(float(GameManager.juice) / float(threshold)))
+		bonuses.total_juice += interest
+		bonuses.bonus_list.append("Bankroll Interest: +%d L" % interest)
+	#--------------------------------------------------------------------------#
+	# 3. Harvest Haul
+	if GameManager.bundle_harvest_juice_per_fruit > 0.0 and GameManager.fruits_eaten_this_garden > 0:
+		var harvest_mult: float = GameManager.bundle_harvest_juice_mult
+		if GameManager.golden_handshake_level > 0:
+			harvest_mult += 0.25 * GameManager.golden_handshake_level
+		var harvest_juice: int = floori(GameManager.fruits_eaten_this_garden * GameManager.bundle_harvest_juice_per_fruit * harvest_mult)
+		if harvest_juice > 0:
+			bonuses.total_juice += harvest_juice
+			bonuses.bonus_list.append("Harvest Haul (%d Fruits): +%d L" % [GameManager.fruits_eaten_this_garden, harvest_juice])
+	
+	
+	# 4. The Needle (stackable +3 L for winning in < 5 fruits)
+	if GameManager.bundle_clean_clear_bonus > 0 and GameManager.fruits_eaten_this_garden < 5:
+		bonuses.total_juice += GameManager.bundle_clean_clear_bonus
+		bonuses.bonus_list.append("The Needle (%d Fruits): +%d L" % [GameManager.fruits_eaten_this_garden, GameManager.bundle_clean_clear_bonus])
+	
+	
+	# 5. Geological Survey (remaining rocks -> Juice)
+	if GameManager.geological_survey_unlocked and not spawned_obstacles.is_empty():
+		var remaining_rocks: int = spawned_obstacles.size()
+		var bonus_per_rock: float = 0.2
 		if GameManager.geological_survey_multiplies:
-			bonus_per_rock *= remaining_rocks # the huge bonus
-		# Check for the synergy with our Geomancer keystone!
+			bonus_per_rock *= remaining_rocks
 		if GameManager.calculated_risk_unlocked:
-			bonus_per_rock *= 2.0 # Double the reward!
-			print("CALCULATED RISK! Geological Survey bonus is doubled!")
-
-		# Calculate the final juice reward, rounding down to the nearest whole number.
-		var bonus_juice = floori(remaining_rocks * bonus_per_rock)
-		
-		if bonus_juice > 0:
-			print("GEOLOGICAL SURVEY BONUS! +%s SP for leaving %s rocks." % [bonus_juice, remaining_rocks])
-			GameManager.juice += floori(bonus_juice)
-			GameManager.total_juice_earned_this_run += floori(bonus_juice)
-			bonuses.bonus_list.append("Geological Survey Bonus +%s Juice for leaving %s rocks!" % [bonus_juice, remaining_rocks])
-	print(bonuses)
+			bonus_per_rock *= 2.0
+		var survey_juice: int = floori(remaining_rocks * bonus_per_rock)
+		if survey_juice > 0:
+			bonuses.total_juice += survey_juice
+			bonuses.bonus_list.append("Geological Survey (%d Rocks): +%d L" % [remaining_rocks, survey_juice])
+	
+	# 6. Rock Out (+1 L per planned rock erased)
+	if rocks_erased_this_garden > 0:
+		bonuses.total_juice += rocks_erased_this_garden
+		bonuses.bonus_list.append("Rock Out (%d Rocks Cleared): +%d L" % [rocks_erased_this_garden, rocks_erased_this_garden])
+	
 	return bonuses
 
 func show_ghost_fruit():
@@ -575,6 +471,7 @@ func update_camera_quadrant():
 
 	# If the snake has moved to a new quadrant, move the camera
 	if new_quadrant != current_camera_quadrant:
+		visited_quadrants_this_garden[new_quadrant] = true
 		print("Changing camera to quadrant: ", new_quadrant)
 		current_camera_quadrant = new_quadrant
 		move_camera_to_quadrant(current_camera_quadrant)
@@ -623,20 +520,15 @@ func update_hud():
 	
 	# Player Stats - Player_Name, Level, Score, XP_max, XP_min, Juice, Pulp
 	data["player_name"] = GameManager.chosen_class.capitalize()
-	data["level"] = GameManager.player_level
 	data["xp_value"] = get_current_score()
-	data["xp_max"] = GameManager.score_needed_for_next_level
-	data["xp_min"] = GameManager.score_at_level_start
 	data["juice"] = GameManager.juice
-	data["pulp"] = GameManager.pulp
-	
 	# Timers & Performance --- Run Time String
 	var minutes = int(GameManager.run_time / 60)
 	var seconds = int(GameManager.run_time) % 60
 	var tenths = int(fmod(GameManager.run_time, 1.0) * 10)
 	data["run_time_string"] = "%d:%02d.%d" % [minutes, seconds, tenths] if minutes > 0 else "%02d.%d" % [seconds, tenths]
 	# Frenzy Stats --- Sugar Rush, Combo is active, Combo Window Time, Combo Count, Active Recipe, Recipe Progress
-	data["sugar_rush_unlocked"] = GameManager.sugar_rush_unlocked
+	data["sugar_rush_unlocked"] = true
 	data["combo_is_active"] = GameManager.is_zenith_active or not $ComboTimer.is_stopped()
 	data["combo_window_time"] = $ComboTimer.time_left
 	data["combo_count"] = GameManager.current_combo
@@ -722,46 +614,26 @@ func _on_quit_to_menu_pressed():
 
 func on_snake_head_moved(head_previous_position: Vector2):
 	if snake_body_segments.is_empty():
-		# If there's no body, we can't get a tail position, so we just move the trail
-		# from the head's old spot for this one special case.
 		if GameManager.sovereign_trail_level > 0:
 			spawn_trail_piece(head_previous_position)
-		return
-		
-
-		
-	var tail_previous_position = snake_body_segments.back().global_position	
-	
-	
-	# --- 2. Now, move the existing body segments ---
-	var target_position = head_previous_position
-	for segment in snake_body_segments:
-		var old_position = segment.global_position
-		segment.global_position = target_position
-		target_position = old_position
-
-		
-	# --- 3. Finally, update the visuals for the ENTIRE snake ---
-	# This ensures that as the tail moves, segments correctly transition
-	# from "solid" to "ghost."
-
-	#----------SOVEREIGN TRAIL SHIT----------#
-	if GameManager.sovereign_trail_level > 0:
-		spawn_trail_piece(tail_previous_position)
+	else:
+		var tail_previous_position = snake_body_segments.back().global_position
+		var target_position = head_previous_position
+		for segment in snake_body_segments:
+			var old_position = segment.global_position
+			segment.global_position = target_position
+			target_position = old_position
+		if GameManager.sovereign_trail_level > 0:
+			spawn_trail_piece(tail_previous_position)
 
 	_update_snake_visuals()
 	update_camera_quadrant()
-	
+
 	if fruit_spawn_is_pending:
 		_respawn_missing_fruits()
-	
-	if upgrade_menu_is_pending:
-		upgrade_menu_is_pending = false # Reset the flag
-		open_upgrade_menu_with_transition() # Show the menu
-		#$UI/UpgradeMenu.start_tickers()
+
 	elif garden_complete_is_pending:
-		# If there's no upgrade pending, check if a garden is complete.
-		garden_complete_is_pending = false # Reset the flag
+		garden_complete_is_pending = false
 		_start_end_of_garden_sequence()
 
 func spawn_fruit(spawn_position: Vector2):
@@ -786,6 +658,7 @@ func spawn_fruit(spawn_position: Vector2):
 	fruit.add_to_group("fruits")
 	fruit.position = spawn_position
 	apply_fruit_pickup_area(fruit)
+	fruit.set_meta("spawn_time", GameManager.run_time)
 	call_deferred("add_child", fruit)
 
 func instantiate_fruit_from_key(key: String) -> Node2D:
@@ -801,7 +674,8 @@ func destroy_obstacle(obstacle_node):
 	# Safely remove it from our tracking array.
 	spawned_obstacles.erase(obstacle_node)
 	GameManager.rocks_destroyed_this_run += 1
-	
+	if GameManager.stone_blood_unlocked:
+		GameManager.add_juice(2)
 	# Play the shrinking animation and queue it for deletion.
 	var tween = create_tween()
 	tween.tween_property(obstacle_node, "scale", Vector2.ZERO, 0.2)
@@ -877,17 +751,52 @@ func setup_initial_obstacles():
 	total_rocks *= GameManager.obstacle_modifier
 	if GameManager.bundle_rock_scale_bonus != 0.0:
 		total_rocks *= maxf(0.0, 1.0 + GameManager.bundle_rock_scale_bonus)
-	if GameManager.is_tier_active(2):
+	if GameManager.is_tier_active(5):
 		total_rocks *= 2.0
-
+	
+	
+	var planned_rocks: int = clampi(roundi(total_rocks), 0, floori(grid_width * grid_height * 0.65))
 	total_rocks *= GameManager.bundle_rock_retention_mult
-
+	
+	
+	if GameManager.bundle_rock_reduction_per_death > 0.0 and GameManager.times_died_this_run > 0:
+		var fire_mult := clampf(1.0 - (GameManager.times_died_this_run * GameManager.bundle_rock_reduction_per_death), 0.0, 1.0)
+		total_rocks *= fire_mult
+	
+	
+	
 	var max_board_rocks := floori(grid_width * grid_height * 0.65)
 	var final_obstacle_count := clampi(roundi(total_rocks), 0, max_board_rocks)
-
+	
 	print("This garden will have %s rocks." % final_obstacle_count)
-	for i in range(final_obstacle_count):
-		spawn_rock()
+	
+	rocks_erased_this_garden = maxi(0, planned_rocks - final_obstacle_count) if GameManager.rock_out_payout_unlocked else 0
+	
+	if GameManager.stone_blood_unlocked:
+		_spawn_rocks_bottom_brick(final_obstacle_count)
+	else:
+		for i in range(final_obstacle_count):
+			spawn_rock()
+			
+func _spawn_rocks_bottom_brick(rock_count: int) -> void:
+	var head_grid_pos := Vector2i((head.global_position - tile_offset) / tile_size)
+	var placed := 0
+	for y in range(grid_height - 1, -1, -1):
+		for x in range(grid_width):
+			if placed >= rock_count:
+				return
+			var gp := Vector2i(x, y)
+			# Leave a 2-tile safety margin around the snake's starting tile
+			if absi(gp.x - head_grid_pos.x) <= 2 and absi(gp.y - head_grid_pos.y) <= 2:
+				continue
+			var rock := rock_scene.instantiate()
+			var gray_value := randf_range(0.4, 0.7)
+			rock.get_node("FillSprite").modulate = Color(gray_value, gray_value, gray_value)
+			rock.position = (Vector2(gp) * tile_size) + tile_offset
+			spawned_obstacles.append(rock)
+			add_child(rock)
+			placed += 1
+
 
 func is_in_safe_zone(grid_pos: Vector2i) -> bool:
 	var zone_level = GameManager.zoning_ordinance_level
@@ -937,6 +846,7 @@ func spawn_trail_piece(pos: Vector2):
 	$TrailContainer.add_child(trail_piece)
 	trail_pieces.append({"node": trail_piece, "time_left": 5.0})
 
+
 func grow_snake(segments_to_add: int):
 	if segments_to_add <= 0:
 		return
@@ -953,13 +863,12 @@ func grow_snake(segments_to_add: int):
 		var total_segments_after_add := snake_body_segments.size() + physical_to_add
 		var ghost_color := Color("AFEEEE60")
 		var loadout = SaveManager.save_data.equipped_cosmetics
-		var pattern_data = GameManager.cosmetic_data.Patterns.get(loadout.pattern) if GameManager.chroma_scales_level >= 2 else null
+		var pattern_data = GameManager.cosmetic_data.Patterns.get(loadout.pattern) if GameManager.chroma_scales_enabled else null
 		var was_empty := snake_body_segments.is_empty()
-		
+
 		for i in range(physical_to_add):
 			var new_segment_position: Vector2
-			if was_empty:
-				head.on_first_segment_spawned()
+			if snake_body_segments.is_empty():
 				new_segment_position = head.global_position - (head.current_direction * tile_size)
 			else:
 				new_segment_position = snake_body_segments.back().global_position
@@ -986,6 +895,9 @@ func grow_snake(segments_to_add: int):
 
 			add_child(new_segment)
 			snake_body_segments.append(new_segment)
+
+		if was_empty:
+			head.on_first_segment_spawned()
 
 	growth_history.append({"growth": segments_to_add, "time": GameManager.run_time})
 	update_progression()
@@ -1029,105 +941,9 @@ func _update_snake_after_teleport(new_position: Vector2):
 
 
 func update_progression():
-	var current_score = get_current_score()
-
-	while current_score >= GameManager.get_length_for_level(GameManager.player_level + 1):
-		print("Level Up! Score is: ", current_score)
-		level_up()
-
 	check_for_garden_completion()
 
 
-func level_up():
-	print("Level up!")
-	GameManager.player_level += 1
-	
-	if not GameManager.juice_on_level_up_disabled:
-		var juice_to_add = GameManager.player_level + GameManager.liquid_assets_level
-		
-		# Check for the prestige mode bonus.
-		if GameManager.new_game_s_plus_active:
-			juice_to_add *= 2
-
-		GameManager.juice += juice_to_add
-		print("Gained %s Juice from leveling up!" % juice_to_add)
-		GameManager.total_juice_earned_this_run += juice_to_add
-		
-	
-	GameManager.score_at_level_start = GameManager.get_length_for_level(GameManager.player_level)
-	GameManager.score_needed_for_next_level = GameManager.get_length_for_level(GameManager.player_level + 1)
-	
-	if GameManager.is_tier_active(5):
-		if not spawned_rock_this_frame:
-			call_deferred("spawn_level_up_rock")
-			spawned_rock_this_frame = true
-
-func spawn_level_up_rock():
-	if spawned_obstacles.size() >= floori(grid_width * grid_height * 0.40):
-		return
-	var danger_zone: Array = []
-	for step in range(1,4):
-		danger_zone.append(head.global_position + (head.current_direction * tile_size * step))
-	var safe_pos = calculate_safe_spawn_position(danger_zone)
-	if safe_pos == Vector2(-100, -100):
-		return
-	var rock = rock_scene.instantiate()
-	var gray_value = randf_range(0.4, 0.7)
-	rock.get_node("FillSprite").modulate = Color(gray_value, gray_value, gray_value)
-	rock.position = safe_pos
-	spawned_obstacles.append(rock)
-	add_child(rock)
-	
-
-func _on_upgrade_menu_resume_game_pressed():
-	# Block input for the transition out
-	$UI/InputBlocker.show()
-	var upgrade_menu = $UI/UpgradeMenu
-
-	# Animate the menu shrinking out to a tiny, non-zero scale.
-	var menu_tween = create_tween()
-	menu_tween.tween_property(upgrade_menu, "scale", Vector2(0.001, 0.001), 0.2).set_trans(Tween.TRANS_SINE)
-	await menu_tween.finished
-	
-	# Now that it's gone, make it officially invisible
-	upgrade_menu.visible = false
-	
-	update_hud()
-	
-	var resume_game_from_shop_messages = \
-	["You chose...poorly!", "Why...what balls!\nYou didn't even pick a good upgrade!",
-	"Whatcha doin' around 5?", "Make 'em pay!", "EAAAAAAAAAT!", "Wow, never woulda guessed that pick!",
-	"Back to the game!", "Back to our correspondant on the ground!", "100% pulp full!", "Quit Naggin' Me!",
-	"Hint: you can only pull up the upgrade menu\nwith at least 1 oz of juice"]
-	var messages_size = resume_game_from_shop_messages.size()
-	var random_message = randi() % messages_size
-	
-	
-	$UI/CountdownLabel.visible = true
-	$UI/CountdownLabel.text = resume_game_from_shop_messages[random_message]
-	
-	await get_tree().create_timer(1.5).timeout
-	
-	$UI/CountdownLabel.visible = false
-	$UI/CountdownLabel.text = ""
-	
-	
-	
-	# --- UNCOVER SCREEN ANIMATION ---
-	var tile_map = $UI/ShopTransitionTileMap
-	var size = Vector2i(40, 30)
-	var max_steps = size.x + size.y
-	for step in range(max_steps):
-		for x in range(step + 1):
-			var y = (size.y - 1) - (step - x)
-			if x < size.x and y >= 0:
-				tile_map.erase_cell(0, Vector2i(x, y))
-		await get_tree().create_timer(0.01).timeout
-	
-	$UI/InputBlocker.hide()
-	start_countdown()
-	
-	update_hud()
 
 func _start_end_of_garden_sequence():
 	# --- State 0: Easter Egg Check ---
@@ -1138,9 +954,9 @@ func _start_end_of_garden_sequence():
 	garden_complete_is_pending = false
 	
 	var score = get_current_score()
-	var bonus_data = _calculate_garden_bonuses(score)
-	GameManager.pulp += bonus_data.total_pulp
-	GameManager.total_pulp_earned_this_run += bonus_data.total_pulp
+	var bonus_data = _calculate_garden_bonuses()
+	GameManager.juice += bonus_data.total_juice
+	GameManager.total_juice_earned_this_run += bonus_data.total_juice
 
 
 	
@@ -1165,7 +981,7 @@ func _start_end_of_garden_sequence():
 		var summary = SaveManager.record_end_of_run(
 			true,
 			score,
-			GameManager.total_pulp_earned_this_run,
+			GameManager.total_juice_earned_this_run,
 			GameManager.upgrades_purchased_this_run
 		)
 		await end_of_run_screen.show_results(summary)
@@ -1177,18 +993,15 @@ func _start_end_of_garden_sequence():
 	gps_line.visible = false
 	
 	
+	results_screen.visible = true
+	await SceneTransition.uncover_screen("curtains")
 	results_screen.display_results(
 		GameManager.garden_data[garden_id]["name"],
 		bonus_data.bonus_list,
-		bonus_data.total_pulp,
+		bonus_data.total_juice,
 		is_final_garden,
 		is_final_win
 	)
-	results_screen.visible = true
-	
-	await SceneTransition.uncover_screen("curtains")
-
-
 	await results_screen.continue_pressed
 	_transition_to_shop()
 
@@ -1197,17 +1010,12 @@ func _transition_to_shop():
 	if garden_id == 9:
 		SceneTransition.transition_to("res://Scenes/Menus/main_menu.tscn")
 		return
-	
-	# --- State 4: Transition to Pulp-sicle Stand ---
+
 	await SceneTransition.play_cover_animation("drip")
+	await get_tree().process_frame
 	$UI/GardenCompleteScreen.visible = false
-	
-	var shop_screen = $UI/PulpsicleStand
-	shop_screen.open_shop() # This just updates displays and makes it visible
-	
+	$UI/UpgradeMenu.open_shop()
 	await SceneTransition.uncover_screen("drip")
-	
-	await shop_screen.animate_in() # Play the shop's slide-in animation
 
 
 
@@ -1223,13 +1031,9 @@ func _on_pulpsicle_stand_continue_pressed():
 
 func _recharge_all_abilities():
 	print("Recharging all abilities for the new garden!")
-	# Loop through every ability the player owns.
 	for ability_key in GameManager.ability_charges:
 		var ability_data = GameManager.ability_charges[ability_key]
-		if GameManager.is_tier_active(3):
-			ability_data.current = mini(ability_data.current + 1, ability_data.total)
-		else:
-			ability_data.current = ability_data.total
+		ability_data.current = ability_data.total
 
 func recharge_random_ability():
 	print("CUSTOM CUISINE: Attempting to recharge a random ability...")
@@ -1261,65 +1065,21 @@ func activate_tenderizer():
 
 func _on_upgrade_menu_upgrade_selected(upgrade_name: String) -> void:
 	print("Player chose upgrade: ", upgrade_name)
-
-	if upgrade_name == "Mulligan Munchie":
-		if GameManager.equipped_abilities.size() >= GameManager.max_ability_slots or GameManager.extra_lives_are_capped:
-			print("Purchase failed: Not enough ability slots or lives capped!")
-			var cost = GameManager.calculate_upgrade_cost("Mulligan Munchie")
-			GameManager.juice += cost
-			return
-
-	var prev_level := GameManager.get_upgrade_level_from_key(upgrade_name)
 	GameManager.add_upgrade_level(upgrade_name, 1)
 
-	# Bail if the upgrade was already at max_level so one-time side effects never double-fire
-	if GameManager.get_upgrade_level_from_key(upgrade_name) == prev_level:
-		return
-
-	# Only upgrades with immediate mid-garden side effects need a case here;
-	# pure stat/level/unlock upgrades (including all 6 new ones) are already done.
 	match upgrade_name:
-		"Slither Sauce", "Diet Slith":
-			apply_persistent_upgrades()
-		"Fruit Foresight":
-			show_ghost_fruit()
 		"Gluttons Greed":
 			GameManager.fruit_reward += get_effective_max_fruits()
 		"Liquidation":
-			var pre_juice := GameManager.juice
-			GameManager.juice *= 2
-			GameManager.total_juice_earned_this_run += (GameManager.juice - pre_juice)
-		"More Mice":
-			var current_fruit_count := get_tree().get_nodes_in_group("fruits").size()
-			var fruits_to_spawn := get_effective_max_fruits() - current_fruit_count
-			var pending_positions := []
-			for i in range(fruits_to_spawn):
-				var new_pos := calculate_safe_spawn_position(pending_positions)
-				spawn_fruit(new_pos)
-				pending_positions.append(new_pos)
-			update_fruit_prediction()
-		"Patient Gardener":
-			var pg_rules := GameManager.get_upgrade_rules("Patient Gardener") as DualStatUpgrade
-			var ripen_time := pg_rules.get_stat_a(GameManager.patient_gardener_level, 10.0) if pg_rules else 10.0
-			for fruit in get_tree().get_nodes_in_group("fruits"):
-				if not fruit.is_ripe and fruit.time_left_to_ripen < 0.0:
-					fruit.time_left_to_ripen = ripen_time
-		"Extended Reach":
-			for fruit in get_tree().get_nodes_in_group("fruits"):
-				apply_fruit_pickup_area(fruit)
+			GameManager.add_juice(GameManager.juice)
 		"Lasso Rhythm":
 			GameManager.lasso_rhythm_counter = 0
-		"Fertile Ground":
-			spawn_fruit(next_fruit_position)
 		"Edge Lord", "Shatter Reality":
-			rebuild_world_layout()
-		"Fold Space":
-			update_boundary_visuals()
-		"Masters Blueprint":
-			apply_cosmetic_upgrades()
-		"Dazzle Pie":
-			if not GameManager.masters_blueprint_unlocked:
-				apply_cosmetic_upgrades()
+			# Updates grid_width/grid_height for the Stats tab without redrawing the paused garden
+			update_grid_dimensions()
+		"Snake Clicker":
+			# Keeps Passive GPS live on the Stats tab and scrolling ticker while paused
+			_calculate_passive_gps()
 
 	update_ability_hotbar()
 	call_deferred("update_hud")
@@ -1340,28 +1100,33 @@ func _on_zenith_timer_timeout():
 	update_hud()
 
 func get_max_combo() -> int:
-	var cr_rules = GameManager.get_upgrade_rules("Chain Reaction")
-	return int(cr_rules.get_value_at_level(GameManager.chain_reaction_level, 1))
+	return GameManager.get_base_max_combo()
 
 func update_combo_meter(is_golden: bool = false):
-	var max_combo = get_max_combo()
-
+	var max_combo := get_max_combo()
 	if GameManager.is_zenith_active:
-		# First fruit eaten unfreezes Zenith and starts the normal countdown from max combo
 		GameManager.is_zenith_active = false
 		GameManager.current_combo = max_combo
 	else:
 		if GameManager.current_combo == 0:
 			GameManager.combo_is_pure = true
-		var combo_gain = 5 if (is_golden and GameManager.golden_opportunity_unlocked) else 1
+		var combo_gain: int = 1 + GameManager.bundle_combo_gain_bonus
+		if is_golden:
+			combo_gain += GameManager.bundle_golden_combo_bonus
 		GameManager.current_combo = mini(GameManager.current_combo + combo_gain, max_combo)
-
+	## Hit max combo = scaling	
+	if not hit_max_combo_this_garden and GameManager.current_combo >= max_combo and max_combo > 1:
+		hit_max_combo_this_garden = true
+		GameManager.max_combo_gardens_hit += 1
+	
 	if GameManager.current_combo > GameManager.highest_combo_this_garden:
 		GameManager.highest_combo_this_garden = GameManager.current_combo
-
+		
 	var lr_rules = GameManager.get_upgrade_rules("Lingering Rush") as UpgradeData
-	var combo_duration = lr_rules.get_value_at_level(GameManager.lingering_rush_level, 5.0) if lr_rules else 5.0
-	$ComboTimer.start(combo_duration)
+	var base_duration: float = lr_rules.get_value_at_level(GameManager.lingering_rush_level, 5.0) if lr_rules else 5.0
+	$ComboTimer.start(base_duration + GameManager.bundle_combo_timer_bonus)
+	if is_golden and GameManager.free_lunch_unlocked:
+		$ComboTimer.paused = true
 
 func on_snake_ate_food(fruit, is_lasso_grab: bool = false):
 	if not is_instance_valid(fruit) or fruit.is_queued_for_deletion():
@@ -1445,16 +1210,21 @@ func on_snake_ate_food(fruit, is_lasso_grab: bool = false):
 	var is_golden: bool = fruit is GoldenFruit
 	if is_golden:
 		GameManager.golden_fruits_eaten_this_garden += 1
-	
+		GameManager.golden_fruits_eaten_this_run += 1
 	
 	# 1a. First, update combo meter.
 	update_combo_meter(is_golden)
 	# 2. Next, calculate all the rewards from the fruit.
 	var rewards = calculate_fruit_rewards(fruit, is_lasso_grab)
+
+		
 	# 3. Apply rewards
 	GameManager.juice += rewards.juice_reward
 	GameManager.total_juice_earned_this_run += rewards.juice_reward
 	call_deferred("grow_snake", rewards.segments_to_add)
+	if GameManager.capacitor_unlocked and GameManager.passive_gps > 0.0:
+		call_deferred("grow_snake", roundi(GameManager.passive_gps * 2.0))
+	
 	
 	if not is_lasso_grab and GameManager.lasso_rhythm_unlocked and "Lasso Larry" in GameManager.ability_charges:
 		GameManager.lasso_rhythm_counter += 1
@@ -1469,6 +1239,28 @@ func on_snake_ate_food(fruit, is_lasso_grab: bool = false):
 	
 	# 4. Handle run-specific stats.
 	GameManager.fruits_eaten_this_run += 1
+	GameManager.fruits_eaten_this_garden += 1
+	
+	if rewards.was_bounty_target:
+		GameManager.bounties_collected_this_run += 1
+	
+	if GameManager.multiball_unlocked:
+		multiball_clones_this_garden = mini(multiball_clones_this_garden + 1, floori(grid_width * grid_height * 0.25))
+	if GameManager.applesauce_unlocked and not spawned_obstacles.is_empty():
+		destroy_obstacle(spawned_obstacles.pick_random())
+	if is_golden and GameManager.golden_extract_unlocked:
+		for key in GameManager.ability_charges:
+			if key != "Zenith": # skip 1-time abilities
+				var data = GameManager.ability_charges[key]
+				data.current = mini(data.current + 1, data.total)
+	
+	
+	
+	if GameManager.is_tier_active(2) and GameManager.fruits_eaten_this_garden % 4 == 0:
+		if not spawned_rock_this_frame:
+			spawned_rock_this_frame = true
+			call_deferred("spawn_fruit_rock")
+	
 	time_since_last_fruit = 0.0
 	head.check_for_afterburner()
 	
@@ -1484,9 +1276,18 @@ func on_snake_ate_food(fruit, is_lasso_grab: bool = false):
 	
 func calculate_fruit_rewards(fruit, is_lasso_grab: bool = false) -> Dictionary:
 	var rewards = {"segments_to_add": 0, "juice_reward": 0, "was_bounty_target": false}
+	var active_fruit_count := get_tree().get_nodes_in_group("fruits").size()
+	var tiles_per_sec := 1.0 / maxf(0.05, head.move_timer.wait_time)
+	var growth_mult_base := GameManager.get_all_growth_multiplier(active_fruit_count, tiles_per_sec)
+	if GameManager.shatter_reality_unlocked and visited_quadrants_this_garden.size() > 1:
+		growth_mult_base *= 1.0 + (0.5 * (visited_quadrants_this_garden.size() - 1))
+	if GameManager.is_zenith_active or $ComboTimer.paused:
+		growth_mult_base *= 2.0
+	if GameManager.fruit_foresight_unlocked and (GameManager.run_time - float(fruit.get_meta("spawn_time", -999.0))) <= 2.0:
+		growth_mult_base *= 2.0
 
 	if fruit.is_bounty_target:
-		rewards.segments_to_add = get_effective_max_fruits() * get_effective_fruit_reward()
+		rewards.segments_to_add = roundi(get_effective_max_fruits() * get_effective_fruit_reward() * growth_mult_base)
 		rewards.was_bounty_target = true
 		GameManager.is_bounty_active = false
 		return rewards
@@ -1499,28 +1300,22 @@ func calculate_fruit_rewards(fruit, is_lasso_grab: bool = false) -> Dictionary:
 				break
 
 	var juice_total: float = 0.0
-	if GameManager.juice_chance_on_eat > 0 and randf() < GameManager.juice_chance_on_eat:
+	if GameManager.juice_chance_on_eat > 0.0 and randf() < GameManager.juice_chance_on_eat:
 		juice_total += 1.0
 
-	var growth_multiplier: float = 1.0
+	var growth_multiplier: float = growth_mult_base
 	var is_ripe: bool = fruit.has_method("ripen") and fruit.is_ripe
+	var ripe_mult: float = 1.0
 	if is_ripe:
-		var pg_rules = GameManager.get_upgrade_rules("Patient Gardener") as DualStatUpgrade
-		growth_multiplier = pg_rules.get_stat_b(GameManager.patient_gardener_level, 2.0) if pg_rules else 2.0
+		ripe_mult = 2.5
+		growth_multiplier *= ripe_mult
+		juice_total += 1.0
 
 	if fruit is GoldenFruit:
-		# Base 1 Juice + Eye Beholder bonus (uses UpgradeData values if populated, otherwise +1/lvl)
-		var golden_juice: float = 1.0
-		if GameManager.eye_beholder_level > 0:
-			var eb_rules = GameManager.get_upgrade_rules("Eye Beholder")
-			var eb_bonus: float = float(GameManager.eye_beholder_level) if eb_rules else 0.0
-			golden_juice += eb_bonus
-
+		# Flat 2 Juice (+1 per Eye Beholder), xRipe / xDouble Lasso — NO Combo mult on Juice
+		var golden_juice := (2.0 + float(GameManager.eye_beholder_level)) * GameManager.bundle_golden_reward_mult
 		if is_ripe:
-			golden_juice *= growth_multiplier
-		if GameManager.current_combo > 1:
-			golden_juice *= GameManager.current_combo
-
+			golden_juice *= ripe_mult
 		juice_total += golden_juice
 
 	if is_lasso_grab and GameManager.double_lasso_unlocked:
@@ -1535,10 +1330,31 @@ func calculate_fruit_rewards(fruit, is_lasso_grab: bool = false) -> Dictionary:
 
 	if GameManager.bundle_chaos_growth_bonus > 0.0:
 		growth_multiplier *= randf_range(0.5, 1.0 + GameManager.bundle_chaos_growth_bonus)
-
+	
+	if GameManager.close_shave_unlocked and is_adjacent_to_wall_or_rock(fruit.global_position):
+		growth_multiplier *= 2.0
+		juice_total += 1.0
+	
 	rewards.juice_reward = roundi(juice_total)
 	rewards.segments_to_add = roundi(get_effective_fruit_reward() * growth_multiplier * max(1, GameManager.current_combo))
 	return rewards
+
+
+
+func is_adjacent_to_wall_or_rock(world_pos: Vector2) -> bool:
+	var gp := Vector2i((world_pos - tile_offset) / tile_size)
+	if gp.x <= 0 or gp.x >= grid_width - 1 or gp.y <= 0 or gp.y >= grid_height - 1:
+		return true
+	for rock in spawned_obstacles:
+		if is_instance_valid(rock):
+			var rp := Vector2i((rock.position - tile_offset) / tile_size)
+			if absi(rp.x - gp.x) <= 1 and absi(rp.y - gp.y) <= 1:
+				return true
+	return false
+
+
+
+
 
 func cleanup_and_respawn_fruit(eaten_fruit, was_bounty: bool):
 	# This function now just handles deleting the old fruit(s).
@@ -1602,16 +1418,9 @@ func calculate_safe_spawn_position(additional_unsafe_world_positions: Array = []
 			return Vector2(-100, -100) # Return an off-screen position as a fallback
 			
 		# --- existing logic for picking a candidate position ---
-		# It correctly handles Pocket Garden and Sovereign Trail.
+		# Sovereign Trail.
 		var candidate_grid_pos: Vector2i
-		if GameManager.active_pocket_garden_rect != null and randf() < 0.9:
-			var pg_rect = GameManager.active_pocket_garden_rect
-			var pg_grid_pos = Vector2i(pg_rect.position / tile_size)
-			var pg_grid_size = Vector2i(pg_rect.size / tile_size)
-			var rand_x = randi_range(pg_grid_pos.x, pg_grid_pos.x + pg_grid_size.x - 1)
-			var rand_y = randi_range(pg_grid_pos.y, pg_grid_pos.y + pg_grid_size.y - 1)
-			candidate_grid_pos = Vector2i(rand_x, rand_y)
-		elif GameManager.sovereign_trail_level == 2 and not trail_pieces.is_empty() and randf() < 0.7:
+		if GameManager.sovereign_trail_level == 2 and not trail_pieces.is_empty() and randf() < 0.7:
 			var random_trail_piece = trail_pieces.pick_random()
 			var trail_grid_pos = ((random_trail_piece.node.position + tile_offset) / tile_size).floori()
 			var offset = Vector2i(randi_range(-2, 2), randi_range(-2, 2))
@@ -1672,12 +1481,12 @@ func apply_cosmetic_upgrades():
 	
 	
 	# --- Default Chroma Scales Logic ---
-	var chroma_level = GameManager.chroma_scales_level
+	var is_custom: bool = GameManager.chroma_scales_enabled
 	var loadout = SaveManager.save_data.equipped_cosmetics
 	
 	if is_instance_valid(head):
-		if GameManager.chroma_scales_level >= 1:
-			var head_color_key = loadout.get("head_color", "Default White")
+		if is_custom:
+			var head_color_key = loadout.get("head_color", "Default Lime")
 			var head_color_data = GameManager.cosmetic_data.Colors.get(head_color_key)
 			if head_color_data:
 				head.head_color = Color(head_color_data.hex_code)
@@ -1686,7 +1495,7 @@ func apply_cosmetic_upgrades():
 		head.reset_head_color()
 
 	# --- Apply Body Colors & Pattern (Unlocked at Level 2) ---
-	if chroma_level >= 2:
+	if is_custom:
 		var pattern_data = GameManager.cosmetic_data.Patterns.get(loadout.pattern)
 		if pattern_data:
 			var pattern_sequence = pattern_data.sequence
@@ -1708,7 +1517,7 @@ func apply_cosmetic_upgrades():
 			segment.get_node("FillSprite").modulate = Color.PURPLE
 			
 	# --- Apply Background (Unlocked at Level 4) ---
-	if chroma_level >= 4:
+	if is_custom:
 		var bg_key = loadout.get("background", "Default")
 		var bg_rules = GameManager.cosmetic_data.Backgrounds.get(bg_key)
 		
@@ -1746,9 +1555,7 @@ func apply_cosmetic_upgrades():
 		background_rect.color = Color("#222222")
 		
 	# --- Apply Avatar & Frame (Unlocked at Level 3 & 5) ---
-	if chroma_level >= 3:
-		apply_banner_style()
-	if chroma_level >= 5: # Add frame application
+	if is_custom:
 		apply_banner_style()
 	# We pass the loadout data to the player banner, and it handles its own visuals.
 	player_banner.update_cosmetics(loadout)
@@ -1764,17 +1571,12 @@ func apply_banner_style():
 	if banner_rules.type == "texture":
 		var style_tex = StyleBoxTexture.new()
 		style_tex.texture = load(banner_rules.texture_path)
-		style_tex.texture_margin_left = 4
-		style_tex.texture_margin_right = 4
-		style_tex.texture_margin_top = 4
-		style_tex.texture_margin_bottom = 4
 		style_tex.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
 		style_tex.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
 		new_stylebox = style_tex
 	else: # Default to "flat" style
 		var style_flat = StyleBoxFlat.new()
 		style_flat.bg_color = Color(banner_rules.bg_color)
-		style_flat.border_width_bottom = 2
 		style_flat.border_color = Color(banner_rules.border_color)
 		new_stylebox = style_flat
 
@@ -1873,7 +1675,7 @@ func _start_game_over_sequence():
 	var summary = SaveManager.record_end_of_run(
 		false,
 		final_score,
-		GameManager.total_pulp_earned_this_run,
+		GameManager.total_juice_earned_this_run,
 		GameManager.upgrades_purchased_this_run,
 	)
 	
@@ -1898,40 +1700,40 @@ func game_over():
 	call_deferred("_start_game_over_sequence")
 
 func get_effective_fruit_reward() -> int:
-	var base: float = 0.0
+	var base: float = float(GameManager.get_base_fruit_reward())
 	if GameManager.dynamic_fruit_reward:
-		base = 1.0 + floorf(GameManager.juice / 10.0) + GameManager.bundle_flat_fruit_reward
-	else:
-		base = float(GameManager.fruit_reward + GameManager.es_portions_level + GameManager.bundle_flat_fruit_reward)
-		if GameManager.death_defied_unlocked:
-			base += GameManager.times_died_this_run
+		base += floorf(GameManager.juice / 5.0)
+
+	base += GameManager.correct_bets_this_run * GameManager.bundle_fruit_per_bet_won
+	base += GameManager.total_rerolls_this_run * GameManager.bundle_fruit_per_reroll
 
 	if GameManager.bundle_fruit_per_active_fruit > 0.0:
-		var active_fruits := get_tree().get_nodes_in_group("fruits").size()
-		base += active_fruits * GameManager.bundle_fruit_per_active_fruit
-
+		base += get_tree().get_nodes_in_group("fruits").size() * GameManager.bundle_fruit_per_active_fruit
 	if GameManager.bundle_fruit_per_rock > 0.0:
 		base += spawned_obstacles.size() * GameManager.bundle_fruit_per_rock
 
-	if GameManager.bundle_percent_fruit_reward != 0.0:
-		base *= (1.0 + GameManager.bundle_percent_fruit_reward)
-
+	var pct_fruit := GameManager.bundle_percent_fruit_reward + (GameManager.fruits_eaten_this_run * GameManager.bundle_fruit_percent_per_eaten)
+	if pct_fruit != 0.0:
+		base *= (1.0 + pct_fruit)
+	
+	var fruit_x := GameManager.bundle_x_fruit_mult
+	if GameManager.bundle_fruit_x_per_eaten_garden > 0.0:
+		fruit_x += GameManager.fruits_eaten_this_garden * GameManager.bundle_fruit_x_per_eaten_garden
+	base *= fruit_x
+	
 	return maxi(1, roundi(base))
+
+
 
 func get_effective_max_fruits() -> int:
 	if GameManager.dynamic_max_fruits:
-		return 1 + floori(GameManager.pulp / 100.0)
-		
-	var max_fruits = GameManager.max_fruits_on_screen
-	# If we have the upgrade, add the bonus from our death counter
-	if GameManager.death_defied_unlocked:
-		max_fruits += GameManager.times_died_this_run
-
-		
-	return max_fruits
+		return maxi(1, 1 + floori(GameManager.juice / 10.0))
+	return GameManager.get_base_max_fruits()
 
 func use_extra_life():
 	GameManager.times_died_this_run += 1
+	if GameManager.bundle_juice_per_death > 0:
+		GameManager.add_juice(GameManager.bundle_juice_per_death)
 	GameManager.has_died_this_garden = true
 	print("Used an extra life!")
 	
@@ -2087,7 +1889,7 @@ func apply_chroma_scales_visuals():
 	
 	# --- 2. Update the Head ---
 	if is_instance_valid(head):
-		if GameManager.chroma_scales_level >= 1:
+		if GameManager.chroma_scales_enabled:
 			var head_color_key = loadout.get("head_color", "Default White")
 			var head_color_data = GameManager.cosmetic_data.Colors.get(head_color_key)
 			if head_color_data:
@@ -2120,7 +1922,7 @@ func apply_chroma_scales_visuals():
 		if is_ghost:
 			fill_sprite.modulate = ghost_color
 		else:
-			if GameManager.chroma_scales_level >= 2 and pattern_data:
+			if GameManager.chroma_scales_enabled and pattern_data:
 				var pattern_sequence = pattern_data.sequence
 				var color_index = pattern_sequence[i % pattern_sequence.size()]
 				if color_index < loadout.body_colors.size():
@@ -2132,33 +1934,6 @@ func apply_chroma_scales_visuals():
 			else:
 				fill_sprite.modulate = Color.PURPLE
 
-
-
-func perform_garden_weave():
-	print("GARDEN WEAVER ACTIVATED!")
-	
-	GameManager.garden_weaver_used_this_garden = true
-	update_hud()
-
-	# 1. Get a list of all current fruit nodes.
-	var fruit_nodes = get_tree().get_nodes_in_group("fruits")
-	
-	# 2. This array will keep track of the new positions we've chosen
-	#    to prevent spawning two fruits in the same new spot.
-	var new_positions = []
-	
-	play_screen_flash(Color.RED)
-
-	# 3. Loop through each existing fruit and give it a new home.
-	for fruit in fruit_nodes:
-		# We find a new safe position, making sure to avoid spots
-		# we've already assigned to other fruits in this same frame.
-		var new_pos = calculate_safe_spawn_position(new_positions)
-		fruit.position = new_pos
-		new_positions.append(new_pos) # Add this spot to our list of claimed spots
-
-	# 4. Now that all real fruit have been moved, update the ghost's prediction.
-	update_fruit_prediction()
 
 func activate_zenith():
 	print("ZENITH ACTIVATED! fkn cheeseballs...lmao")
@@ -2191,104 +1966,13 @@ func activate_banana_bounty():
 	if is_instance_valid(target_fruit.active_tween):
 		target_fruit.active_tween.kill()
 
-	# Create the new tween animation
 	var tween = create_tween().set_loops()
 	tween.tween_property(target_fruit, "scale", Vector2(1.5, 1.5), 0.3)
 	tween.tween_property(target_fruit, "scale", Vector2(1.0, 1.0), 0.3)
 	target_fruit.get_node("FillSprite").modulate = Color.GOLD
 	
-	# Store a reference to this new tween
+	# Store a reference to new tween
 	target_fruit.active_tween = tween
-
-
-
-func perform_autotomy(collided_segment):
-	print("SEVERING TAIL!")
-	# First, find the index of the segment we hit in our array
-	var hit_index = snake_body_segments.find(collided_segment)
-	
-	# If for some reason we couldn't find it, stop to prevent a crash
-	if hit_index == -1:
-		return
-	
-	virtual_bonus_length = 0
-	# Now, loop from the end of the array down to the segment we hit
-	while snake_body_segments.size() > hit_index:
-		# Remove the last segment from the array and delete it from the game
-		var segment_to_remove = snake_body_segments.pop_back()
-		segment_to_remove.queue_free()
-		
-	# Update the score and HUD to reflect the shorter snake
-	update_hud()
-
-func create_pocket_garden():
-	var level = GameManager.get_upgrade_level_from_key("Pocket Garden")
-	var pg_rules = GameManager.get_upgrade_rules("Pocket Garden") as DualStatUpgrade
-	var segment_cost = int(pg_rules.get_stat_a(level, 10.0)) if pg_rules else 10
-	
-	if get_current_score() - 1 < segment_cost:
-		print("Not enough segments!")
-		return
-
-	var remaining_cost = segment_cost
-	var virtual_spent := mini(virtual_bonus_length, remaining_cost)
-	virtual_bonus_length -= virtual_spent
-	remaining_cost -= virtual_spent
-
-	for i in range(remaining_cost):
-		snake_body_segments.pop_back().queue_free()
-	update_hud()
-
-	var garden_size = Vector2(5 * tile_size, 5 * tile_size)
-	var garden_pos = head.global_position - (garden_size / 2)
-	var garden_rect = Rect2(garden_pos, garden_size)
-
-	# --- edge case
-	# Clear any obstacles or fruit that are inside the new garden's area
-	for rock in get_tree().get_nodes_in_group("rocks"):
-		if garden_rect.has_point(rock.position):
-			rock.queue_free()
-	for fruit in get_tree().get_nodes_in_group("fruits"):
-		if garden_rect.has_point(fruit.position):
-			fruit.queue_free()
-	
-	# Now create the visual and store the rect
-	var garden_vis = ColorRect.new()
-	garden_vis.color = Color("DARK_GREEN", 0.5)
-	garden_vis.size = garden_size
-	garden_vis.position = garden_pos
-	$PocketGardenContainer.add_child(garden_vis)
-	
-	GameManager.active_pocket_garden_rect = garden_rect
-	$PocketGardenTimer.start(pg_rules.get_stat_b(level, 20.0) if pg_rules else 20.0)
-
-func _on_pocket_garden_timer_timeout():
-	print("Pocket Garden has faded.")
-	# Reset the global variable
-	GameManager.active_pocket_garden_rect = null
-	for child in $PocketGardenContainer.get_children():
-		child.queue_free()
-
-func perform_juice_press():
-	# This ability is once per garden. Let's check if it's been used.
-	if GameManager.juice_press_used_this_garden:
-		print("Juice Press already used this garden!")
-		# Give the charge back since it failed
-		GameManager.ability_charges["Juice Press"].current += 1
-		return
-
-	print("JUICE PRESS! Converting all Pulp to Juice.")
-	GameManager.juice_press_used_this_garden = true
-
-	# Calculate the conversion at a 5:1 ratio
-	var juice_gained = floori(GameManager.pulp / 5.0)
-	GameManager.juice += juice_gained
-	GameManager.total_juice_earned_this_run += juice_gained
-
-	# Reset Pulp to 0
-	GameManager.pulp = 0
-
-	play_screen_flash(Color.ORANGE)
 
 
 func activate_burrow():
@@ -2296,32 +1980,6 @@ func activate_burrow():
 	GameManager.burrow_is_active = not GameManager.burrow_is_active
 	head.reset_head_color()
 
-func perform_blink():
-	var blink_path = []
-	for i in range(1, 4):
-		var check_pos = head.global_position + (head.current_direction * (i * tile_size))
-		blink_path.append(check_pos)
-
-	for pos in blink_path:
-		var grid_pos = Vector2i((pos - tile_offset) / tile_size)
-		if is_position_out_of_bounds(pos) or is_position_on_dividing_wall(grid_pos) or is_position_occupied(pos):
-			print("Blink failed: Path is blocked.")
-			# Give the charge back because the ability failed.
-			GameManager.ability_charges["Blink"].current += 1
-			return
-
-	# If the path is clear, perform the teleport.
-	var destination = blink_path.back()
-	var old_positions = [head.global_position]
-	for segment in snake_body_segments:
-		old_positions.append(segment.global_position)
-	
-	head.global_position = destination
-	for i in range(snake_body_segments.size()):
-		snake_body_segments[i].global_position = old_positions[i]
-		
-	_update_snake_visuals()
-	play_screen_flash(Color.WHITE)
 
 func is_on_border(world_pos: Vector2) -> bool:
 	# First, convert the world position (like 320, 256) back to a grid coordinate (like 10, 8).
@@ -2405,55 +2063,36 @@ func perform_lasso_larry():
 	play_screen_flash(Color.SANDY_BROWN)
 
 func _on_skip_garden_pressed():
-	print("FAST-TRACK ACTIVATED!")
-
-	# 1. Grant the bonus Juice
-	GameManager.juice += 5
-	GameManager.total_juice_earned_this_run += 5
-	GameManager.current_garden += 1 # Extra Fast Track increment
-
-	# 2. Animate the shop sliding out
-	await $UI/PulpsicleStand.animate_out()
-
-	# 3. Call our existing function to transition to the next garden
+	GameManager.add_juice(5)
+	GameManager.current_garden += 1
 	_go_to_next_garden()
 
 func _calculate_passive_gps():
-	# 1. Additive flat & per-unit GPS sources
-	var clicker_rules = GameManager.get_upgrade_rules("Snake Clicker") as UpgradeData
-	var total_gps: float = clicker_rules.get_value_at_level(GameManager.snake_clicker_level) if clicker_rules else 0.0
+	var active_fruits := get_tree().get_nodes_in_group("fruits").size()
+	var tiles_per_sec := (1.0 / maxf(0.05, head.move_timer.wait_time)) if is_instance_valid(head) else 4.0
+	var total_gps: float = GameManager.get_base_passive_gps() + GameManager.bundle_flat_gps
 
-	if GameManager.get_rich_quick_unlocked:
-		total_gps += GameManager.juice_spent_per_sub_path.get("Acrobat", 0) * 0.1
+	total_gps += spawned_obstacles.size() * GameManager.bundle_gps_per_rock
+	total_gps += active_fruits * GameManager.bundle_gps_per_active_fruit
+	total_gps += GameManager.total_rerolls_this_run * GameManager.bundle_gps_per_reroll
 
-	if GameManager.custom_aftertaste_unlocked:
-		total_gps += GameManager.juice_spent_per_sub_path.get("Geode", 0) * 0.1
+	var gps_pct: float = GameManager.bundle_percent_gps + (GameManager.correct_bets_this_run * GameManager.bundle_gps_percent_per_bet_won)
+	total_gps *= maxf(0.1, 1.0 + gps_pct)
+	total_gps *= GameManager.bundle_x_gps_mult
 
-	if GameManager.arcane_flow_unlocked:
-		total_gps += GameManager.juice_spent_per_sub_path.get("Illusionist", 0) * 0.1
-
-	if GameManager.pulp_reactor_unlocked:
-		total_gps += floor(GameManager.pulp / 1000.0)
-
-	total_gps += GameManager.bundle_flat_gps
-
-	if GameManager.bundle_gps_per_rock > 0.0:
-		total_gps += spawned_obstacles.size() * GameManager.bundle_gps_per_rock
-
-	if GameManager.bundle_gps_per_death > 0.0:
-		total_gps += GameManager.times_died_this_run * GameManager.bundle_gps_per_death
-
-	# 2. Multiplicative / percentage GPS scaling
-	if GameManager.bundle_percent_gps != 0.0:
-		total_gps *= (1.0 + GameManager.bundle_percent_gps)
-
-	if GameManager.different_breed_unlocked and GameManager.current_combo > 0 and GameManager.current_combo >= get_max_combo():
+	if GameManager.bundle_gps_x_per_juice > 0.0:
+		total_gps *= 1.0 + (GameManager.juice * GameManager.bundle_gps_x_per_juice)
+	if GameManager.flywheel_unlocked:
+		total_gps *= pow(1.03, garden_elapsed_time)
+	if GameManager.turbocharged_unlocked and GameManager.current_combo > 1:
+		total_gps *= float(GameManager.current_combo)
+	if GameManager.last_stand_gps_unlocked and GameManager.extra_lives == 0:
 		total_gps *= 2.0
 
-	if GameManager.unstable_metabolism_unlocked:
-		total_gps *= 2.0
-
-	GameManager.passive_gps = maxf(0.0, total_gps)
+	var all_mult := GameManager.get_all_growth_multiplier(active_fruits, tiles_per_sec)
+	if GameManager.shatter_reality_unlocked and visited_quadrants_this_garden.size() > 1:
+		all_mult *= 1.0 + (0.5 * (visited_quadrants_this_garden.size() - 1))
+	GameManager.passive_gps = maxf(0.0, total_gps * all_mult)
 
 func get_meta_upgrade_level(upgrade_key: String) -> int:
 	match upgrade_key:
@@ -2464,73 +2103,51 @@ func get_meta_upgrade_level(upgrade_key: String) -> int:
 		"Four Leaf Clover": return GameManager.four_leaf_clover_level
 		"Compound Interest": return GameManager.compound_interest_level
 	return 0
-
 func handle_upgrade_purchase(upgrade_key: String):
-	# 1. Get all the necessary information using our other helpers.
-	var rules = GameManager.get_upgrade_rules(upgrade_key)
-	var current_level = GameManager.get_upgrade_level_from_key(upgrade_key)
-	
+	if GameManager.is_larry_class() and upgrade_key in GameManager.CORE_SCALARS:
+		return
+
+	var current_level := GameManager.get_upgrade_level_from_key(upgrade_key)
+	var max_lvl := GameManager.get_upgrade_max_level(upgrade_key)
+	var is_core_or_premium: bool = (upgrade_key in GameManager.CORE_SCALARS) or (upgrade_key in GameManager.PREMIUM_SCALARS)
+
 	if GameManager.free_upgrades_unlocked:
+		if upgrade_key == "Mulligan Munchie":
+			GameManager.mulligan_purchases += 1
 		_on_upgrade_menu_upgrade_selected(upgrade_key)
 		$UI/UpgradeMenu.update_all_displays()
-		print("VICTORY LAP UPGRADE IS FREE")
 		return
-	
-	if upgrade_key == "Elephant Sized Portions" and current_level >= GameManager.max_esp_level:
-		print("ESP level capped by Day Trader class!")
-		return
-	
-	# 2. Check if the upgrade is already maxed out.
-	if current_level >= rules.max_level:
+
+	if current_level >= max_lvl:
 		print("Cannot purchase, already at max level.")
 		return
-		
-	# 3. Calculate the final cost.
-	var cost = GameManager.calculate_upgrade_cost(upgrade_key) # Assuming this helper exists and is correct
-	
-	# 4. Check if the player can afford it.
-	if GameManager.juice >= cost:
+
+	var cost := GameManager.calculate_upgrade_cost(upgrade_key)
+	if GameManager.spend_juice(cost):
 		print("Purchase successful: ", upgrade_key)
-		# The purchase is valid! Subtract the cost.
-		GameManager.juice -= cost
 		GameManager.juice_spent_this_garden += cost
 		GameManager.upgrades_purchased_this_run += 1
-		
-		# Tell the game to apply the upgrade's effect.
-		_on_upgrade_menu_upgrade_selected(upgrade_key) # This function now ONLY applies the effect
-		
-		
-		
+		if upgrade_key == "Mulligan Munchie":
+			GameManager.mulligan_purchases += 1
+
+		_on_upgrade_menu_upgrade_selected(upgrade_key)
+
 		if GameManager.paradox_engine_active:
 			var upgrades_to_grant = 2 if GameManager.paradox_engine_is_upgraded else 1
-			
 			for i in range(upgrades_to_grant):
 				_grant_random_paradox_upgrade()
+
+		if not is_core_or_premium:
+			var rules = GameManager.get_upgrade_rules(upgrade_key)
+			if rules and rules.sub_path != "":
+				var current_spent = GameManager.juice_spent_per_sub_path.get(rules.sub_path, 0)
+				GameManager.juice_spent_per_sub_path[rules.sub_path] = current_spent + cost
 		
-		
-		var sub_path = rules.sub_path
-		if sub_path != "":
-			# 2. We add the cost to the running total for that specific sub-path.
-			var current_spent = GameManager.juice_spent_per_sub_path.get(sub_path, 0)
-			GameManager.juice_spent_per_sub_path[sub_path] = current_spent + cost
-			print("Updated spending for %s. New total: %s" % [sub_path, GameManager.juice_spent_per_sub_path[sub_path]])
-		
-		
-		
-		# After the purchase, refresh the entire upgrade menu UI.
-		# It's important to do this AFTER the effect has been applied.
+		$UI/UpgradeMenu.juice_spent_this_visit += cost
 		$UI/UpgradeMenu.update_all_displays()
 		$UI/UpgradeMenu._on_description_delay_timer_timeout()
 	else:
-		#--T0-DO-- Add a rejection notification
-		#--			Add a delay on the animation and rejection with a wanh
 		print("Cannot afford upgrade: ", upgrade_key)
-
-
-
-
-
-
 
 
 
@@ -2690,8 +2307,6 @@ func _setup_ouroboros_arena():
 		ouroboros_boundary.add_point(Vector2(cos(angle), sin(angle)) * radius)
 	ouroboros_boundary.position = head.position # Center it on the player
 	ouroboros_boundary.visible = true
-
-
 func _start_next_boss_phase():
 	print("Starting Ouroboros Phase %s" % GameManager.ouroboros_phase)
 	$ArenaShrinkTimer.start(0.5)
@@ -2706,12 +2321,10 @@ func _start_next_boss_phase():
 		1: _start_trial_of_sacrifice()
 		2: _start_random_mastery_trial()
 		3: _start_random_mastery_trial()
-
 func _start_trial_of_sacrifice():
 	GameManager.current_trial_key = "Sacrifice"
 	$UI/BossTrialLabel.text = "The Ouroboros demands a sacrifice.\nProve you've got what it takes..."
 	$UI/BossTrialLabel.visible = true
-	
 func _on_trial_complete():
 	print("TRIAL COMPLETE!")
 	# Stop the arena from shrinking.
@@ -2727,14 +2340,10 @@ func _on_trial_complete():
 	var paradox_fruit = preload("res://Scenes/Fruits/fruit_of_paradox.tscn").instantiate()
 	paradox_fruit.position = $OuroborosBoundary.position # Spawn in the center
 	add_child(paradox_fruit)
-
-
 func _start_random_mastery_trial():
 	var trial_pool = ["Haste", "Patience", "Precision", "Memory", "Illusion"]
 	var chosen_trial = trial_pool.pick_random()
 	_start_trial(chosen_trial, false) # false means it's NOT corrupted
-
-
 func _start_trial(trial_key: String, is_corrupted: bool):
 	GameManager.current_trial_key = trial_key
 	
@@ -2759,7 +2368,6 @@ func _start_trial_of_haste(is_corrupted: bool):
 	$UI/BossTrialLabel.visible = true
 	head.move_timer.wait_time /= 1.5 # 50% speed increase
 	# We'll need to add logic to on_snake_ate_food to check if 15 fruits have been collected.
-
 func _start_trial_of_patience(is_corrupted: bool):
 	var goal = 5 if is_corrupted else 3
 	$UI/BossTrialLabel.text = "Perfection cannot be rushed.\nEat %s perfectly ripe fruits." % goal
@@ -2767,7 +2375,6 @@ func _start_trial_of_patience(is_corrupted: bool):
 	GameManager.trial_patience_fruits_eaten = 0
 	# This will require a new "ripening_fruit.tscn" with its own script to handle the color cycle.
 	_spawn_ripening_fruit()
-
 func _start_trial_of_precision(is_corrupted: bool):
 	$UI/BossTrialLabel.text = "The path is narrow for those who ascend.\nNavigate the maze."
 	$UI/BossTrialLabel.visible = true
@@ -2788,7 +2395,6 @@ func _start_trial_of_precision(is_corrupted: bool):
 	# 3. Spawn a single fruit at the end of the maze.
 	var end_pos = Vector2(19 * 2, 14 * 2) * tile_size + tile_offset
 	spawn_fruit(end_pos)
-
 func _generate_maze_data(width, height) -> Array:
 	var maze = []
 	for y in range(height):
@@ -2820,16 +2426,11 @@ func _generate_maze_data(width, height) -> Array:
 			stack.pop_back()
 			
 	return maze
-
-
-
-
 func _start_trial_of_illusion(is_corrupted: bool):
 	var goal = 5 if is_corrupted else 3
 	$UI/BossTrialLabel.text = "Your form is a lie. Prove it.\nPass through yourself %s times." % goal
 	$UI/BossTrialLabel.visible = true
 	GameManager.trial_illusion_phases = 0
-
 func report_illusion_phase():
 	var goal = 5 if GameManager.should_spawn_corrupted_ouroboros else 3
 	# This function is called by the snake head during the trial.
@@ -2839,19 +2440,6 @@ func report_illusion_phase():
 	
 	if GameManager.trial_illusion_phases >= goal:
 		_on_trial_complete()
-
-func _spawn_ripening_fruit():
-	# use the robust safe spawn function to find a spot.
-	var spawn_pos = calculate_safe_spawn_position()
-	if spawn_pos == Vector2(-100, -100): return # No safe space found
-	
-	var ripening_fruit = preload("res://Scenes/Fruits/ripening_fruit.tscn").instantiate()
-	ripening_fruit.position = spawn_pos
-	add_child(ripening_fruit)
-
-
-
-
 func _start_boss_vulnerable_phase():
 	var ouroboros_boundary = $OuroborosBoundary
 	var head_node = $OuroborosHead
@@ -2868,7 +2456,6 @@ func _start_boss_vulnerable_phase():
 	var tween = create_tween()
 	head_node.scale = Vector2.ZERO
 	tween.tween_property(head_node, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK)
-
 func _on_boss_head_collided():
 	# This function is called from snake_head.gd when it hits the boss head.
 	print("Direct hit! Phase %s complete!" % GameManager.ouroboros_phase)
@@ -2883,7 +2470,6 @@ func _on_boss_head_collided():
 	else:
 		# Start the next phase.
 		_start_next_boss_phase()
-
 func _on_boss_defeated():
 	print("THE OUROBOROS IS DEFEATED!")
 	if GameManager.should_spawn_corrupted_ouroboros:
@@ -2899,7 +2485,6 @@ func _on_boss_defeated():
 			return
 		
 	SceneTransition.transition_to("res://Scenes/Menus/main_menu.tscn")
-
 func _on_arena_shrink_timer_timeout():
 	var boundary = $OuroborosBoundary
 	# We get the current radius from the first point's length.
@@ -2918,7 +2503,6 @@ func _on_arena_shrink_timer_timeout():
 	for i in range(101):
 		var angle = i / 100.0 * 2.0 * PI
 		boundary.add_point(Vector2(cos(angle), sin(angle)) * new_radius)
-
 func _on_trial_failed(failed_trial_key: String):
 	print("TRIAL FAILED: ", failed_trial_key)
 	GameManager.trial_failed = true
@@ -2934,8 +2518,6 @@ func _on_trial_failed(failed_trial_key: String):
 	$ArenaShrinkTimer.wait_time *= 0.9
 	
 	_start_trial(failed_trial_key, GameManager.should_spawn_corrupted_ouroboros)
-
-
 func _on_debug_complete_current_step():
 	# This function simulates completing the step for the garden you are currently in.
 	var garden_id = GameManager.current_garden
@@ -2947,7 +2529,6 @@ func _on_debug_complete_current_step():
 		_apply_easter_egg_boon(garden_id)
 	else:
 		print("DEBUG: Step for Garden %s already complete." % garden_id)
-
 func _on_debug_complete_all_steps():
 	# This function is a shortcut to complete all 8 steps at once.
 	print("DEBUG: Force completing all 8 Ascension steps.")
@@ -2958,7 +2539,6 @@ func _on_debug_complete_all_steps():
 			_apply_easter_egg_boon(i)
 	GameManager.paradox_engine_active = true
 	print("DEBUG: Paradox Engine is now active!")
-			
 func _on_debug_reset_ee_progress():
 	print("DEBUG: Resetting all Easter Egg progress for this run.")
 	GameManager.ascension_steps_completed.clear()
@@ -2970,19 +2550,43 @@ func _on_debug_reset_ee_progress():
 func _on_debug_jump_to_garden_8():
 	print("DEBUG: Jumping to Garden 8...")
 	head.move_timer.stop()
-	# 1. We manually set the current garden to 7.
-	#    This is because our _go_to_next_garden function will increment it to 8.
 	GameManager.current_garden = 7
-	
-	# 2. We can give the player some resources to simulate a real run.
 	GameManager.juice += 200
-	GameManager.pulp += 1000
-	
-	# 3. Now, we just call our existing function to handle the transition.
-	#    This is very clean because it will also correctly reset all the
-	#    per-garden stats and recharge abilities, just like a real run.
 	_go_to_next_garden()
+func _on_debug_complete_super_step_10():
+	# This simulates completing the Trial of the Harvest/Step 10
+	if not GameManager.paradox_engine_active:
+		print("DEBUG ERROR: Cannot complete super egg step before normal egg is done.")
+		return
+		
+	print("DEBUG: Force completing Super EE step 10.")
+	GameManager.super_egg_step_10_complete = true
+	_apply_easter_egg_boon(10)
+func _on_debug_complete_super_step_11():
+	# This simulates completing the Trial of the Acrobat/Step 11
+	if not GameManager.super_egg_step_10_complete:
+		print("DEBUG ERROR: Must complete step 10 first.")
+		return
+		
+	print("DEBUG: Force completing Super EE step 11.")
+	GameManager.super_egg_step_11_complete = true
+	_apply_easter_egg_boon(11)
+
+
+
+func _spawn_ripening_fruit():
+	# use the robust safe spawn function to find a spot.
+	var spawn_pos = calculate_safe_spawn_position()
+	if spawn_pos == Vector2(-100, -100): return # No safe space found
 	
+	var ripening_fruit = preload("res://Scenes/Fruits/ripening_fruit.tscn").instantiate()
+	ripening_fruit.position = spawn_pos
+	add_child(ripening_fruit)
+
+
+
+
+
 func report_juke_and_jive_success():
 	if GameManager.current_garden == 11 and GameManager.paradox_engine_active:
 		GameManager.garden_11_juke_count += 1
@@ -3091,27 +2695,6 @@ func _animate_credits():
 	tween.tween_property(credits_container, "position:y", end_pos, 60.0).set_ease(Tween.EASE_IN_OUT)
 
 
-
-func _on_debug_complete_super_step_10():
-	# This simulates completing the Trial of the Harvest/Step 10
-	if not GameManager.paradox_engine_active:
-		print("DEBUG ERROR: Cannot complete super egg step before normal egg is done.")
-		return
-		
-	print("DEBUG: Force completing Super EE step 10.")
-	GameManager.super_egg_step_10_complete = true
-	_apply_easter_egg_boon(10)
-
-func _on_debug_complete_super_step_11():
-	# This simulates completing the Trial of the Acrobat/Step 11
-	if not GameManager.super_egg_step_10_complete:
-		print("DEBUG ERROR: Must complete step 10 first.")
-		return
-		
-	print("DEBUG: Force completing Super EE step 11.")
-	GameManager.super_egg_step_11_complete = true
-	_apply_easter_egg_boon(11)
-
 func apply_fruit_pickup_area(fruit: Node2D):
 	var extra_tiles = GameManager.extended_reach_level
 	var box_tiles = 1 + (extra_tiles * 2)
@@ -3120,12 +2703,6 @@ func apply_fruit_pickup_area(fruit: Node2D):
 		col.shape = col.shape.duplicate()
 		col.shape.size = Vector2.ONE * (box_tiles * tile_size)
 
-func get_ghost_segment_count() -> int:
-	if GameManager.ghost_tail_level <= 0:
-		return 0
-	var ghost_rules = GameManager.get_upgrade_rules("Ghost Tail") as UpgradeData
-	if not ghost_rules: return 0
-	return int(ghost_rules.get_value_at_level(GameManager.ghost_tail_level, 0.0))
 
 
 func _play_victory_snake_ritual() -> void:
@@ -3168,12 +2745,59 @@ func _play_victory_snake_ritual() -> void:
 		spawn_trail_piece(target_pos)
 		await get_tree().create_timer(0.05).timeout
 
+
+
+func _on_go_back_garden_requested():
+	_transition_garden(-1)
+func _go_to_next_garden():
+	_transition_garden(1)
+func _transition_garden(garden_delta: int):
+	await SceneTransition.play_cover_animation("random")
+	$UI/UpgradeMenu.visible = false
+
+	GameManager.has_died_this_garden = false
+	GameManager.juice_spent_this_garden = 0
+	GameManager.abilities_used_this_garden = 0
+	GameManager.garden_start_time = GameManager.run_time
+	GameManager.reset_for_new_garden()
+	_recharge_all_abilities()
+
+	if GameManager.juice_tax_rate > 0.0:
+		var tax_amount = floori(GameManager.juice * GameManager.juice_tax_rate)
+		GameManager.juice -= tax_amount
+		print("TYCOON TAX! Lost %s Juice between gardens." % tax_amount)
+
+	GameManager.current_garden = maxi(1, GameManager.current_garden + garden_delta)
+	SceneTransition.transition_to("res://Scenes/main.tscn", "random", true)
+
+
+func get_current_score() -> int:
+	return snake_body_segments.size() + virtual_bonus_length + 1
+func get_ghost_segment_count() -> int:
+	if GameManager.perma_ghost_tail_unlocked:
+		return 999
+	if GameManager.ghost_tail_level <= 0:
+		return 0
+	var ghost_rules = GameManager.get_upgrade_rules("Ghost Tail") as UpgradeData
+	if not ghost_rules: return 0
+	return int(ghost_rules.get_value_at_level(GameManager.ghost_tail_level, 0.0))
+
+
+func _is_gameplay_active() -> bool:
+	if get_tree().paused or is_game_over or garden_complete_is_pending:
+		return false
+	if $UI/GardenCompleteScreen.visible or $UI/UpgradeMenu.visible:
+		return false
+	if SceneTransition.input_blocker.visible or $UI/InputBlocker.visible:
+		return false
+	return true
+
 func _respawn_missing_fruits() -> void:
 	fruit_spawn_is_pending = false
 	var live_fruits := get_tree().get_nodes_in_group("fruits").filter(
 		func(f): return is_instance_valid(f) and not f.is_queued_for_deletion()
 	)
-	var fruits_to_spawn := get_effective_max_fruits() - live_fruits.size()
+	var fruits_to_spawn := get_effective_max_fruits() - live_fruits.size() + multiball_clones_this_garden
 	var pending_positions: Array = []
 	if fruits_to_spawn > 0:
 		for i in range(fruits_to_spawn):
@@ -3188,46 +2812,19 @@ func _respawn_missing_fruits() -> void:
 			pending_positions.append(new_pos)
 	update_fruit_prediction(pending_positions)
 
-
-func _on_go_back_garden_requested():
-	_transition_garden(-1)
-func _go_to_next_garden():
-	_transition_garden(1)
-func _transition_garden(garden_delta: int):
-	var shop_screen = $UI/PulpsicleStand
-	await shop_screen.animate_out() # Animate the shop sliding away
-	await SceneTransition.play_cover_animation("random")
-	
-	# Now that the screen is covered, it is safe to reset stats.
-	GameManager.has_died_this_garden = false
-	GameManager.juice_spent_this_garden = 0
-	GameManager.abilities_used_this_garden = 0
-	GameManager.garden_start_time = GameManager.run_time
-	GameManager.juice_press_used_this_garden = false
-	GameManager.reset_for_new_garden()
-	_recharge_all_abilities()
-
-	
-	#tycoon
-	if GameManager.juice_tax_rate > 0:
-		var tax_amount = floori(GameManager.juice * GameManager.juice_tax_rate)
-		GameManager.juice -= tax_amount
-		GameManager.total_juice_earned_this_run -= tax_amount
-		print("TYCOON TAX! Lost %s Juice between gardens." % tax_amount)
-	
-	# Finally, tell the main SceneTransition to go to the next level.
-	GameManager.current_garden = maxi(1, GameManager.current_garden + garden_delta)
-	SceneTransition.transition_to("res://Scenes/main.tscn", "random", true)
-
-
-func get_current_score() -> int:
-	return snake_body_segments.size() + virtual_bonus_length + 1
-
-func _is_gameplay_active() -> bool:
-	if get_tree().paused or is_game_over or garden_complete_is_pending:
-		return false
-	if $UI/GardenCompleteScreen.visible or $UI/PulpsicleStand.visible or $UI/UpgradeMenu.visible:
-		return false
-	if SceneTransition.input_blocker.visible or $UI/InputBlocker.visible:
-		return false
-	return true
+## spawn rock from fruit (DiffTier MOD)
+func spawn_fruit_rock():
+	if spawned_obstacles.size() >= floori(grid_width * grid_height * 0.40):
+		return
+	var danger_zone: Array = []
+	for step in range(1, 4):
+		danger_zone.append(head.global_position + (head.current_direction * tile_size * step))
+	var safe_pos = calculate_safe_spawn_position(danger_zone)
+	if safe_pos == Vector2(-100, -100):
+		return
+	var rock = rock_scene.instantiate()
+	var gray_value = randf_range(0.4, 0.7)
+	rock.get_node("FillSprite").modulate = Color(gray_value, gray_value, gray_value)
+	rock.position = safe_pos
+	spawned_obstacles.append(rock)
+	add_child(rock)

@@ -1,0 +1,73 @@
+[gd_resource type="Theme" format=3 uid="uid://dnreteqonpfva"]
+
+[ext_resource type="FontFile" uid="uid://cha75a3r45es6" path="res://Assets/Fonts/easvhs.ttf" id="1_0p7vm"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0p7vm"]
+bg_color = Color(0.17139792, 0.1713979, 0.1713979, 0.49803922)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.3756658, 8.152146e-07, 1.6845763e-07, 1)
+border_blend = true
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_right = 100
+corner_radius_bottom_left = 100
+shadow_color = Color(0, 0, 0, 0.6745098)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s3uf6"]
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0, 1, 0, 1)
+border_blend = true
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_right = 100
+corner_radius_bottom_left = 100
+shadow_color = Color(0, 0, 0, 0.6745098)
+shadow_size = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_42jk1"]
+bg_color = Color(0.3764706, 0.3764706, 0.3764706, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 1, 0, 1)
+border_blend = true
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_right = 100
+corner_radius_bottom_left = 100
+expand_margin_left = 4.0
+expand_margin_top = 4.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
+shadow_color = Color(0, 0, 0, 0.6745098)
+shadow_size = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0r58v"]
+bg_color = Color(0.20392157, 0.20392157, 0.20392157, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 1, 0, 1)
+border_blend = true
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_right = 100
+corner_radius_bottom_left = 100
+shadow_color = Color(0, 0, 0, 0.6745098)
+shadow_size = 8
+
+[resource]
+default_font = ExtResource("1_0p7vm")
+default_font_size = 32
+Button/styles/disabled = SubResource("StyleBoxFlat_0p7vm")
+Button/styles/hover = SubResource("StyleBoxFlat_s3uf6")
+Button/styles/normal = SubResource("StyleBoxFlat_42jk1")
+Button/styles/pressed = SubResource("StyleBoxFlat_0r58v")

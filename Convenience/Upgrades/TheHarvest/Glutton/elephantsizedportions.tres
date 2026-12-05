@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://d06wpebmob78t"]
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://d06wpebmob78t"]
 
 [ext_resource type="Script" uid="uid://cufh03jas3moe" path="res://Scripts/UpgradeData.gd" id="1_3als3"]
 [ext_resource type="Texture2D" uid="uid://b5hlyar5fa4xp" path="res://Assets/PNGs/UpgradeIcons/ESPortionsIcon.png" id="1_ice7i"]
@@ -11,9 +11,5 @@ description = "Increase Fruit Reward +1"
 icon = ExtResource("1_ice7i")
 path = "The Harvest"
 sub_path = "Glutton"
-type = "Passive"
-costs = Array[int]([1, 1, 1, 1, 1, 1, 5, 25, 50, 100])
-level_values = Array[float]([])
-prerequisites = {}
-exlusivity_group = ""
+costs = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 metadata/_custom_type_script = "uid://cufh03jas3moe"

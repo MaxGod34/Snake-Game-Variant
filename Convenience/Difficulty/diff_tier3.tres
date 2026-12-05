@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_bovpl")
 display_name = "Orange"
-description = "Must Buy Ability Slots"
+description = "-1 Free Reroll"
 icon_path = "res://Assets/PNGs/Dice/snake_dice_128_dice_3.png"
 tier = 3
 start_slots = 0

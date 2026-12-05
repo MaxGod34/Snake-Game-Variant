@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://bbq58n0e40sky"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_3rptp"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_2cc1c"]
+
+[resource]
+script = ExtResource("2_2cc1c")
+id = &"insurance_fraud"
+display_name = "Insurance Fraud"
+description = "Gain 5 L/death"
+branch = 2
+unique_per_run = true
+requires_life_bought_or_owned = true
+juice_per_death = 5

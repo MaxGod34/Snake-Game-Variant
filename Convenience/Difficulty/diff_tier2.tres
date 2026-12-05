@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_717yb")
 display_name = "Apple"
-description = "Double Rocks"
+description = "Every fourth fruit; spawn a rock"
 icon_path = "res://Assets/PNGs/Dice/snake_dice_128_dice_2.png"
 tier = 2
 start_juice = 0

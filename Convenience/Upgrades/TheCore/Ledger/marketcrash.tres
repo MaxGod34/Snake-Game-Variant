@@ -11,8 +11,5 @@ description = "-5% all upgrades"
 icon = ExtResource("1_kf0r5")
 sub_path = "Ledger"
 type = "Keystone"
-costs = Array[int]([1, 1, 2, 3, 5, 8, 13, 21, 34, 55])
-prerequisites = {
-"Liquid Assets": 10
-}
+costs = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 metadata/_custom_type_script = "uid://cufh03jas3moe"

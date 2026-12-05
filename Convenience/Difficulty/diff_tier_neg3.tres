@@ -5,14 +5,11 @@
 [resource]
 script = ExtResource("1_yoeed")
 display_name = "Baja Blast"
-description = "Casino always rolls a 2"
-icon_path = "res://Assets/PNGs/Dice/snake_dice_128_dice_2.png"
+description = "+13 max fruits"
+icon_path = "res://Assets/PNGs/UpgradeIcons/MartyrdomIcon.png"
 tier = -3
-start_juice = 15
-house_special_modifier = true
 start_upgrades = {
-"Edge Lord": 2,
-"More Mice": 5
+"Edge Lord": 2
 }
 first_clear_reward = 0
 metadata/_custom_type_script = "uid://fhivwwke6i6x"

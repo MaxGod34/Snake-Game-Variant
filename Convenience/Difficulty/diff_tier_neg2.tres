@@ -5,13 +5,11 @@
 [resource]
 script = ExtResource("1_cm74x")
 display_name = "Blue Raspberry"
-description = "+5 max fruits | + 15L"
-icon_path = "res://Assets/PNGs/UpgradeIcons/MoreMiceIcon.png"
+description = "Larger Starting Area"
+icon_path = "res://Assets/PNGs/UpgradeIcons/EdgeLordIcon.png"
 tier = -2
-start_juice = 15
 start_upgrades = {
-"Edge Lord": 2,
-"More Mice": 5
+"Edge Lord": 2
 }
 first_clear_reward = 0
 metadata/_custom_type_script = "uid://fhivwwke6i6x"

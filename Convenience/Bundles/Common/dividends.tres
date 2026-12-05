@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://be38o8h7d0xyk"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_kapto"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_q083k"]
+
+[resource]
+script = ExtResource("2_q083k")
+id = &"dividends"
+display_name = "Dividends"
+description = "+0.25L/fruit, +5 rocks"
+unique_per_run = true
+flat_rock_bonus = 5
+harvest_juice_per_fruit_bonus = 0.25

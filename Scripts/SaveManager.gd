@@ -13,10 +13,6 @@ func _ready():
 
 func _get_default_save_data() -> Dictionary:
 	return {
-		# --- Player Career Progression --- #
-		"player_xp": 0,
-		"player_level": 1,
-		"garden_master_rank": 0,
 		# --- Currencies & Unlocks --- #
 		"serpent_fangs": 0,
 		"unlocked_classes": [

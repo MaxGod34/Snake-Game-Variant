@@ -176,6 +176,7 @@ corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [node name="EndOfRunScreen" type="Control" unique_id=640324095]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -365,7 +366,7 @@ theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("3_oi6uc")
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxFlat_vujvg")
-text = "# of rerolls: 22"
+text = "# of rerolls: idfk man like 7?"
 vertical_alignment = 1
 
 [node name="FangAmountLabel" type="Label" parent="CenterContainer/CardPanel/VBoxMain/StatsGrid" unique_id=589181278]

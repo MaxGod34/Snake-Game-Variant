@@ -6,12 +6,10 @@
 [ext_resource type="PackedScene" uid="uid://c4g22t44wwwae" path="res://Scenes/Menus/upgrade_menu.tscn" id="3_jjvhh"]
 [ext_resource type="PackedScene" uid="uid://d3rfwv84ov8cy" path="res://Scenes/Menus/garden_complete_screen.tscn" id="4_kry3j"]
 [ext_resource type="FontFile" uid="uid://cha75a3r45es6" path="res://Assets/Fonts/easvhs.ttf" id="6_ynf5e"]
-[ext_resource type="Texture2D" uid="uid://ka46hsl82hlp" path="res://Assets/Templates/ShopTransitionTileSet.png" id="7_344ge"]
 [ext_resource type="PackedScene" uid="uid://u2l27qdcge0g" path="res://Scenes/UI/player_banner.tscn" id="10_6iyac"]
 [ext_resource type="Shader" uid="uid://cb162chj1y1rf" path="res://Shaders/dazzle_effect.gdshader" id="10_d1ilt"]
 [ext_resource type="Texture2D" uid="uid://6o6bur1ea26j" path="res://Assets/Templates/grid_tile.png" id="10_hptm8"]
 [ext_resource type="PackedScene" uid="uid://cy78aj0eaeuv2" path="res://Scenes/UI/information_panel.tscn" id="12_jkdf5"]
-[ext_resource type="PackedScene" uid="uid://8jgmx7q20qg5" path="res://Scenes/Menus/pulpsicle_stand.tscn" id="13_jkdf5"]
 [ext_resource type="PackedScene" uid="uid://c5hi465wp8hjp" path="res://Scenes/Menus/end_of_run_screen.tscn" id="14_h1bgf"]
 [ext_resource type="Texture2D" uid="uid://clyqatd0ptcbg" path="res://Assets/Templates/light.png" id="15_wsu2k"]
 [ext_resource type="Texture2D" uid="uid://e2l8j4grsls7" path="res://Assets/PNGs/UpgradeIcons/BorderCzarIcon.png" id="16_k12tt"]
@@ -39,15 +37,6 @@ border_width_right = 4
 border_width_bottom = 4
 border_color = Color(0, 1, 0, 1)
 border_blend = true
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_344ge"]
-texture = ExtResource("7_344ge")
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-
-[sub_resource type="TileSet" id="TileSet_hptm8"]
-tile_size = Vector2i(32, 32)
-sources/0 = SubResource("TileSetAtlasSource_344ge")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6iyac"]
 shader = ExtResource("10_d1ilt")
@@ -172,47 +161,6 @@ layer = 0
 
 [node name="GardenCompleteScreen" parent="UI" unique_id=1270649660 instance=ExtResource("4_kry3j")]
 
-[node name="ShopTransitionRect" type="ColorRect" parent="UI" unique_id=1750006196]
-visible = false
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -16.0
-offset_top = -16.0
-offset_right = -16.0
-offset_bottom = -16.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.152941, 0, 0.176471, 1)
-
-[node name="CountdownLabel" type="Label" parent="UI" unique_id=225650868]
-visible = false
-z_index = 11
-clip_contents = true
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.66
-anchor_right = 0.5
-anchor_bottom = 0.66
-offset_left = -20.0
-offset_top = -11.5
-offset_right = 20.0
-offset_bottom = 11.5
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0, 1, 0, 1)
-theme_override_constants/outline_size = 24
-theme_override_fonts/font = ExtResource("6_ynf5e")
-theme_override_font_sizes/font_size = 48
-text = "SNAKE OFF!"
-horizontal_alignment = 1
-
-[node name="ShopTransitionTileMap" type="TileMap" parent="UI" unique_id=793601913]
-z_index = 9
-tile_set = SubResource("TileSet_hptm8")
-rendering_quadrant_size = 32
-format = 2
-
 [node name="InputBlocker" type="ColorRect" parent="UI" unique_id=2034536082]
 visible = false
 z_index = 10
@@ -250,43 +198,42 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="BannerHUD" type="MarginContainer" parent="UI" unique_id=511128943]
-custom_minimum_size = Vector2(1280, 222)
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -640.0
-offset_top = -226.0
+offset_top = -192.0
 offset_right = 640.0
 grow_horizontal = 2
 grow_vertical = 0
 
 [node name="HBox" type="HBoxContainer" parent="UI/BannerHUD" unique_id=231910271]
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 4
+size_flags_vertical = 4
 
 [node name="VBox" type="VBoxContainer" parent="UI/BannerHUD/HBox" unique_id=2068859428]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 4
 size_flags_vertical = 8
+theme_override_constants/separation = 0
 alignment = 2
 
 [node name="AbilityHotbar" type="HBoxContainer" parent="UI/BannerHUD/HBox/VBox" unique_id=829293690]
+custom_minimum_size = Vector2(928, 32)
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 8
 layout_direction = 2
-theme_override_constants/separation = 12
-alignment = 1
+theme_override_constants/separation = 10
+alignment = 2
 
 [node name="PlayerBanner" parent="UI/BannerHUD/HBox/VBox" unique_id=1875506495 instance=ExtResource("10_6iyac")]
 layout_mode = 2
-size_flags_horizontal = 1
 
 [node name="InformationPanel" parent="UI" unique_id=783177589 instance=ExtResource("12_jkdf5")]
-offset_left = -284.0
-offset_top = -1.0
-offset_bottom = -1.0
+size_flags_horizontal = 1
 
 [node name="FloatingLabelContainer" type="MarginContainer" parent="UI" unique_id=1218878472]
 anchors_preset = 15
@@ -303,8 +250,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="PulpsicleStand" parent="UI" unique_id=1779952636 instance=ExtResource("13_jkdf5")]
 
 [node name="LoadingScreenLabel" type="Label" parent="UI" unique_id=2129998444]
 visible = false
@@ -629,12 +574,23 @@ Thanks for being the other half of this thing.
 
 [node name="EndOfRunScreen" parent="UI" unique_id=432824317 instance=ExtResource("14_h1bgf")]
 
+[node name="CountdownLabel" type="Label" parent="UI" unique_id=1038555535]
+visible = false
+anchors_preset = -1
+anchor_left = 0.25
+anchor_top = 0.25
+anchor_right = 0.25
+anchor_bottom = 0.25
+offset_right = 64.0
+offset_bottom = 67.0
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("6_ynf5e")
+theme_override_font_sizes/font_size = 48
+text = "GO!"
+
 [node name="PauseMenu" parent="." unique_id=676140032 instance=ExtResource("3_8gbba")]
-
-[node name="PocketGardenContainer" type="Node2D" parent="." unique_id=1403327514]
-
-[node name="PocketGardenTimer" type="Timer" parent="." unique_id=1451114310]
-one_shot = true
 
 [node name="DividingWallTileMap" type="TileMap" parent="." unique_id=837094072 groups=["dividing_walls"]]
 z_index = 5
@@ -713,4 +669,3 @@ shape = SubResource("RectangleShape2D_h1bgf")
 
 [connection signal="continue_pressed" from="UI/GardenCompleteScreen" to="." method="_on_garden_complete_continue_pressed"]
 [connection signal="quit_to_menu" from="PauseMenu" to="." method="_on_quit_to_menu_pressed"]
-[connection signal="timeout" from="PocketGardenTimer" to="." method="_on_pocket_garden_timer_timeout"]

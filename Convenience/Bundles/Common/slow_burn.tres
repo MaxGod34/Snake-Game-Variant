@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://e5jpremb7f8r"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_dgv56"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_unfsv"]
+
+[resource]
+script = ExtResource("2_unfsv")
+id = &"slow_burn"
+display_name = "Slow Burn"
+description = "-10% speed; +x0.25 gps"
+unique_per_run = true
+percent_gps_bonus = 0.25
+speed_multiplier_bonus = 1.1

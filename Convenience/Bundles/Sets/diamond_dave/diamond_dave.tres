@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cpa2nart2qdr"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_ocopl"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_80xh8"]
+
+[resource]
+script = ExtResource("2_80xh8")
+id = &"diamond_dave"
+display_name = "Diamond Dave"
+description = "Consecutive stops with no juice spent stack; (stacks with Fasting)"
+tier = 2
+branch = 11
+unique_per_run = true
+grants_diamond_dave = true
