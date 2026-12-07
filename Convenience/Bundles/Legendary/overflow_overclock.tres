@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://bq0sry3gek2sj"]
+
+[ext_resource type="Texture2D" uid="uid://cy3ypcp4md1j3" path="res://Assets/PNGs/UpgradeIcons/AfterburnerIcon.png" id="1_5lb4f"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_ytvpm"]
+
+[resource]
+script = ExtResource("1_ytvpm")
+id = &"overflow_overclock"
+display_name = "Overclock"
+description = "+50% ALL growth."
+icon = ExtResource("1_5lb4f")
+tier = 2
+max_claims_per_run = 0
+percent_all_growth_bonus = 0.5
+is_freeplay_overflow = true

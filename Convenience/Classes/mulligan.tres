@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://76bq2yk84wib" path="res://Scripts/ClassData.gd" id="1_3ona3"]
 [ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_lwv61"]
-[ext_resource type="Resource" uid="uid://bbq58n0e40sky" path="res://Convenience/Bundles/Sets/insurance/insurance_fraud.tres" id="3_eckcr"]
-[ext_resource type="Resource" uid="uid://ijvplv2bi4fs" path="res://Convenience/Bundles/Sets/insurance/auto_renew.tres" id="4_abn7d"]
-[ext_resource type="Resource" uid="uid://c6lmglui6wjyv" path="res://Convenience/Bundles/Sets/insurance/death_defied.tres" id="5_pdk8w"]
+[ext_resource type="Resource" uid="uid://d3lga34ujj1uy" path="res://Convenience/Bundles/Common/insurance_fraud.tres" id="3_eckcr"]
+[ext_resource type="Resource" uid="uid://cf6cu84h20mq3" path="res://Convenience/Bundles/Rare/auto_renew.tres" id="4_abn7d"]
+[ext_resource type="Resource" uid="uid://crk51j3yeqpbu" path="res://Convenience/Bundles/Legendary/death_defied.tres" id="5_pdk8w"]
 
 [resource]
 script = ExtResource("1_3ona3")

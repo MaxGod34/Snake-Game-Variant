@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cikynvliifait"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_b64xo"]
+[ext_resource type="Texture2D" uid="uid://4wfxlb580sqs" path="res://Assets/PNGs/GambleSprites/snake_poker_chip_tails.png" id="1_nmx16"]
+
+[resource]
+script = ExtResource("1_b64xo")
+id = &"house_money"
+display_name = "House Money"
+description = "+1 Snake Eyes bet per visit. +2 Base Fruit per bet won."
+icon = ExtResource("1_nmx16")
+branch = 9
+unique_per_run = true
+fruit_reward_per_bet_won = 2.0
+extra_bets_per_visit = 1

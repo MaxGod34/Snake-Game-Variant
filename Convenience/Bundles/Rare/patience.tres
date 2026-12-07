@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://b1xa8cnsau07l"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_3w2g5"]
+[ext_resource type="Texture2D" uid="uid://bf1cnxj26v7wq" path="res://Assets/PNGs/UpgradeIcons/PatientGardenerIcon.png" id="1_vp4g7"]
+
+[resource]
+script = ExtResource("1_3w2g5")
+id = &"patience"
+display_name = "Patience"
+description = "Fruits ripen over 5s for x2.5 growth & +1 L."
+icon = ExtResource("1_vp4g7")
+tier = 1
+branch = 12
+unique_per_run = true
+upgrade_deltas = {
+"Patient Gardener": 1
+}

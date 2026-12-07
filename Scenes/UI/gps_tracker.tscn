@@ -9,19 +9,6 @@ _limits = [0.3, 1.0, 0.0, 1.0]
 _data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_102oy"]
-content_margin_left = 16.0
-content_margin_top = 16.0
-content_margin_right = 16.0
-content_margin_bottom = 16.0
-bg_color = Color(0, 0, 0, 0.84313726)
-border_width_left = 24
-border_width_top = 24
-border_width_right = 24
-border_width_bottom = 24
-border_color = Color(0, 0.7294118, 0.29803923, 1)
-border_blend = true
-
 [node name="GPSTracker" type="Control" unique_id=1133322580]
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 3
@@ -55,14 +42,14 @@ offset_top = -81.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(0, 0.729412, 0.298039, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 12
+theme_override_colors/font_shadow_color = Color(1, 1, 1, 0.13333334)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_constants/outline_size = 4
 theme_override_constants/shadow_outline_size = 6
 theme_override_fonts/font = ExtResource("1_gfrfm")
-theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = SubResource("StyleBoxFlat_102oy")
+theme_override_font_sizes/font_size = 36
 text = "158.3    GPS"
 horizontal_alignment = 1
 vertical_alignment = 2

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cj0cfabvcv46m"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_5wajk"]
+[ext_resource type="Texture2D" uid="uid://ds7ed86x53qxo" path="res://Assets/ClassIcons/AlchemistClassIcon.png" id="1_gfk7x"]
+
+[resource]
+script = ExtResource("1_5wajk")
+id = &"alchemy_101"
+display_name = "Alchemy 101"
+description = "+8% Golden Fruit chance; +100% Golden Fruit Juice payout."
+icon = ExtResource("1_gfk7x")
+tier = 1
+branch = 6
+unique_per_run = true
+golden_chance_bonus = 0.08
+golden_fruit_reward_mult_bonus = 1.0

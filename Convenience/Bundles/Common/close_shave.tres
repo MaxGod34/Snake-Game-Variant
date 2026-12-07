@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cbdqshhcg7e6g"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_5wlto"]
+[ext_resource type="Texture2D" uid="uid://e2l8j4grsls7" path="res://Assets/PNGs/UpgradeIcons/BorderCzarIcon.png" id="1_6ar3f"]
+
+[resource]
+script = ExtResource("1_5wlto")
+id = &"close_shave"
+display_name = "Close Shave"
+description = "Fruits adjacent to a wall or rock pay x2 growth and +1 L."
+icon = ExtResource("1_6ar3f")
+branch = 7
+unique_per_run = true
+grants_close_shave = true

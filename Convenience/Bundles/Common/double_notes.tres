@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://dhaikrupiu0yl"]
+
+[ext_resource type="Texture2D" uid="uid://lrrjrept758a" path="res://Assets/ClassIcons/ComboisseurClassIcon.png" id="1_0jfni"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_lfbtk"]
+
+[resource]
+script = ExtResource("1_lfbtk")
+id = &"double_notes"
+display_name = "Double Notes"
+description = "Every fruit eaten adds +1 extra Combo stack (2, 4, 6...)."
+icon = ExtResource("1_0jfni")
+branch = 5
+unique_per_run = true
+combo_gain_per_fruit_bonus = 1

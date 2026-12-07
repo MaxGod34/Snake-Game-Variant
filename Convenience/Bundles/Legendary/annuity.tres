@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://b8stsihr6ucnb"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_to4kg"]
+[ext_resource type="Texture2D" uid="uid://ren1ccq8264s" path="res://Assets/AnnuityBundle.png" id="1_x6qx5"]
+
+[resource]
+script = ExtResource("1_to4kg")
+id = &"annuity"
+display_name = "Annuity"
+description = "+5 L now. Passive GPS gains +0.05x per L held."
+icon = ExtResource("1_x6qx5")
+tier = 2
+branch = 10
+unique_per_run = true
+gps_x_per_juice_held = 0.05
+flat_juice_grant = 5

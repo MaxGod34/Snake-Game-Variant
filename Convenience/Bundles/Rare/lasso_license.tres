@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cfp26nnmgb2el"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_wj6np"]
+[ext_resource type="Texture2D" uid="uid://ucuwdtmhkmmj" path="res://Assets/PNGs/RotatingItemIcons/LassoLicenseIcon.png" id="1_xjjai"]
+
+[resource]
+script = ExtResource("1_wj6np")
+id = &"lasso_license"
+display_name = "Lasso License"
+description = "+3 Lasso Larry charges. Lasso grabs pay x2 growth & Juice."
+icon = ExtResource("1_xjjai")
+tier = 1
+branch = 2
+unique_per_run = true
+upgrade_deltas = {
+"Lasso Larry": 3
+}
+grants_double_lasso = true

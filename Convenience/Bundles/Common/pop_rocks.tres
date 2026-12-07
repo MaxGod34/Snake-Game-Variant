@@ -1,13 +1,15 @@
-[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cnl2klh0q806a"]
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://dvoirqmtu1hb4"]
 
-[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_i80rm"]
-[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_d2l0k"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_1erdg"]
+[ext_resource type="Texture2D" uid="uid://6kaywickcga0" path="res://Assets/PNGs/UpgradeIcons/PopRocksIcon.png" id="1_i80rm"]
 
 [resource]
-script = ExtResource("2_d2l0k")
+script = ExtResource("1_1erdg")
 id = &"pop_rocks"
 display_name = "Pop Rocks"
-description = "+2 Tenderizer, smashing a rock launches a chain popping effect"
+description = "+2 Tenderizer charges. Smashing a rock chain-blasts adjacent rocks."
+icon = ExtResource("1_i80rm")
+branch = 4
 unique_per_run = true
 upgrade_deltas = {
 "Tenderizer": 2

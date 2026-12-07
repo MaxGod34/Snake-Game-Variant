@@ -124,6 +124,8 @@ func _unhandled_input(event: InputEvent):
 
 # --- GAME LOGIC & MOVEMENT ---
 func on_move_timer_timeout():
+	if main.is_game_over or main.garden_complete_is_pending:
+		return
 	if not input_queue.is_empty():
 		var next_dir: Vector2 = input_queue.pop_front()
 		if main.snake_body_segments.is_empty() or next_dir != -current_direction:
@@ -141,6 +143,7 @@ func on_move_timer_timeout():
 			if GameManager.bundle_juice_per_ability > 0:
 				GameManager.add_juice(GameManager.bundle_juice_per_ability)
 			activate_phase_shift(2.0)
+			main.on_burrow_or_phase_used("Phase Shift")
 			main.update_hud()
 		else:
 			emit_signal("hit_self")
@@ -166,6 +169,7 @@ func on_move_timer_timeout():
 					GameManager.abilities_used_this_garden += 1
 					if GameManager.bundle_juice_per_ability > 0:
 						GameManager.add_juice(GameManager.bundle_juice_per_ability)
+					main.on_burrow_or_phase_used("Burrow")
 				main.update_hud()
 				reset_head_color()
 		else:
@@ -180,7 +184,7 @@ func on_move_timer_timeout():
 
 # --- SIGNAL HANDLERS ---
 func _on_head_area_area_entered(area):
-	if main.is_game_over:
+	if main.is_game_over or main.garden_complete_is_pending:
 		return
 	if GameManager.is_ouroboros_fight_active and area.is_in_group("boss_head"):
 		main._on_boss_head_collided()
@@ -207,11 +211,9 @@ func _on_head_area_area_entered(area):
 		emit_signal("hit_self")
 		return
 	if area is Rock:
-		if GameManager.stone_blood_unlocked:
-			main.destroy_obstacle(area)
-			#if GameManager.rockmuncher_unlocked:
-				#main.update_combo_meter(false)
-			main.update_hud()
+		if GameManager.rockmuncher_unlocked:
+			main.destroy_obstacle(area, true)
+			main.on_rock_eaten()
 			return
 
 		var tenderizer_data = GameManager.ability_charges.get("Tenderizer")

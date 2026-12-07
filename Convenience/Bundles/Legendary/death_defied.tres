@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://crk51j3yeqpbu"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_kjxkl"]
+[ext_resource type="Texture2D" uid="uid://ux2vmnjwxqi0" path="res://Assets/PNGs/UpgradeIcons/DeathDefiedIcon.png" id="1_nqhl0"]
+
+[resource]
+script = ExtResource("1_kjxkl")
+id = &"death_defied"
+display_name = "Death Defied"
+description = "+50% ALL growth (multiplicative) per death this run."
+icon = ExtResource("1_nqhl0")
+tier = 2
+branch = 1
+unique_per_run = true
+unlocks = Array[String](["death_defied"])

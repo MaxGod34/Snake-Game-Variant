@@ -1,15 +1,16 @@
-[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://dpiq0vwim8i7k"]
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://lpfog6e7o4tf"]
 
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_aai42"]
 [ext_resource type="Texture2D" uid="uid://pmqen11x20x2" path="res://Assets/PNGs/UpgradeIcons/BananaBountyIcon.png" id="1_y5b7r"]
-[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_8f8ab"]
 
 [resource]
-script = ExtResource("2_8f8ab")
+script = ExtResource("1_aai42")
 id = &"banana_bounty"
 display_name = "Banana Bounty"
-description = "Banana Bounty x2 charges; every bounty collected adds +0.35x all growth"
+description = "+2 Banana Bounty charges. Each Bounty hit adds +0.35x ALL growth."
 icon = ExtResource("1_y5b7r")
 tier = 1
+branch = 3
 unique_per_run = true
 x_all_per_bounty = 0.35
 upgrade_deltas = {

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://bdgals5bv0pf3"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_bwcs3"]
+[ext_resource type="Texture2D" uid="uid://bw5yno26l2fk7" path="res://Assets/xxlJuicebox.png" id="1_lmqya"]
+
+[resource]
+script = ExtResource("1_bwcs3")
+id = &"overflow_xxl_juice"
+display_name = "XXL Juice Box"
+description = "Gain +50 L immediately."
+icon = ExtResource("1_lmqya")
+tier = 2
+max_claims_per_run = 0
+flat_juice_grant = 50
+is_freeplay_overflow = true

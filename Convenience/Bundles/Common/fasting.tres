@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cwqnodresto6e"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_3iom2"]
+[ext_resource type="Texture2D" uid="uid://e8vjv52jjsm8" path="res://Assets/PNGs/RotatingItemIcons/PrecipitationIcon.png" id="1_y8hsf"]
+
+[resource]
+script = ExtResource("1_3iom2")
+id = &"fasting"
+display_name = "Fasting"
+description = "Spend 0 L at a Pit Stop for x2 ALL growth in the next garden."
+icon = ExtResource("1_y8hsf")
+branch = 12
+unique_per_run = true
+grants_fasting = true

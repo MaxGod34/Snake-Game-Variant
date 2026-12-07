@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://bd5t6lg5cn82u"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_dnxn4"]
+[ext_resource type="Texture2D" uid="uid://bp6646o0h2u53" path="res://Assets/PNGs/UpgradeIcons/FoldSpaceIcon.png" id="1_psbn8"]
+
+[resource]
+script = ExtResource("1_dnxn4")
+id = &"plan_b"
+display_name = "Plan B"
+description = "Unlock Fold Space. +40% speed; +0.15x ALL growth per tile/sec."
+icon = ExtResource("1_psbn8")
+tier = 2
+branch = 7
+unique_per_run = true
+x_all_per_tile_per_sec = 0.15
+speed_multiplier_bonus = 0.71
+unlocks = Array[String](["Fold Space"])

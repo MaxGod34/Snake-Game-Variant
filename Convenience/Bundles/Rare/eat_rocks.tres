@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://dsixledworccd"]
+
+[ext_resource type="Texture2D" uid="uid://dh4u53ovggagq" path="res://Assets/PNGs/UpgradeIcons/RockmuncherIcon.png" id="1_01vno"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_s2ttv"]
+
+[resource]
+script = ExtResource("1_s2ttv")
+id = &"eat_rocks"
+display_name = "Eat Rocks"
+description = "Eat rocks to keep your Combo chain alive (no growth)."
+icon = ExtResource("1_01vno")
+tier = 1
+branch = 4
+unique_per_run = true
+unlocks = Array[String](["Rockmuncher"])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cuai531t114cb"]
+
+[ext_resource type="Texture2D" uid="uid://bnpnyvgnxaacc" path="res://Assets/PNGs/UpgradeIcons/GoldenGlazeIcon.png" id="1_2q3c3"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_qlhoy"]
+
+[resource]
+script = ExtResource("1_qlhoy")
+id = &"golden_extract"
+display_name = "Golden Extract"
+description = "Eating a Golden Fruit recharges +1 charge on all active abilities."
+icon = ExtResource("1_2q3c3")
+tier = 2
+branch = 6
+unique_per_run = true
+grants_golden_extract = true

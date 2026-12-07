@@ -1,265 +1,204 @@
 @tool
 extends EditorScript
 
-const CSV_PATH := "res://Data/bundles.csv"
-const OUTPUT_ROOT := "res://Convenience/Bundles"
+const ROOT_DIR := "res://Convenience/Bundles/"
 const PRESERVE_EXISTING_ICONS := true
-const SKIP_EXISTING_FILES := false
-
-const NAME_ALIASES: Dictionary = {
-	"(need to buy ESP)": "Auto-Feed",
-	"(need to buy Sclick)": "Idle Hands",
-	"Flwheel": "Flywheel",
-}
-
-const SET_BRANCH_BY_ROW: Dictionary = {
-	29: PulpBundleData.BundleBranch.WRANGLER,
-	30: PulpBundleData.BundleBranch.INSURANCE,
-	31: PulpBundleData.BundleBranch.TEMPO,
-	32: PulpBundleData.BundleBranch.HIGH_ROLLER,
-	33: PulpBundleData.BundleBranch.GEODE,
-	34: PulpBundleData.BundleBranch.BANKROLL,
-	35: PulpBundleData.BundleBranch.VACUUM,
-	36: PulpBundleData.BundleBranch.MIDAS,
-	37: PulpBundleData.BundleBranch.RED_SHAPE,
-	38: PulpBundleData.BundleBranch.WINDOW_SHOPPER,
-	39: PulpBundleData.BundleBranch.DIAMOND_DAVE,
-	40: PulpBundleData.BundleBranch.DAREDEVIL,
-}
-
-const REPEATABLE_ALLOWLIST: Array[String] = [
-	"rock_n_roll",
-	"the_needle",
-	"l_juice_box",
-	"precipitation",
-	"xxl_juice_box",
-	"mercy",
-]
-
-const EFFECT_PRESETS: Dictionary = {
-	# --- ROTATING COMMONS (15) ---
-	"afterburner": {"max_claims_per_run": 3, "unique_per_run": false, "upgrade_deltas": {"Afterburner": 1, "More Mice": 1}},
-	"dividends": {"harvest_juice_per_fruit_bonus": 0.25, "flat_rock_bonus": 5},
-	"early_bird": {"flat_cost_reduction": 1, "speed_multiplier_bonus": 0.90},
-	"fruit_foresight": {"unlocks": ["Fruit Foresight"]},
-	"golden_opportunity": {"golden_combo_bonus": 4, "upgrade_deltas": {"Chain Reaction": 1}},
-	"last_stand": {"grants_last_stand_gps": true, "upgrade_deltas": {"Snake Clicker": 1}},
-	"multiball": {"grants_multiball": true, "flat_rock_bonus": 2},
-	"natural_talent": {"requires_bet_placed": true, "grants_natural_talent": true, "exclude_larry": true},
-	"opportunity": {"extra_bets_per_visit": 1, "grants_fruit_per_bet_placed": true},
-	"pop_rocks": {"upgrade_deltas": {"Tenderizer": 2}, "unlocks": ["Pop Rocks"]},
-	"rock_n_roll": {"percent_all_growth_bonus": 0.20, "flat_rock_bonus": 5},
-	"simple_interest": {"fruit_reward_per_active_fruit": 0.5, "upgrade_deltas": {"Elephant Sized Portions": 1}},
-	"slow_burn": {"speed_multiplier_bonus": 1.10, "percent_gps_bonus": 0.25},
-	"the_needle": {"clean_clear_juice_bonus": 3},
-	"free_lunch": {"grants_free_lunch": true, "golden_chance_bonus": 0.02},
-
-	# --- ROTATING RARES (14) ---
-	"banana_bounty": {"upgrade_deltas": {"Banana Bounty": 2}, "x_all_per_bounty": 0.35},
-	"capacitor": {"grants_capacitor": true},
-	"compact_interest": {"fruit_reward_per_rock": 1.0, "flat_rock_bonus": 10},
-	"cure_all": {"x_all_per_common_bundle": 0.25},
-	"flywheel": {"grants_flywheel": true},
-	"geological_survey": {"unlocks": ["Geological Survey"]},
-	"l_juice_box": {"special_effect": PulpBundleData.SpecialEffect.JUICE_PER_GARDEN, "juice_per_garden_mult": 5},
-	"lingering_rush": {"x_all_per_max_combo_garden": 0.35},
-	"pension": {"gps_per_active_fruit": 1.0, "upgrade_deltas": {"More Mice": 1}},
-	"precipitation": {"special_effect": PulpBundleData.SpecialEffect.DOUBLE_JUICE_CAPPED, "flat_rock_bonus": 2},
-	"principal_pulp": {"doubles_stipend": true, "flat_rock_bonus": 6},
-	"scales_favor": {"upgrade_deltas": {"Scale's Favor": 1}},
-	"supply_influx": {"x_all_per_golden_eaten": 0.20},
-	"whoops": {"special_effect": PulpBundleData.SpecialEffect.GO_BACK_GARDEN},
-
-	# --- ROTATING LEGENDARIES (15) ---
-	"auto_feed": {"required_upgrades": {"Elephant Sized Portions": 1}, "per_garden_upgrade_key": "Elephant Sized Portions", "exclude_larry": true},
-	"idle_hands": {"required_upgrades": {"Snake Clicker": 1}, "per_garden_upgrade_key": "Snake Clicker", "exclude_larry": true},
-	"auto_pilot": {"x_all_per_snake_clicker": 0.20},
-	"bribery": {"max_out_upgrades": ["Four Leaf Clover"]},
-	"butter_spread": {"max_claims_per_run": 1, "unique_per_run": true, "x_all_per_upgrade_bought": 0.10},
-	"edge_master": {"max_out_upgrades": ["Edge Lord"]},
-	"high_voltage": {"x_gps_mult": 2.0, "speed_multiplier_bonus": 0.80},
-	"larry_special": {"max_claims_per_run": 1, "unique_per_run": true, "x_all_growth_mult": 1.5, "x_all_per_set_touched": 0.15},
-	"mercy": {"grants_free_next_roll": true, "special_effect": PulpBundleData.SpecialEffect.ADD_ALL_CORE_SCALARS, "all_scalars_delta": 1},
-	"no_brainer": {"percent_all_growth_bonus": 0.50, "all_growth_per_rock_destroyed": 0.10},
-	"rock_out": {"rock_removal_percent": 1.0, "grants_rock_out_payout": true},
-	"shatter_reality": {"unlocks": ["Shatter Reality"]},
-	"snowballin": {"percent_all_growth_bonus": 1.0, "all_growth_per_juice_spent": 0.01},
-	"turbocharged": {"grants_turbocharged": true},
-	"xxl_juice_box": {"special_effect": PulpBundleData.SpecialEffect.FLAT_JUICE, "flat_juice_grant": 50},
-
-	# --- 12 SETS (36) ---
-	# 1. WRANGLER
-	"dinner_bell": {"upgrade_deltas": {"Lasso Larry": 1, "More Mice": 1}},
-	"door_knob": {"free_rerolls_bonus": 1, "flat_rock_bonus": 1},
-	# 2. INSURANCE
-	"insurance_fraud": {"requires_life_bought_or_owned": true, "juice_per_death": 5},
-	"auto_renew": {"grants_auto_renew": true},
-	"death_defied": {"requires_life_bought_or_owned": true, "unlocks": ["Death Defied"]},
-	# 3. TEMPO
-	"reservation": {"grants_reservation": true},
-	"double_notes": {"combo_gain_per_fruit_bonus": 1},
-	"zenith": {"upgrade_deltas": {"Zenith": 1}},
-	# 4. HIGH_ROLLER
-	"house_money": {"fruit_reward_per_bet_won": 2.0, "extra_bets_per_visit": 1},
-	"coin_flip_curious": {"unlocks": ["Coin Flip Curious"], "gps_percent_per_bet_won": 0.50},
-	"loaded_die": {"grants_loaded_die": true},
-	# 5. GEODE
-	"earthbender": {"gps_per_rock_bonus": 0.5, "fruit_reward_per_rock": 0.5, "flat_rock_bonus": 4},
-	"eat_rocks": {"unlocks": ["Rockmuncher"]},
-	"stone_blood": {"grants_stone_blood": true},
-	# 6. BANKROLL
-	"roi": {"interest_threshold_reduction": 2},
-	"liquid_assets": {"interest_cap_bonus": 10},
-	"annuity": {"gps_x_per_juice_held": 0.05, "flat_juice_grant": 5},
-	# 7. VACUUM
-	"fruit_magnet": {"upgrade_deltas": {"Extended Reach": 1, "Elephant Sized Portions": 1}},
-	"gravity": {"upgrade_deltas": {"Extended Reach": 1, "More Mice": 2}},
-	"interesting": {"x_all_per_active_fruit": 0.15},
-	# 8. MIDAS
-	"eye_beholder": {"golden_chance_bonus": 0.05, "upgrade_deltas": {"Eye Beholder": 1}},
-	"alchemy_101": {"golden_fruit_reward_mult_bonus": 1.0, "golden_chance_bonus": 0.08},
-	"golden_extract": {"grants_golden_extract": true},
-	# 9. RED_SHAPE
-	"red_square": {"percent_fruit_reward_bonus": 0.40},
-	"red_cube": {"x_fruit_reward_mult": 1.75},
-	"red_hole": {"x_fruit_reward_mult": 3.0, "fruit_x_per_eaten_garden": 0.15},
-	# 10. WINDOW_SHOPPER
-	"window_shopper": {"fruit_reward_per_reroll": 5.0},
-	"clearance": {"gps_per_reroll": 2.5},
-	"impulsivity": {"x_all_per_reroll": 0.12},
-	# 11. DIAMOND_DAVE
-	"fasting": {"grants_fasting": true},
-	"patience": {"upgrade_deltas": {"Patient Gardener": 1}},
-	"diamond_dave": {"grants_diamond_dave": true},
-	# 12. DAREDEVIL
-	"close_shave": {"grants_close_shave": true},
-	"juke_n_jive": {"unlocks": ["Juke N Jive"]},
-	"plan_b": {"x_all_growth_mult": 2.5, "x_all_per_tile_per_sec": 0.15, "speed_multiplier_bonus": 0.71, "unlocks": ["Fold Space"]},
-}
-
-var _paren_regex := RegEx.new()
-var _non_alnum_regex := RegEx.new()
-var _space_regex := RegEx.new()
 
 func _run() -> void:
-	_paren_regex.compile("\\s*\\([^)]*\\)")
-	_non_alnum_regex.compile("[^a-zA-Z0-9\\s]")
-	_space_regex.compile("\\s+")
+	var C := PulpBundleData.Tier.COMMON
+	var R := PulpBundleData.Tier.RARE
+	var L := PulpBundleData.Tier.LEGENDARY
+	var B := PulpBundleData.BundleBranch
 
-	var file := FileAccess.open(CSV_PATH, FileAccess.READ)
-	if file == null:
-		push_error("BundleGenerator: Could not open CSV at %s" % CSV_PATH)
-		return
+	var defs: Array[Dictionary] = [
+		# ================= 7 CORE TRIOS (21 cards: 7C / 7R / 7L) =================
+		# 1. INSURANCE (Mulligan)
+		{"id": "insurance_fraud", "name": "Insurance Fraud", "tier": C, "branch": B.INSURANCE,
+		 "desc": "+1 Extra Life. Gain +5 L whenever you die.",
+		 "upgrade_deltas": {"Mulligan Munchie": 1}, "juice_per_death": 5},
+		{"id": "auto_renew", "name": "Auto-Renew", "tier": R, "branch": B.INSURANCE,
+		 "desc": "Gain +1 Extra Life at the start of every garden.",
+		 "grants_auto_renew": true},
+		{"id": "death_defied", "name": "Death Defied", "tier": L, "branch": B.INSURANCE,
+		 "desc": "+50% ALL growth (multiplicative) per death this run.",
+		 "unlocks": ["Death Defied"]},
 
-	# Auto-detect Name column offsets from Row 1 (works with or without EST JP column)
-	var header: PackedStringArray = file.get_csv_line()
-	var name_offsets: Array[int] = []
-	for i in range(header.size()):
-		if header[i].strip_edges() == "Name":
-			name_offsets.append(i)
-	if name_offsets.size() < 3:
-		name_offsets = [0, 6, 11]
+		# 2. WRANGLER (Larry)
+		{"id": "natural_talent", "name": "Natural Talent", "tier": C, "branch": B.WRANGLER,
+		 "desc": "Winning a Snake Eyes bet upgrades a random Scalar by +1.",
+		 "grants_natural_talent": true},
+		{"id": "lasso_license", "name": "Lasso License", "tier": R, "branch": B.WRANGLER,
+		 "desc": "+3 Lasso Larry charges. Lasso grabs pay x2 growth & Juice.",
+		 "upgrade_deltas": {"Lasso Larry": 3}, "grants_double_lasso": true},
+		{"id": "options", "name": "Options", "tier": L, "branch": B.WRANGLER,
+		 "desc": "+1 Stand item claim per Pit Stop.",
+		 "extra_claims_per_visit": 1},
 
-	var tier_columns := [
-		{"offset": name_offsets[0], "tier": PulpBundleData.Tier.COMMON, "folder": "Common"},
-		{"offset": name_offsets[1], "tier": PulpBundleData.Tier.RARE, "folder": "Rare"},
-		{"offset": name_offsets[2], "tier": PulpBundleData.Tier.LEGENDARY, "folder": "Legendary"},
+		# 3. SNIPER (Deadeye)
+		{"id": "fruit_foresight", "name": "Fruit Foresight", "tier": C, "branch": B.SNIPER,
+		 "desc": "Preview the next fruit tile. Eating within 2s of spawn pays x2.",
+		 "unlocks": ["Fruit Foresight"]},
+		{"id": "banana_bounty", "name": "Banana Bounty", "tier": R, "branch": B.SNIPER,
+		 "desc": "+2 Banana Bounty charges. Each Bounty hit adds +0.35x ALL growth.",
+		 "upgrade_deltas": {"Banana Bounty": 2}, "x_all_per_bounty": 0.35},
+		{"id": "shatter_reality", "name": "Shatter Reality", "tier": L, "branch": B.SNIPER,
+		 "desc": "Unlock 4 quadrants. Each new quadrant visited adds +0.5x for the garden.",
+		 "unlocks": ["Shatter Reality"]},
+
+		# 4. QUARRY (Miner)
+		{"id": "pop_rocks", "name": "Pop Rocks", "tier": C, "branch": B.QUARRY,
+		 "desc": "+2 Tenderizer charges. Smashing a rock chain-blasts adjacent rocks.",
+		 "upgrade_deltas": {"Tenderizer": 2}, "unlocks": ["Pop Rocks"]},
+		{"id": "eat_rocks", "name": "Eat Rocks", "tier": R, "branch": B.QUARRY,
+		 "desc": "Eat rocks to keep your Combo chain alive (no growth).",
+		 "unlocks": ["Rockmuncher"]},
+		{"id": "stone_blood", "name": "Stone Blood", "tier": L, "branch": B.QUARRY,
+		 "desc": "+2 L per rock destroyed. Rocks pack neatly along the bottom wall.",
+		 "grants_stone_blood": true},
+
+		# 5. TEMPO (Maestro)
+		{"id": "double_notes", "name": "Double Notes", "tier": C, "branch": B.TEMPO,
+		 "desc": "Every fruit eaten adds +1 extra Combo stack (2, 4, 6...).",
+		 "combo_gain_per_fruit_bonus": 1},
+		{"id": "lingering_rush", "name": "Lingering Rush", "tier": R, "branch": B.TEMPO,
+		 "desc": "+1 Chain Reaction. Hitting Max Combo in a garden adds +0.35x ALL growth.",
+		 "upgrade_deltas": {"Chain Reaction": 1}, "x_all_per_max_combo_garden": 0.35},
+		{"id": "zenith", "name": "Zenith", "tier": L, "branch": B.TEMPO,
+		 "desc": "+1 Zenith charge. Sets Combo to Max, freezes timer, x2 growth while paused.",
+		 "upgrade_deltas": {"Zenith": 1}},
+
+		# 6. MIDAS (Alchemist)
+		{"id": "eye_beholder", "name": "Eye Beholder", "tier": C, "branch": B.MIDAS,
+		 "desc": "+5% Golden Fruit chance; +1 L per Golden Fruit eaten.",
+		 "golden_chance_bonus": 0.05, "upgrade_deltas": {"Eye Beholder": 1}},
+		{"id": "alchemy_101", "name": "Alchemy 101", "tier": R, "branch": B.MIDAS,
+		 "desc": "+8% Golden Fruit chance; +100% Golden Fruit Juice payout.",
+		 "golden_chance_bonus": 0.08, "golden_fruit_reward_mult_bonus": 1.0},
+		{"id": "golden_extract", "name": "Golden Extract", "tier": L, "branch": B.MIDAS,
+		 "desc": "Eating a Golden Fruit recharges +1 charge on all active abilities.",
+		 "grants_golden_extract": true},
+
+		# 7. DAREDEVIL (Phantom)
+		{"id": "close_shave", "name": "Close Shave", "tier": C, "branch": B.DAREDEVIL,
+		 "desc": "Fruits adjacent to a wall or rock pay x2 growth and +1 L.",
+		 "grants_close_shave": true},
+		{"id": "phantom_coil", "name": "Phantom Coil", "tier": R, "branch": B.DAREDEVIL,
+		 "desc": "+2 Burrow & +2 Phase Shift charges. Using either adds +0.15x ALL growth.",
+		 "upgrade_deltas": {"Burrow": 2, "Phase Shift": 2}, "grants_burrow_phase_scaler": true},
+		{"id": "plan_b", "name": "Plan B", "tier": L, "branch": B.DAREDEVIL,
+		 "desc": "Unlock Fold Space. +40% speed; +0.15x ALL growth per tile/sec.",
+		 "unlocks": ["Fold Space"], "speed_multiplier_bonus": 0.71, "x_all_per_tile_per_sec": 0.15},
+
+		# ================= 7 GLUE DUOS (14 cards: 7C / 4R / 3L) =================
+		# 1. POWER PLANT (C + R)
+		{"id": "slow_burn", "name": "Slow Burn", "tier": C, "branch": B.POWER_PLANT,
+		 "desc": "+1 Snake Clicker. x1.5 Passive GPS.",
+		 "upgrade_deltas": {"Snake Clicker": 1}, "x_gps_mult": 1.5},
+		{"id": "flywheel", "name": "Flywheel", "tier": R, "branch": B.POWER_PLANT,
+		 "desc": "Passive GPS ramps +3% every second you survive in the garden.",
+		 "grants_flywheel": true},
+
+		# 2. HIGH ROLLER (C + R)
+		{"id": "house_money", "name": "House Money", "tier": C, "branch": B.HIGH_ROLLER,
+		 "desc": "+1 Snake Eyes bet per visit. +2 Base Fruit per bet won.",
+		 "extra_bets_per_visit": 1, "fruit_reward_per_bet_won": 2.0},
+		{"id": "loaded_die", "name": "Loaded Die", "tier": R, "branch": B.HIGH_ROLLER,
+		 "desc": "Snake Eyes die only rolls evens (2, 4, 6).",
+		 "grants_loaded_die": true},
+
+		# 3. BANKROLL (C + L)
+		{"id": "roi", "name": "ROI", "tier": C, "branch": B.BANKROLL,
+		 "desc": "Earn Interest every 3 L held instead of 5 L.",
+		 "interest_threshold_reduction": 2},
+		{"id": "annuity", "name": "Annuity", "tier": L, "branch": B.BANKROLL,
+		 "desc": "+5 L now. Passive GPS gains +0.05x per L held.",
+		 "flat_juice_grant": 5, "gps_x_per_juice_held": 0.05},
+
+		# 4. WINDOW SHOPPER (C + L)
+		{"id": "window_shopper", "name": "Window Shopper", "tier": C, "branch": B.WINDOW_SHOPPER,
+		 "desc": "+3 Base Fruit Reward per Stand reroll this run.",
+		 "fruit_reward_per_reroll": 3.0},
+		{"id": "impulsivity", "name": "Impulsivity", "tier": L, "branch": B.WINDOW_SHOPPER,
+		 "desc": "+0.12x ALL growth per Stand reroll this run.",
+		 "x_all_per_reroll": 0.12},
+
+		# 5. HODL (C + R)
+		{"id": "fasting", "name": "Fasting", "tier": C, "branch": B.HODL,
+		 "desc": "Spend 0 L at a Pit Stop for x2 ALL growth in the next garden.",
+		 "grants_fasting": true},
+		{"id": "patience", "name": "Patience", "tier": R, "branch": B.HODL,
+		 "desc": "Fruits ripen over 5s for x2.5 growth & +1 L.",
+		 "upgrade_deltas": {"Patient Gardener": 1}},
+
+		# 6. RED SHIFT (R + L)
+		{"id": "red_cube", "name": "Red Cube", "tier": R, "branch": B.RED_SHIFT,
+		 "desc": "x1.75 Fruit Reward.",
+		 "x_fruit_reward_mult": 1.75},
+		{"id": "red_hole", "name": "Red Hole", "tier": L, "branch": B.RED_SHIFT,
+		 "desc": "x3.0 Fruit Reward; +0.15x per fruit eaten this garden.",
+		 "x_fruit_reward_mult": 3.0, "fruit_x_per_eaten_garden": 0.15},
+
+		# 7. HAZARD PAY (C + C)
+		{"id": "rock_n_roll", "name": "Rock n Roll", "tier": C, "branch": B.HAZARD_PAY,
+		 "desc": "+20% ALL growth; +5 rocks per garden.",
+		 "percent_all_growth_bonus": 0.20, "flat_rock_bonus": 5},
+		{"id": "last_stand", "name": "Last Stand", "tier": C, "branch": B.HAZARD_PAY,
+		 "desc": "+1 Snake Clicker. Double Passive GPS on 0 Extra Lives.",
+		 "upgrade_deltas": {"Snake Clicker": 1}, "grants_last_stand_gps": true},
+
+		# ================= 4 FREEPLAY OVERFLOW CARDS (only roll if tier empties) =================
+		{"id": "overflow_mercy", "name": "Mercy", "tier": C, "branch": B.NONE, "overflow": true,
+		 "desc": "Next roll is FREE; +1 to all 4 Scalars.",
+		 "grants_free_next_roll": true, "special_effect": PulpBundleData.SpecialEffect.ADD_ALL_CORE_SCALARS, "all_scalars_delta": 1},
+		{"id": "overflow_whoops", "name": "Whoops", "tier": R, "branch": B.NONE, "overflow": true,
+		 "desc": "Immediately travel back 1 garden.",
+		 "special_effect": PulpBundleData.SpecialEffect.GO_BACK_GARDEN},
+		{"id": "overflow_xxl_juice", "name": "XXL Juice Box", "tier": L, "branch": B.NONE, "overflow": true,
+		 "desc": "Gain +50 L immediately.",
+		 "flat_juice_grant": 50},
+		{"id": "overflow_overclock", "name": "Overclock", "tier": L, "branch": B.NONE, "overflow": true,
+		 "desc": "+50% ALL growth.",
+		 "percent_all_growth_bonus": 0.50},
 	]
 
-	var created := 0
-	var skipped := 0
-	var row_num := 1
+	var tier_folders := {C: "Common", R: "Rare", L: "Legendary"}
+	for folder in tier_folders.values():
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ROOT_DIR + folder))
 
-	while not file.eof_reached():
-		var cols: PackedStringArray = file.get_csv_line()
-		row_num += 1
-		if row_num > 41:
-			break # Stop before summary/footer rows
+	for d in defs:
+		var folder: String = tier_folders[d.tier]
+		var path := "%s%s/%s.tres" % [ROOT_DIR, folder, d.id]
+		var existing_icon: Texture2D = null
+		if PRESERVE_EXISTING_ICONS and ResourceLoader.exists(path):
+			var old_res := ResourceLoader.load(path) as PulpBundleData
+			if old_res:
+				existing_icon = old_res.icon
 
-		var branch: int = SET_BRANCH_BY_ROW.get(row_num, PulpBundleData.BundleBranch.NONE)
+		var b := PulpBundleData.new()
+		b.id = StringName(d.id)
+		b.display_name = d.name
+		b.description = d.desc
+		b.tier = d.tier
+		b.branch = d.branch
+		b.icon = existing_icon
+		var is_ov: bool = d.get("overflow", false)
+		b.is_freeplay_overflow = is_ov
+		b.max_claims_per_run = 0 if is_ov else 1
+		b.unique_per_run = not is_ov
 
-		for cfg in tier_columns:
-			var col_idx: int = cfg.offset
-			if cols.size() <= col_idx + 3:
+		for k in d.keys():
+			if k in ["id", "name", "desc", "tier", "branch", "overflow"]:
 				continue
-
-			var raw_name := cols[col_idx].strip_edges()
-			if raw_name.is_empty() or raw_name.is_valid_int():
-				continue
-
-
-			var raw_effect := cols[col_idx + 3].strip_edges().trim_suffix("\"").replace("'+", "+")
-			var aliased: String = NAME_ALIASES.get(raw_name, raw_name)
-			var clean_name := _paren_regex.sub(aliased, "", true).strip_edges()
-			var bundle_id := _to_id(clean_name)
-
-			var out_dir: String
-			var file_name: String
-			if branch != PulpBundleData.BundleBranch.NONE:
-				var branch_folder := str(PulpBundleData.BundleBranch.keys()[branch]).to_lower()
-				out_dir = OUTPUT_ROOT.path_join("Sets").path_join(branch_folder)
-				file_name = "%s.tres" % bundle_id
+			if k == "unlocks":
+				var typed_unlocks: Array[String] = []
+				for u in d[k]:
+					typed_unlocks.append(str(u))
+				b.unlocks = typed_unlocks
 			else:
-				out_dir = OUTPUT_ROOT.path_join(cfg.folder)
-				file_name = "%s.tres" % bundle_id
+				b.set(k, d[k])
 
-			var out_path := out_dir.path_join(file_name)
-			if SKIP_EXISTING_FILES and FileAccess.file_exists(out_path):
-				skipped += 1
-				continue
+		var err := ResourceSaver.save(b, path)
+		if err != OK:
+			push_error("Failed to save %s (%d)" % [path, err])
 
-			var bundle := PulpBundleData.new()
-			bundle.id = StringName(bundle_id)
-			bundle.display_name = clean_name
-			bundle.description = raw_effect
-			bundle.tier = cfg.tier
-			bundle.branch = branch
-
-			var is_repeatable := bundle_id in REPEATABLE_ALLOWLIST
-			bundle.max_claims_per_run = 0 if is_repeatable else 1
-			bundle.unique_per_run = not is_repeatable
-			bundle.max_claims_per_run = 0 if is_repeatable else 1
-			bundle.unique_per_run = not is_repeatable
-
-			if EFFECT_PRESETS.has(bundle_id):
-				_apply_preset(bundle, EFFECT_PRESETS[bundle_id])
-			else:
-				print("BundleGenerator: No preset for '%s' (created skeleton)." % bundle_id)
-
-			if PRESERVE_EXISTING_ICONS and FileAccess.file_exists(out_path):
-				var existing := ResourceLoader.load(out_path, "", ResourceLoader.CACHE_MODE_IGNORE) as PulpBundleData
-				if existing and existing.icon != null:
-					bundle.icon = existing.icon
-
-			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
-			var err := ResourceSaver.save(bundle, out_path)
-			if err == OK:
-				created += 1
-			else:
-				push_error("BundleGenerator: Failed saving %s (err %d)" % [out_path, err])
-
-	file.close()
-	EditorInterface.get_resource_filesystem().scan()
-	print("BundleGenerator: Done! Generated %d bundles (%d skipped) in %s" % [created, skipped, OUTPUT_ROOT])
-
-func _apply_preset(bundle: PulpBundleData, preset: Dictionary) -> void:
-	for prop_key in preset:
-		var val = preset[prop_key]
-		if prop_key in ["unlocks", "max_out_upgrades"]:
-			var typed_arr: Array[String] = []
-			for item in val:
-				typed_arr.append(str(item))
-			bundle.set(prop_key, typed_arr)
-		elif prop_key == "required_bundle_ids":
-			var typed_sn: Array[StringName] = []
-			for item in val:
-				typed_sn.append(StringName(item))
-			bundle.set(prop_key, typed_sn)
-		else:
-			bundle.set(prop_key, val)
-
-func _to_id(clean_name: String) -> String:
-	var s := clean_name.replace("'", "").replace("-", " ").replace(".", "")
-	s = _non_alnum_regex.sub(s, "", true)
-	s = _space_regex.sub(s.strip_edges(), "_", true)
-	return s.to_lower()
+	print("Generated %d bundles (35 All-Sets + 4 Freeplay Overflow)." % defs.size())

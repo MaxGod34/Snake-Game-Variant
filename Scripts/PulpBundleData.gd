@@ -16,18 +16,22 @@ enum SpecialEffect {
 
 enum BundleBranch {
 	NONE,
-	WRANGLER,       ## Dinner Bell + Door Knob + Lasso License
-	INSURANCE,      ## Insurance Fraud + Auto-renew + Death Defied
-	TEMPO,          ## Reservation + Double Notes + Zenith
-	HIGH_ROLLER,    ## House Money + Coin Flip Curious + Loaded Die
-	GEODE,          ## Earthbender + Eat Rocks + Stone Blood
-	BANKROLL,       ## ROI + Liquid Assets + Annuity
-	VACUUM,         ## Fruit Magnet + Gravity + Interesting
-	MIDAS,          ## Eye Beholder + Alchemy 101 + Golden Extract
-	RED_SHAPE,      ## Red Square + Red Cube + Red Hole
-	WINDOW_SHOPPER, ## Window Shopper + Clearance + Impulsivity
-	DIAMOND_DAVE,   ## Fasting + Patience + Diamond Dave
-	DAREDEVIL,      ## Close Shave + Juke N Jive + Plan B
+	# --- 7 Core Trios (3 pieces each = 21 cards) ---
+	INSURANCE,
+	WRANGLER,
+	SNIPER,
+	QUARRY,
+	TEMPO,
+	MIDAS,
+	DAREDEVIL,
+	# --- 7 Glue Duos (2 pieces each = 14 cards) ---
+	POWER_PLANT,
+	HIGH_ROLLER,
+	BANKROLL,
+	WINDOW_SHOPPER,
+	HODL,
+	RED_SHIFT,
+	HAZARD_PAY,
 }
 
 
@@ -130,6 +134,8 @@ enum BundleBranch {
 @export var all_scalars_delta: int = 0                   ## Mercy (+1)
 @export var per_garden_upgrade_key: String = ""          ## Auto-ESP ("Elephant Sized Portions"), Auto-Sclick ("Snake Clicker")
 
+@export var is_freeplay_overflow: bool = false        ## Only rolls if a tier runs dry
+@export var grants_burrow_phase_scaler: bool = false  ## Daredevil Rare: +0.15x ALL per Burrow/Phase Shift used
 @export var grants_double_lasso: bool = false            ## Lasso License (Double Lasso)
 @export var grants_free_next_roll: bool = false          ## Mercy
 @export var grants_auto_renew: bool = false              ## Auto-renew (+1 life/garden)

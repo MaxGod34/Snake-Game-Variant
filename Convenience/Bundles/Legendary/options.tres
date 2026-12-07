@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://bl1st5fv0snrk"]
+
+[ext_resource type="Texture2D" uid="uid://7hts3u72f56" path="res://Assets/Icons/infoicon.png" id="1_7r080"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_o8hp2"]
+
+[resource]
+script = ExtResource("1_o8hp2")
+id = &"options"
+display_name = "Options"
+description = "+1 Stand item claim per Pit Stop."
+icon = ExtResource("1_7r080")
+tier = 2
+branch = 2
+unique_per_run = true
+extra_claims_per_visit = 1

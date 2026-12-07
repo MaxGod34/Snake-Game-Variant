@@ -18,7 +18,6 @@
 [ext_resource type="Texture2D" uid="uid://fdtv3jgmg1b3" path="res://Assets/ClassIcons/MulliganClassIcon.png" id="12_p6g7l"]
 [ext_resource type="Texture2D" uid="uid://bdlopf2d80vwx" path="res://Assets/ClassIcons/LarryClassIcon.png" id="18_5ey2d"]
 [ext_resource type="Theme" uid="uid://6x406om6tspf" path="res://Scenes/UI/SelectionTHEME.tres" id="23_j1nqw"]
-[ext_resource type="Texture2D" uid="uid://pvmfv7a26rpg" path="res://Assets/ClassIcons/DoublesClassIcon.png" id="27_v5rdu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yklmt"]
 bg_color = Color(0.152941, 0, 0.176471, 1)
@@ -286,13 +285,6 @@ layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 icon = ExtResource("18_5ey2d")
-
-[node name="DoublesNode" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer/ClassGrid" unique_id=62097665 instance=ExtResource("3_u6nc0")]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-icon = ExtResource("27_v5rdu")
 
 [node name="HSeparator" type="HSeparator" parent="MarginContainer/MainLayout/DifficultyPactPanel/VBoxContainer" unique_id=540214238]
 layout_mode = 2

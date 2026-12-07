@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://10nucty55glw"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_3fr25"]
+[ext_resource type="Texture2D" uid="uid://dgukh558gm1fi" path="res://Assets/PNGs/UpgradeIcons/GluttonsGreedIcon.png" id="1_gk77l"]
+
+[resource]
+script = ExtResource("1_3fr25")
+id = &"red_hole"
+display_name = "Red Hole"
+description = "x3.0 Fruit Reward; +0.15x per fruit eaten this garden."
+icon = ExtResource("1_gk77l")
+tier = 2
+branch = 13
+unique_per_run = true
+x_fruit_reward_mult = 3.0
+fruit_x_per_eaten_garden = 0.15

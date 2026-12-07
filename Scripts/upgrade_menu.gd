@@ -36,8 +36,9 @@ var scalar_nodes: Dictionary = {}
 @onready var top_tabs: TabContainer = $CenterContainer/PanelContainer/VBoxMain/TopTabs
 @onready var description_panel = $PanelControl/DescriptionPanel
 @onready var description_delay_timer: Timer = $DescriptionDelayTimer
-@onready var juice_label: Label = $BottomPanel/BottomRowHBox/BottomJuiceLabel
+@onready var juice_label: RichTextLabel = $BottomPanel/BottomRowHBox/JuiceLabel
 @onready var next_garden_button: Button = $BottomPanel/BottomRowHBox/NextGardenButton
+@onready var run_info_button: Button = $BottomPanel/BottomRowHBox/ButtonHbox/InformationButton
 
 # === Stand Tab UI (adjust paths if your Stand tab child names differ) ===
 @onready var core_row: Control = $CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/CoreCol
@@ -163,7 +164,8 @@ func _connect_all_signals() -> void:
 	skip_garden_button.pressed.connect(func(): skip_garden_pressed.emit())
 	new_game_s_plus_button.pressed.connect(func(): GameManager.start_new_game_s_plus())
 	description_delay_timer.timeout.connect(_on_description_delay_timer_timeout)
-
+	run_info_button.pressed.connect(_on_run_info_pressed)
+	
 	reroll_button.pressed.connect(_on_reroll_button_pressed)
 	rotating_item_node.pressed.connect(_on_rotating_item_pressed)
 	rotating_item_node.mouse_entered.connect(_on_any_node_mouse_entered.bind("rotating_item"))
@@ -227,7 +229,7 @@ func update_all_displays() -> void:
 	update_rotating_item_display()
 	update_stats_tab()
 	update_snake_eyes_tab()
-	skip_garden_button.visible = (GameManager.fast_track_unlocked and GameManager.current_garden < 8)
+	skip_garden_button.visible = (GameManager.fast_track_unlocked and GameManager.current_garden < GameManager.CAMPAIGN_LENGTH - 1)
 	new_game_s_plus_button.visible = (GameManager.current_garden == 3 and not GameManager.new_game_s_plus_active)
 
 # === STAND ROULETTE ===
@@ -235,11 +237,12 @@ func _get_current_reroll_cost() -> int:
 	if GameManager.free_next_roll_charges > 0:
 		return 0
 	var free_rolls := GameManager.get_free_rerolls_per_visit()
+	if GameManager.is_set_awakened(PulpBundleData.BundleBranch.WINDOW_SHOPPER):
+		free_rolls += 1
 	if rolls_this_visit < free_rolls:
 		return 0
-	var paid_idx: int = rolls_this_visit - free_rolls
-	var step: int = paid_idx + (1 if GameManager.is_set_awakened(PulpBundleData.BundleBranch.WINDOW_SHOPPER) else 2)
-	return step * step
+	var k: int = (rolls_this_visit - free_rolls) + 1 # 1, 2, 3, 4, 5...
+	return (k * (k + 1)) / 2                     	# 1, 3, 6, 10, 15, 21...
 
 func update_rotating_item_display() -> void:
 	var next_cost := _get_current_reroll_cost()
@@ -401,7 +404,7 @@ func update_stats_tab() -> void:
 	if is_instance_valid(stats_panel):
 		stats_panel.get_node("ClassLabel").text = "Class: " + GameManager.chosen_class.capitalize()
 		stats_panel.get_node("DifficultyLabel").text = "Difficulty: " + GameManager.chosen_difficulty.capitalize()
-		stats_panel.get_node("GardenNumberLabel").text = "Garden %d / 9" % GameManager.current_garden
+		stats_panel.get_node("GardenNumberLabel").text = "Garden %d / %d" % [GameManager.current_garden, GameManager.CAMPAIGN_LENGTH]
 
 	if is_instance_valid(side_stats_panel):
 		side_stats_panel.get_node("FruitRewardStatsLabel").text = "Growth/fruit: %d" % main_game.get_effective_fruit_reward()
@@ -412,7 +415,7 @@ func update_stats_tab() -> void:
 		var pulp_stat = side_stats_panel.get_node_or_null("TotalPulpStatsLabel")
 		if is_instance_valid(pulp_stat):
 			pulp_stat.text = "Passive GPS: %.1f" % GameManager.passive_gps
-		side_stats_panel.get_node("NextGardenGoalLabel").text = "Next Garden Goal: %d" % GameManager.get_effective_garden_goal(mini(GameManager.current_garden + 1, 9))
+		side_stats_panel.get_node("NextGardenGoalLabel").text = "Next Garden Goal: %d" % GameManager.get_effective_garden_goal(mini(GameManager.current_garden + 1, GameManager.CAMPAIGN_LENGTH))
 
 	_refresh_pulp_loot_grid()
 
@@ -544,13 +547,14 @@ func _on_snake_coin_flip_pressed(player_choice: String) -> void:
 		if GameManager.current_garden == 2 and not GameManager.ascension_steps_completed.has("garden_2"):
 			GameManager.ascension_steps_completed["garden_2"] = true
 			main_game._apply_easter_egg_boon(2)
-		GameManager.add_juice(wager * 2)
+		var payout: int = roundi(wager * (2.5 if GameManager.is_set_awakened(PulpBundleData.BundleBranch.HIGH_ROLLER) else 2.0))
+		GameManager.add_juice(payout)
 		if GameManager.passive_income_unlocked:
 			GameManager.fruit_reward += 1
 		GameManager.correct_bets_this_run += 1
 		if GameManager.natural_talent_unlocked:
 			GameManager.add_upgrade_level(GameManager.CORE_SCALARS.pick_random(), 1)
-		await play_result_animation(true, "Cash in!\n+%d L" % (wager * 2))
+		await play_result_animation(true, "Cash in!\n+%d L" % (payout))
 	else:
 		await play_result_animation(false, "Better luck next time!\n-%d L" % wager)
 
@@ -648,7 +652,7 @@ func _get_new_ticker_text(text_pool: Array) -> String:
 			"EXTRA LIVES: %d" % GameManager.extra_lives,
 			"MAX COMBO: x%d" % main_game.get_max_combo(),
 			"PASSIVE GPS: %.1f" % GameManager.passive_gps,
-			"GARDEN %d / 9: %s" % [GameManager.current_garden, GameManager.garden_data[GameManager.current_garden]["name"]],
+			"GARDEN %d / 12: %s" % [GameManager.current_garden, GameManager.garden_data[GameManager.current_garden]["name"]],
 			"FRUIT REWARD: %d" % main_game.get_effective_fruit_reward(),
 			"MAX FRUITS: %d" % main_game.get_effective_max_fruits(),
 			"NEXT GARDEN ROCKS: %d" % GameManager.garden_data[mini(9, GameManager.current_garden + 1)]["obstacle_count"],
@@ -705,3 +709,6 @@ func _show_awakening_banner(message: String) -> void:
 	tween.tween_property(banner, "modulate:a", 0.0, 0.6).set_delay(1.8)
 	await tween.finished
 	banner.visible = false
+
+func _on_run_info_pressed():
+	main_game.get_node("UI/RunInfoOverlay").open_overlay(main_game)

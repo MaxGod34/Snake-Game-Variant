@@ -1,13 +1,15 @@
-[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://blte0ebrgpk2t"]
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://b2njfghvuu5jy"]
 
-[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_h56r2"]
-[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_jq2cp"]
+[ext_resource type="Texture2D" uid="uid://c56jk76c6jbup" path="res://Assets/PNGs/UpgradeIcons/LastStandIcon.png" id="1_h56r2"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_uir0f"]
 
 [resource]
-script = ExtResource("2_jq2cp")
+script = ExtResource("1_uir0f")
 id = &"last_stand"
 display_name = "Last Stand"
-description = "Double GPS on your last life(one-time) + 1 snake clicker"
+description = "+1 Snake Clicker. Double Passive GPS on 0 Extra Lives."
+icon = ExtResource("1_h56r2")
+branch = 14
 unique_per_run = true
 upgrade_deltas = {
 "Snake Clicker": 1

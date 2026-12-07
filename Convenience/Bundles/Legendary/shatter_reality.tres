@@ -1,13 +1,15 @@
-[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://dx4sgimai6skj"]
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://bfd6c3xa7lq3m"]
 
-[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_a6u7m"]
-[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_nk5ge"]
+[ext_resource type="Texture2D" uid="uid://dttaheokqcher" path="res://Assets/PNGs/UpgradeIcons/ShatterRealityIcon.png" id="1_a6u7m"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_gcaym"]
 
 [resource]
-script = ExtResource("2_nk5ge")
+script = ExtResource("1_gcaym")
 id = &"shatter_reality"
 display_name = "Shatter Reality"
-description = "Unlock 4 playable quadrants; crossing over grants +0.5X for remainder of the garden"
+description = "Unlock 4 quadrants. Each new quadrant visited adds +0.5x for the garden."
+icon = ExtResource("1_a6u7m")
 tier = 2
+branch = 3
 unique_per_run = true
 unlocks = Array[String](["Shatter Reality"])

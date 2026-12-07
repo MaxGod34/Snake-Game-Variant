@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://dxibhk8liwdex"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_h32sm"]
+[ext_resource type="Texture2D" uid="uid://cdmfvqvu35gjb" path="res://Assets/PNGs/RotatingItemIcons/WhoopsIcon.png" id="1_iuiyf"]
+
+[resource]
+script = ExtResource("1_h32sm")
+id = &"overflow_whoops"
+display_name = "Whoops"
+description = "Immediately travel back 1 garden."
+icon = ExtResource("1_iuiyf")
+tier = 1
+max_claims_per_run = 0
+special_effect = 3
+is_freeplay_overflow = true

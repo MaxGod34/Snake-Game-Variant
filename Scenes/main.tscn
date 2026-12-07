@@ -6,8 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://c4g22t44wwwae" path="res://Scenes/Menus/upgrade_menu.tscn" id="3_jjvhh"]
 [ext_resource type="PackedScene" uid="uid://d3rfwv84ov8cy" path="res://Scenes/Menus/garden_complete_screen.tscn" id="4_kry3j"]
 [ext_resource type="FontFile" uid="uid://cha75a3r45es6" path="res://Assets/Fonts/easvhs.ttf" id="6_ynf5e"]
-[ext_resource type="PackedScene" uid="uid://u2l27qdcge0g" path="res://Scenes/UI/player_banner.tscn" id="10_6iyac"]
 [ext_resource type="Shader" uid="uid://cb162chj1y1rf" path="res://Shaders/dazzle_effect.gdshader" id="10_d1ilt"]
+[ext_resource type="Script" uid="uid://b05ianfcdkivw" path="res://Scripts/run_info_overlay.gd" id="10_fdnlq"]
 [ext_resource type="Texture2D" uid="uid://6o6bur1ea26j" path="res://Assets/Templates/grid_tile.png" id="10_hptm8"]
 [ext_resource type="PackedScene" uid="uid://cy78aj0eaeuv2" path="res://Scenes/UI/information_panel.tscn" id="12_jkdf5"]
 [ext_resource type="PackedScene" uid="uid://c5hi465wp8hjp" path="res://Scenes/Menus/end_of_run_screen.tscn" id="14_h1bgf"]
@@ -42,6 +42,10 @@ border_blend = true
 shader = ExtResource("10_d1ilt")
 shader_parameter/offset_strength = 0.005
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g6miv"]
+bg_color = Color(0, 0, 0, 0.11764706)
+expand_margin_bottom = 6.0
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wsu2k"]
 bg_color = Color(0.490243, 0.000401988, 0.551919, 0.745098)
 border_width_left = 4
@@ -57,6 +61,10 @@ content_margin_bottom = 16.0
 bg_color = Color(0, 0, 0, 0.835294)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_k12tt"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ksswb"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_k7x66"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ynf5e"]
 texture = ExtResource("2_21xkr")
@@ -107,6 +115,8 @@ color = Color(0.639216, 0.835294, 1, 0.686275)
 [node name="Main" type="Node2D" unique_id=1313138391]
 process_mode = 3
 script = ExtResource("1_jjgbg")
+initial_snake_length = null
+tile_size = null
 
 [node name="TrailContainer" type="Node2D" parent="." unique_id=1973846561]
 z_index = -5
@@ -198,42 +208,58 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="BannerHUD" type="MarginContainer" parent="UI" unique_id=511128943]
-anchors_preset = 7
-anchor_left = 0.5
+custom_minimum_size = Vector2(1280, 0)
+anchors_preset = 12
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -640.0
-offset_top = -192.0
-offset_right = 640.0
+offset_top = -176.0
 grow_horizontal = 2
 grow_vertical = 0
 
 [node name="HBox" type="HBoxContainer" parent="UI/BannerHUD" unique_id=231910271]
 layout_mode = 2
-size_flags_horizontal = 4
 size_flags_vertical = 4
+alignment = 1
 
 [node name="VBox" type="VBoxContainer" parent="UI/BannerHUD/HBox" unique_id=2068859428]
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 3
 size_flags_vertical = 8
 theme_override_constants/separation = 0
 alignment = 2
 
-[node name="AbilityHotbar" type="HBoxContainer" parent="UI/BannerHUD/HBox/VBox" unique_id=829293690]
-custom_minimum_size = Vector2(928, 32)
+[node name="AbilityHotbar" type="HBoxContainer" parent="UI/BannerHUD/HBox/VBox" unique_id=459391457]
+custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
-size_flags_horizontal = 8
+size_flags_horizontal = 0
 layout_direction = 2
 theme_override_constants/separation = 10
-alignment = 2
+alignment = 1
 
-[node name="PlayerBanner" parent="UI/BannerHUD/HBox/VBox" unique_id=1875506495 instance=ExtResource("10_6iyac")]
+[node name="InformationPanel" parent="UI/BannerHUD/HBox/VBox" unique_id=783177589 instance=ExtResource("12_jkdf5")]
 layout_mode = 2
+size_flags_vertical = 1
 
-[node name="InformationPanel" parent="UI" unique_id=783177589 instance=ExtResource("12_jkdf5")]
-size_flags_horizontal = 1
+[node name="ScalingPanel" type="PanelContainer" parent="UI" unique_id=1933763922]
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.95
+anchor_right = 1.0
+anchor_bottom = 0.95
+offset_left = -344.0
+offset_top = -128.0
+offset_bottom = -280.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_g6miv")
+
+[node name="ScalingFeed" type="VBoxContainer" parent="UI/ScalingPanel" unique_id=1921507468]
+custom_minimum_size = Vector2(344, 96)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
 
 [node name="FloatingLabelContainer" type="MarginContainer" parent="UI" unique_id=1218878472]
 anchors_preset = 15
@@ -577,10 +603,10 @@ Thanks for being the other half of this thing.
 [node name="CountdownLabel" type="Label" parent="UI" unique_id=1038555535]
 visible = false
 anchors_preset = -1
-anchor_left = 0.25
-anchor_top = 0.25
-anchor_right = 0.25
-anchor_bottom = 0.25
+anchor_left = 0.33
+anchor_top = 0.33
+anchor_right = 0.33
+anchor_bottom = 0.33
 offset_right = 64.0
 offset_bottom = 67.0
 theme_override_colors/font_color = Color(1, 1, 0, 1)
@@ -589,6 +615,38 @@ theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 48
 text = "GO!"
+
+[node name="RightPanel" type="HBoxContainer" parent="UI" unique_id=640593433]
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -152.0
+offset_bottom = 152.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="VBoxRight" type="VBoxContainer" parent="UI/RightPanel" unique_id=669214931]
+layout_mode = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="UI/RightPanel/VBoxRight" unique_id=319493393]
+layout_mode = 2
+theme_override_constants/separation = 48
+theme_override_styles/separator = SubResource("StyleBoxEmpty_ksswb")
+
+[node name="VSeparator" type="VSeparator" parent="UI/RightPanel" unique_id=1562565040]
+layout_mode = 2
+theme_override_constants/separation = 16
+theme_override_styles/separator = SubResource("StyleBoxEmpty_k7x66")
+
+[node name="RunInfoOverlay" type="CanvasLayer" parent="UI" unique_id=1428544514]
+layer = 50
+script = ExtResource("10_fdnlq")
 
 [node name="PauseMenu" parent="." unique_id=676140032 instance=ExtResource("3_8gbba")]
 

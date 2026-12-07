@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://76bq2yk84wib" path="res://Scripts/ClassData.gd" id="1_xolvy"]
 [ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_lc363"]
-[ext_resource type="Resource" uid="uid://cgioxq4eg4uic" path="res://Convenience/Bundles/Sets/wrangler/dinner_bell.tres" id="3_g6s3h"]
-[ext_resource type="Resource" uid="uid://vovt86bx1fe4" path="res://Convenience/Bundles/Sets/wrangler/door_knob.tres" id="4_aa52w"]
-[ext_resource type="Resource" uid="uid://baxevjead64e" path="res://Convenience/Bundles/Sets/wrangler/lasso_license.tres" id="5_kpin0"]
+[ext_resource type="Resource" uid="uid://d071n8ftmaws" path="res://Convenience/Bundles/Common/natural_talent.tres" id="3_g6s3h"]
+[ext_resource type="Resource" uid="uid://cfp26nnmgb2el" path="res://Convenience/Bundles/Rare/lasso_license.tres" id="4_aa52w"]
+[ext_resource type="Resource" uid="uid://bl1st5fv0snrk" path="res://Convenience/Bundles/Legendary/options.tres" id="5_kpin0"]
 
 [resource]
 script = ExtResource("1_xolvy")

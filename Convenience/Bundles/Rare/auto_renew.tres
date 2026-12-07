@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cf6cu84h20mq3"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_7ky7b"]
+[ext_resource type="Texture2D" uid="uid://fdtv3jgmg1b3" path="res://Assets/ClassIcons/MulliganClassIcon.png" id="1_fghgl"]
+
+[resource]
+script = ExtResource("1_7ky7b")
+id = &"auto_renew"
+display_name = "Auto-Renew"
+description = "Gain +1 Extra Life at the start of every garden."
+icon = ExtResource("1_fghgl")
+tier = 1
+branch = 1
+unique_per_run = true
+grants_auto_renew = true

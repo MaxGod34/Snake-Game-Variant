@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://dq13y1w4m2s1b"]
+
+[ext_resource type="Texture2D" uid="uid://pg1340v7aknm" path="res://Assets/PNGs/UpgradeIcons/DazzlePieIcon.png" id="1_8w8vm"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_a0qym"]
+
+[resource]
+script = ExtResource("1_a0qym")
+id = &"eye_beholder"
+display_name = "Eye Beholder"
+description = "+5% Golden Fruit chance; +1 L per Golden Fruit eaten."
+icon = ExtResource("1_8w8vm")
+branch = 6
+unique_per_run = true
+golden_chance_bonus = 0.05
+upgrade_deltas = {
+"Eye Beholder": 1
+}

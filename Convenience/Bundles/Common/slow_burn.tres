@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://e5jpremb7f8r"]
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://wqmshb6dy43s"]
 
-[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_dgv56"]
-[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_unfsv"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_2l22b"]
+[ext_resource type="Texture2D" uid="uid://cmn63rffvkib4" path="res://Assets/PNGs/UpgradeIcons/SnakeClickerIcon.png" id="1_dgv56"]
 
 [resource]
-script = ExtResource("2_unfsv")
+script = ExtResource("1_2l22b")
 id = &"slow_burn"
 display_name = "Slow Burn"
-description = "-10% speed; +x0.25 gps"
+description = "+1 Snake Clicker. x1.5 Passive GPS."
+icon = ExtResource("1_dgv56")
+branch = 8
 unique_per_run = true
-percent_gps_bonus = 0.25
-speed_multiplier_bonus = 1.1
+x_gps_mult = 1.5
+upgrade_deltas = {
+"Snake Clicker": 1
+}

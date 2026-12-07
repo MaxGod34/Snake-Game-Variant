@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cgh4dp2uxwsgg"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_a6r0r"]
+[ext_resource type="Texture2D" uid="uid://iftys6frogow" path="res://Assets/PNGs/Dice/snake_dice_128_dice_6.png" id="1_ftjsl"]
+
+[resource]
+script = ExtResource("1_a6r0r")
+id = &"loaded_die"
+display_name = "Loaded Die"
+description = "Snake Eyes die only rolls evens (2, 4, 6)."
+icon = ExtResource("1_ftjsl")
+tier = 1
+branch = 9
+unique_per_run = true
+grants_loaded_die = true

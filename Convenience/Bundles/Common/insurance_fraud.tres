@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://d3lga34ujj1uy"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_10alh"]
+[ext_resource type="Texture2D" uid="uid://c7xkw3n8fgnme" path="res://Assets/PNGs/DifficultyPics/TrialoftheHarvestIcon.png" id="1_i16ii"]
+
+[resource]
+script = ExtResource("1_10alh")
+id = &"insurance_fraud"
+display_name = "Insurance Fraud"
+description = "+1 Extra Life. Gain +5 L whenever you die."
+icon = ExtResource("1_i16ii")
+branch = 1
+unique_per_run = true
+juice_per_death = 5
+upgrade_deltas = {
+"Mulligan Munchie": 1
+}

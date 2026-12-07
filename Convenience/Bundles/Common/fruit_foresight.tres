@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cj1k7jq1drmic"]
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://c65itnka8cycb"]
 
-[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_jmkf4"]
-[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_ekvkl"]
+[ext_resource type="Texture2D" uid="uid://c0oh7q2d5pxl0" path="res://Assets/PNGs/UpgradeIcons/FruitForesightIcon.png" id="1_jmkf4"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_ldrgs"]
 
 [resource]
-script = ExtResource("2_ekvkl")
+script = ExtResource("1_ldrgs")
 id = &"fruit_foresight"
 display_name = "Fruit Foresight"
-description = "See the next fruit early; Double growth if ghost is camped < 2s"
+description = "Preview the next fruit tile. Eating within 2s of spawn pays x2."
+icon = ExtResource("1_jmkf4")
+branch = 3
 unique_per_run = true
 unlocks = Array[String](["Fruit Foresight"])

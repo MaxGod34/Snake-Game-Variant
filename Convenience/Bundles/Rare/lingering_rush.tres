@@ -1,13 +1,18 @@
-[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://w16deseiet3x"]
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://c3uadb0bmbpft"]
 
-[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_w1be6"]
-[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_xwp2j"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_kfao1"]
+[ext_resource type="Texture2D" uid="uid://ui6n5mmh5eik" path="res://Assets/PNGs/UpgradeIcons/LingeringRushIcon.png" id="1_w1be6"]
 
 [resource]
-script = ExtResource("2_xwp2j")
+script = ExtResource("1_kfao1")
 id = &"lingering_rush"
 display_name = "Lingering Rush"
-description = "X1.0 ALL growth; gains x0.35 if you reach max combo"
+description = "+1 Chain Reaction. Hitting Max Combo in a garden adds +0.35x ALL growth."
+icon = ExtResource("1_w1be6")
 tier = 1
+branch = 5
 unique_per_run = true
 x_all_per_max_combo_garden = 0.35
+upgrade_deltas = {
+"Chain Reaction": 1
+}

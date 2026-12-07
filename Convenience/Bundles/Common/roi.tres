@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://c0rhuqiktptxi"]
+
+[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_3lmu4"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_7t41q"]
+
+[resource]
+script = ExtResource("1_7t41q")
+id = &"roi"
+display_name = "ROI"
+description = "Earn Interest every 3 L held instead of 5 L."
+branch = 10
+unique_per_run = true
+interest_threshold_reduction = 2

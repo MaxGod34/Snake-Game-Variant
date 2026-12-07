@@ -21,21 +21,34 @@ var tier_weights: Dictionary = {
 
 const SET_GRAVITY_WEIGHTS: Dictionary = {
 	0: 1.0,
-	1: 2.0, # Own 1/3 of a set -> remaining pieces weigh 2x within their tier
-	2: 4.0, # Own 2/3 of a set -> final piece weighs 4x within its tier
+	1: 1.5, # Own 1 piece of a Trio or Duo -> remaining piece(s) weigh 1.5x
+	2: 2.5, # Own 2/3 of a Trio -> final piece weighs 2.5x
+}
+
+var overflow_by_tier: Dictionary = {
+	PulpBundleData.Tier.COMMON: [],
+	PulpBundleData.Tier.RARE: [],
+	PulpBundleData.Tier.LEGENDARY: [],
 }
 
 
 func load_all_bundles() -> void:
 	for tier in bundles_by_tier:
 		bundles_by_tier[tier].clear()
-	
+	for tier in overflow_by_tier:
+		overflow_by_tier[tier].clear()
+
 	_scan_dir_recursive(BUNDLE_DIR)
-	
-	var total := 0
+
+	var main_total := 0
+	var ov_total := 0
 	for tier in bundles_by_tier:
-		total += bundles_by_tier[tier].size()
-	print("PulpStandPool: Loaded %s bundles from: %s" % [total, BUNDLE_DIR])
+		main_total += bundles_by_tier[tier].size()
+	for tier in overflow_by_tier:
+		ov_total += overflow_by_tier[tier].size()
+	print("PulpStandPool: Loaded %d set bundles + %d overflow from %s" % [main_total, ov_total, BUNDLE_DIR])
+
+
 
 func _scan_dir_recursive(dir_path: String) -> void:
 	var dir := DirAccess.open(dir_path)
@@ -61,9 +74,14 @@ func _scan_dir_recursive(dir_path: String) -> void:
 					if bundle.id == &"":
 						var fallback := bundle.display_name if bundle.display_name != "" else clean_name.get_basename()
 						bundle.id = StringName(fallback.to_snake_case())
-					bundles_by_tier[bundle.tier].append(bundle)
+					if bundle.is_freeplay_overflow and overflow_by_tier.has(bundle.tier):
+						overflow_by_tier[bundle.tier].append(bundle)
+					else:
+						bundles_by_tier[bundle.tier].append(bundle)
 		file_name = dir.get_next()
 	dir.list_dir_end()
+
+
 
 func roll_bundle(run_state: Object, exclude_id: StringName = &"") -> PulpBundleData:
 	var result := _roll_internal(run_state, exclude_id)
@@ -103,6 +121,12 @@ func _roll_internal(run_state: Object, exclude_id: StringName) -> PulpBundleData
 			if (exclude_id == &"" or bundle.id != exclude_id) and is_eligible(bundle, run_state):
 				eligible.append(bundle)
 
+		# Only dip into that tier's Freeplay Overflow if every main Set card in that tier is claimed
+		if eligible.is_empty() and overflow_by_tier.has(tier):
+			for ov: PulpBundleData in overflow_by_tier[tier]:
+				if (exclude_id == &"" or ov.id != exclude_id) and is_eligible(ov, run_state):
+					eligible.append(ov)
+
 		if not eligible.is_empty():
 			var w := _get_effective_tier_weight(tier, run_state)
 			if w > 0.0:
@@ -118,10 +142,10 @@ func _roll_internal(run_state: Object, exclude_id: StringName) -> PulpBundleData
 	for tier in valid_by_tier:
 		cursor += effective_weights[tier]
 		if roll <= cursor:
-			var pool: Array[PulpBundleData] = valid_by_tier[tier]
-			return _pick_weighted_bundle(pool, run_state)
+			return _pick_weighted_bundle(valid_by_tier[tier], run_state)
 
 	return null
+
 
 
 func is_eligible(bundle: PulpBundleData, run_state: Object) -> bool:
@@ -205,3 +229,11 @@ func _pick_weighted_bundle(pool: Array[PulpBundleData], run_state: Object) -> Pu
 		if roll <= cursor:
 			return pool[i]
 	return pool.back()
+
+func get_bundles_for_branch(branch: int) -> Array[PulpBundleData]:
+	var result: Array[PulpBundleData] = []
+	for tier in [PulpBundleData.Tier.COMMON, PulpBundleData.Tier.RARE, PulpBundleData.Tier.LEGENDARY]:
+		for b: PulpBundleData in bundles_by_tier[tier]:
+			if b.branch == branch:
+				result.append(b)
+	return result

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cyrrwp07i3vr0"]
+
+[ext_resource type="Texture2D" uid="uid://bh8oa7fr2w80f" path="res://Assets/PNGs/RotatingItemIcons/rerollicon.png" id="1_pudoc"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_vudqc"]
+
+[resource]
+script = ExtResource("1_vudqc")
+id = &"impulsivity"
+display_name = "Impulsivity"
+description = "+0.12x ALL growth per Stand reroll this run."
+icon = ExtResource("1_pudoc")
+tier = 2
+branch = 11
+unique_per_run = true
+x_all_per_reroll = 0.12

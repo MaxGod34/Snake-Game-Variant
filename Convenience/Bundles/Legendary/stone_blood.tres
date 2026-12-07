@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://ds5j5o6jxkcfa"]
+
+[ext_resource type="Texture2D" uid="uid://dlu148quqtwmo" path="res://Assets/PNGs/UpgradeIcons/GeodeCrackerIcon.png" id="1_btw0h"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_sbhg7"]
+
+[resource]
+script = ExtResource("1_sbhg7")
+id = &"stone_blood"
+display_name = "Stone Blood"
+description = "+2 L per rock destroyed. Rocks pack neatly along the bottom wall."
+icon = ExtResource("1_btw0h")
+tier = 2
+branch = 4
+unique_per_run = true
+grants_stone_blood = true

@@ -28,7 +28,10 @@
 [ext_resource type="Texture2D" uid="uid://b5hlyar5fa4xp" path="res://Assets/PNGs/UpgradeIcons/ESPortionsIcon.png" id="28_kbnfh"]
 [ext_resource type="Texture2D" uid="uid://i5ymowtdvdif" path="res://Assets/PNGs/UpgradeIcons/MoreMiceIcon.png" id="29_1t1dk"]
 [ext_resource type="Theme" uid="uid://6x406om6tspf" path="res://Scenes/UI/SelectionTHEME.tres" id="32_d8bjv"]
+[ext_resource type="Theme" uid="uid://dnreteqonpfva" path="res://Scenes/UI/settings_button_style.tres" id="32_f675g"]
 [ext_resource type="Texture2D" uid="uid://c6w1o6h64vmci" path="res://Assets/PNGs/RotatingItemIcons/juice_box_icon.png" id="33_j2qp1"]
+[ext_resource type="Texture2D" uid="uid://8xqosxok5u4b" path="res://Assets/Icons/gearicon.png" id="33_u52jj"]
+[ext_resource type="Texture2D" uid="uid://7hts3u72f56" path="res://Assets/Icons/infoicon.png" id="34_dm4i6"]
 [ext_resource type="Texture2D" uid="uid://uegfg4f1so4s" path="res://Assets/PNGs/UpgradeIcons/ChainReactionIcon.png" id="57_641wg"]
 [ext_resource type="Texture2D" uid="uid://83ag8anpnnwd" path="res://Assets/PNGs/UpgradeIcons/EdgeLordIcon.png" id="75_i7e00"]
 [ext_resource type="Texture2D" uid="uid://c7s4ogavu7gfs" path="res://Assets/Icons/white_swatch.png" id="76_ymci1"]
@@ -1150,33 +1153,35 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_kr3ym")
 [node name="BottomRowHBox" type="HBoxContainer" parent="BottomPanel" unique_id=176603033]
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 128
 alignment = 1
 
-[node name="JuiceIcon" type="TextureRect" parent="BottomPanel/BottomRowHBox" unique_id=228610716]
-custom_minimum_size = Vector2(64, 64)
+[node name="ButtonHbox" type="HBoxContainer" parent="BottomPanel/BottomRowHBox" unique_id=727746044]
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="SettingsButton" type="Button" parent="BottomPanel/BottomRowHBox/ButtonHbox" unique_id=1989281025]
+custom_minimum_size = Vector2(48, 48)
+custom_maximum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-texture = ExtResource("33_j2qp1")
-expand_mode = 1
+theme = ExtResource("32_f675g")
+icon = ExtResource("33_u52jj")
+icon_alignment = 1
+expand_icon = true
 
-[node name="BottomJuiceLabel" type="Label" parent="BottomPanel/BottomRowHBox" unique_id=1966467675]
-custom_minimum_size = Vector2(128, 80)
+[node name="InformationButton" type="Button" parent="BottomPanel/BottomRowHBox/ButtonHbox" unique_id=196754386]
+custom_minimum_size = Vector2(48, 48)
+custom_maximum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 1
-theme_override_colors/font_color = Color(0.960784, 0.603922, 0.25098, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 6
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 12
-theme_override_constants/shadow_outline_size = 12
-theme_override_fonts/font = ExtResource("13_ojj7b")
-theme_override_font_sizes/font_size = 48
-text = "20 L"
-vertical_alignment = 1
+size_flags_vertical = 4
+theme = ExtResource("32_f675g")
+icon = ExtResource("34_dm4i6")
+icon_alignment = 1
+expand_icon = true
 
 [node name="NextGardenButton" type="Button" parent="BottomPanel/BottomRowHBox" unique_id=2023398902]
 custom_minimum_size = Vector2(256, 80)
@@ -1187,6 +1192,41 @@ theme = ExtResource("32_d8bjv")
 theme_override_fonts/font = ExtResource("13_ojj7b")
 theme_override_font_sizes/font_size = 32
 text = "Next Garden"
+
+[node name="JuiceLabel" type="RichTextLabel" parent="BottomPanel/BottomRowHBox" unique_id=236980811]
+custom_minimum_size = Vector2(160, 48)
+layout_mode = 2
+theme_override_colors/default_color = Color(1, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(1, 0, 0, 1)
+theme_override_constants/shadow_outline_size = 8
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/outline_size = 8
+theme_override_fonts/normal_font = ExtResource("13_ojj7b")
+theme_override_font_sizes/normal_font_size = 42
+bbcode_enabled = true
+text = "12 L"
+fit_content = true
+scroll_active = false
+vertical_alignment = 1
+
+[node name="JuiceIcon" type="TextureRect" parent="BottomPanel/BottomRowHBox/JuiceLabel" unique_id=1309002271]
+custom_minimum_size = Vector2(64, 64)
+custom_maximum_size = Vector2(64, 64)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -64.0
+offset_top = -32.0
+offset_bottom = 32.0
+grow_horizontal = 0
+grow_vertical = 2
+texture = ExtResource("33_j2qp1")
+expand_mode = 1
 
 [node name="DescriptionDelayTimer" type="Timer" parent="." unique_id=1994179671]
 wait_time = 0.2

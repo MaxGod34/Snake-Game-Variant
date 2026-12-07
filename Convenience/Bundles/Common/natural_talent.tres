@@ -1,14 +1,14 @@
-[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://cbp7gqget6jdn"]
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://d071n8ftmaws"]
 
-[ext_resource type="Texture2D" uid="uid://dq1tlvoqn7udo" path="res://Assets/questionicon.png" id="1_4pskk"]
-[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="2_cxs5f"]
+[ext_resource type="Texture2D" uid="uid://dr5egvpedn6ap" path="res://Assets/PNGs/GambleSprites/snake_poker_chip_heads - Copy.png" id="1_4pskk"]
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_ckhwl"]
 
 [resource]
-script = ExtResource("2_cxs5f")
+script = ExtResource("1_ckhwl")
 id = &"natural_talent"
 display_name = "Natural Talent"
-description = "Winning a bet upgrades a random core scalar (must place a bet)"
+description = "Winning a Snake Eyes bet upgrades a random Scalar by +1."
+icon = ExtResource("1_4pskk")
+branch = 2
 unique_per_run = true
-requires_bet_placed = true
-exclude_larry = true
 grants_natural_talent = true

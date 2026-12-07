@@ -11,7 +11,7 @@ class_name DifficultyData extends Resource
 @export var speed_multiplier: float = 1.0		# Awh yea
 @export var start_slots: int = 10	# Ability Slots
 @export var start_juice: int = 30			# Early Upgrades
-@export var campaign_length: int = 9
+@export var campaign_length: int = 12
 @export var has_rock_modifier: bool = false
 @export var house_special_modifier: bool = false
 

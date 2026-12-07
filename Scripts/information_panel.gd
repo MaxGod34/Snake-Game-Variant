@@ -3,15 +3,17 @@ extends PanelContainer
 # --- NODE REFERENCES ---
 # Get references to all the labels and containers we need to update.
 # Make sure these paths match THIS scene tree exactly!
-@onready var run_timer_label = $VBoxMain/GardenDataContainer/GardenStatus/RunTimerLabel
-@onready var combo_window_label = $VBoxMain/ComboMeter/ComboWindowLabel
-@onready var combo_counter_label = $VBoxMain/ComboMeter/ComboCounterLabel
-@onready var frenzy_meter_container = $VBoxMain/ComboMeter
-@onready var garden_name_label = $VBoxMain/GardenDataContainer/GardenStatus/GardenNameLabel
-@onready var gps_graph = $VBoxMain/GardenDataContainer/GPSTracker/GraphLine
-@onready var gps_label = $VBoxMain/GardenDataContainer/GPSTracker/GPS
+@onready var score_label = $HBoxMAIN/VBoxMain/TopRow/ScoreLabel
+@onready var combo_label = $HBoxMAIN/VBoxMain/TopRow/ComboLabel
+@onready var garden_name_label = $HBoxMAIN/VBoxMain/BottomRow/GardenLabel
+@onready var gps_graph = $HBoxMAIN/GPSTracker/GraphLine
+@onready var gps_label = $HBoxMAIN/GPSTracker/GPS
+@onready var juice_label = $HBoxMAIN/VBoxMain/BottomRow/JuiceLabel
+@onready var heart_icon: TextureRect = $HBoxMAIN/BtnPanel/VBoxContainer/LivesHbox/LivesIcon
+@onready var lives_label: RichTextLabel = $HBoxMAIN/BtnPanel/VBoxContainer/LivesHbox/LivesLabel
 
-
+var _last_stand_active: bool = false
+var _heart_pulse_time: float = 0.0
 
 var gps_history: Array[float] = []
 var graph_points: PackedVector2Array = PackedVector2Array()
@@ -29,6 +31,16 @@ func _ready():
 	gps_graph.material = mat
 
 func _process(delta: float) -> void:
+	if is_instance_valid(heart_icon):
+		if _last_stand_active:
+			_heart_pulse_time += delta * 6.0
+			var pulse := 1.0 + sin(_heart_pulse_time) * 0.14
+			heart_icon.pivot_offset = heart_icon.size / 2.0
+			heart_icon.scale = Vector2(pulse, pulse)
+			heart_icon.modulate = Color.GOLD.lerp(Color.ORANGE_RED, 0.5 + 0.5 * sin(_heart_pulse_time))
+		else:
+			heart_icon.scale = Vector2.ONE
+	
 	if gps_history.is_empty():
 		return
 	
@@ -54,35 +66,40 @@ func _process(delta: float) -> void:
 # It takes all the current game data in one single dictionary.
 func update_display(data: Dictionary):
 	# --- Update Frenzy Meter ---
-	
-	run_timer_label.text = data["run_time_string"]
-	garden_name_label.text = "%s\n(Garden %s)\nGoal: %s" % [data["garden_name"], data["garden_number"], data["garden_goal"]]
-	if data["combo_is_active"]:
-		frenzy_meter_container.visible = true
-
-		combo_window_label.visible = true
-		combo_window_label.text = "Combo Window: %.1f" % data["combo_window_time"]
-	else:
-		combo_window_label.text = "Combo DROPPED!"
-	if data["combo_count"] > 0:
-		combo_counter_label.visible = true
-		combo_counter_label.text = "x%s COMBO!" % data["combo_count"]
-	else:
-		combo_counter_label.text = "x0 COMBO?"
-
-	
-	
-	
-	
+	score_label.text = "%s / %s" % [data["current_score"], data["garden_goal"]]
+	garden_name_label.text = "%s\n(Garden %s)" % [data["garden_name"], data["garden_number"]]
+	if is_instance_valid(juice_label):
+		juice_label.text = "%d L" % data.get("juice", GameManager.juice)
 	# --- Update GPS Data & Shader ---
 	var raw_gps: float = data["current_gps"]
 	smoothed_gps = lerpf(smoothed_gps, raw_gps, 0.25)
 	gps_label.text = "%.1f / sec <- GPS" % smoothed_gps
-
-	var intensity: float = clampf(smoothed_gps / 10.0, 0.0, 1.0)
+	
+	var goal: float = maxf(1.0, float(data.get("garden_goal", 100)))
+	var pace_color: Color = data.get("gps_color", Color.GREEN)
+	var intensity: float = clampf((smoothed_gps / goal) / 0.25, 0.0, 1.0)
 	gps_graph.material.set_shader_parameter("intensity", intensity)
-	gps_graph.material.set_shader_parameter("base_color", Color.GREEN)
+	gps_graph.material.set_shader_parameter("base_color", pace_color)
+	gps_label.modulate = pace_color
 
 	gps_history.append(smoothed_gps)
 	if gps_history.size() > MAX_POINTS:
 		gps_history.pop_front()
+	
+	var extra_lives: int = int(data.get("extra_lives", GameManager.extra_lives))
+	_last_stand_active = bool(data.get("is_last_stand", false))
+	var total_lives: int = 1 + extra_lives
+
+	if is_instance_valid(lives_label) and is_instance_valid(heart_icon):
+		if _last_stand_active:
+			lives_label.text = "1 (x2)"
+			lives_label.modulate = Color.GOLD
+		elif extra_lives > 0:
+			lives_label.text = str(total_lives)
+			lives_label.modulate = Color.WHITE
+			heart_icon.modulate = Color("#ff3b5c")
+		else:
+			lives_label.text = "1"
+			lives_label.modulate = Color(1.0, 1.0, 1.0, 0.45)
+			heart_icon.modulate = Color(0.75, 0.2, 0.25, 0.5)
+	

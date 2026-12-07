@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PulpBundleData" format=3 uid="uid://dkkub8h3pmove"]
+
+[ext_resource type="Script" uid="uid://cmyc2yjcq4uh4" path="res://Scripts/PulpBundleData.gd" id="1_eows8"]
+[ext_resource type="Texture2D" uid="uid://bprkfkeycl2d3" path="res://Assets/PNGs/UpgradeIcons/ZenithIcon.png" id="1_xq3md"]
+
+[resource]
+script = ExtResource("1_eows8")
+id = &"zenith"
+display_name = "Zenith"
+description = "+1 Zenith charge. Sets Combo to Max, freezes timer, x2 growth while paused."
+icon = ExtResource("1_xq3md")
+tier = 2
+branch = 5
+unique_per_run = true
+upgrade_deltas = {
+"Zenith": 1
+}
