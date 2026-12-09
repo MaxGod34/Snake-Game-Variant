@@ -6,13 +6,11 @@
 [ext_resource type="PackedScene" uid="uid://c4g22t44wwwae" path="res://Scenes/Menus/upgrade_menu.tscn" id="3_jjvhh"]
 [ext_resource type="PackedScene" uid="uid://d3rfwv84ov8cy" path="res://Scenes/Menus/garden_complete_screen.tscn" id="4_kry3j"]
 [ext_resource type="FontFile" uid="uid://cha75a3r45es6" path="res://Assets/Fonts/easvhs.ttf" id="6_ynf5e"]
-[ext_resource type="Shader" uid="uid://cb162chj1y1rf" path="res://Shaders/dazzle_effect.gdshader" id="10_d1ilt"]
 [ext_resource type="Script" uid="uid://b05ianfcdkivw" path="res://Scripts/run_info_overlay.gd" id="10_fdnlq"]
 [ext_resource type="Texture2D" uid="uid://6o6bur1ea26j" path="res://Assets/Templates/grid_tile.png" id="10_hptm8"]
 [ext_resource type="PackedScene" uid="uid://cy78aj0eaeuv2" path="res://Scenes/UI/information_panel.tscn" id="12_jkdf5"]
 [ext_resource type="PackedScene" uid="uid://c5hi465wp8hjp" path="res://Scenes/Menus/end_of_run_screen.tscn" id="14_h1bgf"]
 [ext_resource type="Texture2D" uid="uid://clyqatd0ptcbg" path="res://Assets/Templates/light.png" id="15_wsu2k"]
-[ext_resource type="Texture2D" uid="uid://e2l8j4grsls7" path="res://Assets/PNGs/UpgradeIcons/BorderCzarIcon.png" id="16_k12tt"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_d1ilt"]
 texture = ExtResource("10_hptm8")
@@ -38,20 +36,9 @@ border_width_bottom = 4
 border_color = Color(0, 1, 0, 1)
 border_blend = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_6iyac"]
-shader = ExtResource("10_d1ilt")
-shader_parameter/offset_strength = 0.005
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g6miv"]
 bg_color = Color(0, 0, 0, 0.11764706)
 expand_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wsu2k"]
-bg_color = Color(0.490243, 0.000401988, 0.551919, 0.745098)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b3802"]
 content_margin_left = 32.0
@@ -110,8 +97,6 @@ gravity = Vector3(0, 980, 0)
 scale_max = 2.0
 color = Color(0.639216, 0.835294, 1, 0.686275)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_h1bgf"]
-
 [node name="Main" type="Node2D" unique_id=1313138391]
 process_mode = 3
 script = ExtResource("1_jjgbg")
@@ -125,10 +110,12 @@ custom_minimum_size = Vector2(1280, 960)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 2560.0
-offset_bottom = 1920.0
+offset_right = 1280.0
+offset_bottom = 960.0
 grow_horizontal = 2
 grow_vertical = 2
+scale = Vector2(2, 2)
+pivot_offset = Vector2(320, 320)
 size_flags_horizontal = 3
 size_flags_vertical = 3
 color = Color(0.133333, 0.133333, 0.133333, 1)
@@ -195,23 +182,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="DazzleOverlay" type="ColorRect" parent="UI" unique_id=1781714208]
-visible = false
-z_index = 8
-material = SubResource("ShaderMaterial_6iyac")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
 [node name="BannerHUD" type="MarginContainer" parent="UI" unique_id=511128943]
 custom_minimum_size = Vector2(1280, 0)
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -176.0
+offset_top = -96.0
 grow_horizontal = 2
 grow_vertical = 0
 
@@ -241,19 +218,19 @@ size_flags_vertical = 1
 
 [node name="ScalingPanel" type="PanelContainer" parent="UI" unique_id=1933763922]
 anchors_preset = -1
-anchor_left = 1.0
-anchor_top = 0.95
-anchor_right = 1.0
-anchor_bottom = 0.95
-offset_left = -344.0
-offset_top = -128.0
-offset_bottom = -280.0
+anchor_left = 0.975
+anchor_top = 0.806
+anchor_right = 0.975
+anchor_bottom = 0.806
+offset_left = -160.0
+offset_top = -48.0
+offset_bottom = 48.0
 grow_horizontal = 0
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_g6miv")
 
 [node name="ScalingFeed" type="VBoxContainer" parent="UI/ScalingPanel" unique_id=1921507468]
-custom_minimum_size = Vector2(344, 96)
+custom_minimum_size = Vector2(352, 96)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
@@ -294,79 +271,6 @@ theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 64
 text = "Loading Next Garden"
 horizontal_alignment = 1
-
-[node name="EasterEggDebugPanel" type="PanelContainer" parent="UI" unique_id=1677431476]
-visible = false
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -40.0
-offset_bottom = 40.0
-grow_horizontal = 0
-
-[node name="VBoxContainer" type="VBoxContainer" parent="UI/EasterEggDebugPanel" unique_id=739130925]
-layout_mode = 2
-
-[node name="CompleteCurrentStepButton" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer" unique_id=1773202996]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("6_ynf5e")
-theme_override_font_sizes/font_size = 28
-text = "Complete Current Garden's EE Step"
-
-[node name="CompleteSuperStep10Button" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer" unique_id=1866258598]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("6_ynf5e")
-theme_override_font_sizes/font_size = 28
-text = "Complete Super Egg Step 10"
-
-[node name="CompleteSuperStep11Button" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer" unique_id=847586278]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("6_ynf5e")
-theme_override_font_sizes/font_size = 28
-text = "Complete Super Egg Step 11"
-
-[node name="CompleteAllStepsButton" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer" unique_id=1463330736]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("6_ynf5e")
-theme_override_font_sizes/font_size = 28
-text = "complete all 8 EE steps"
-
-[node name="ResetEEProgressButton" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer" unique_id=862555142]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("6_ynf5e")
-theme_override_font_sizes/font_size = 28
-text = "Reset EE progress"
-
-[node name="JumpToGarden8Button" type="Button" parent="UI/EasterEggDebugPanel/VBoxContainer" unique_id=779783070]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("6_ynf5e")
-theme_override_font_sizes/font_size = 28
-text = "JUMP TO GARDEN 8!"
-
-[node name="BossTrialLabel" type="Label" parent="UI" unique_id=2102197625]
-visible = false
-custom_minimum_size = Vector2(256, 160)
-anchors_preset = -1
-anchor_top = 0.1
-anchor_right = 1.0
-anchor_bottom = 0.1
-offset_bottom = 43.0
-grow_horizontal = 2
-size_flags_vertical = 1
-theme_override_colors/font_color = Color(0.843137, 1, 0.678431, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/line_spacing = 12
-theme_override_constants/shadow_offset_x = 4
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/shadow_outline_size = 12
-theme_override_fonts/font = ExtResource("6_ynf5e")
-theme_override_font_sizes/font_size = 42
-theme_override_styles/normal = SubResource("StyleBoxFlat_wsu2k")
-text = "The Ouroboros demands a sacrifice.
-Prove your devotion"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
 
 [node name="CreditsCanvas" type="CanvasLayer" parent="UI" unique_id=1667078828]
 layer = 20
@@ -655,20 +559,8 @@ format = 2
 layer_0/modulate = Color(0.364706, 0.364706, 0.364706, 0.686275)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1842223690]
-limit_left = 0
-limit_top = 0
-limit_right = 2560
-limit_bottom = 1920
 
 [node name="ComboTimer" type="Timer" parent="." unique_id=929644496]
-one_shot = true
-
-[node name="ZenithTimer" type="Timer" parent="." unique_id=880412503]
-one_shot = true
-
-[node name="FruitFloodTickTimer" type="Timer" parent="." unique_id=1528408406]
-
-[node name="FruitFloodDurationTimer" type="Timer" parent="." unique_id=1721528662]
 one_shot = true
 
 [node name="VoidParticles" type="GPUParticles2D" parent="." unique_id=1577992942]
@@ -699,29 +591,6 @@ energy = 0.5
 blend_mode = 2
 texture = ExtResource("15_wsu2k")
 texture_scale = 10.0
-
-[node name="Garden8EggTimer" type="Timer" parent="." unique_id=912806857]
-wait_time = 60.0
-one_shot = true
-
-[node name="OuroborosBoundary" type="Line2D" parent="." unique_id=2082291851]
-visible = false
-width = 16.0
-default_color = Color(0.705882, 0.0823529, 0.913725, 1)
-
-[node name="ArenaShrinkTimer" type="Timer" parent="." unique_id=328841838]
-
-[node name="OuroborosHead" type="Area2D" parent="." unique_id=1045770182 groups=["boss_head"]]
-visible = false
-
-[node name="Sprite2D" type="Sprite2D" parent="OuroborosHead" unique_id=722314227]
-scale = Vector2(0.25, 0.25)
-texture = ExtResource("16_k12tt")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="OuroborosHead" unique_id=588141057]
-shape = SubResource("RectangleShape2D_h1bgf")
-
-[node name="CursedFruitSpawnTimer" type="Timer" parent="." unique_id=1710089973]
 
 [connection signal="continue_pressed" from="UI/GardenCompleteScreen" to="." method="_on_garden_complete_continue_pressed"]
 [connection signal="quit_to_menu" from="PauseMenu" to="." method="_on_quit_to_menu_pressed"]

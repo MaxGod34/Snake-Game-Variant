@@ -121,7 +121,7 @@ func record_end_of_run(did_win: bool, final_score: int, total_pulp: int, upgrade
 
 			if not (tier in cleared_tiers):
 				cleared_tiers.append(tier)
-				fangs_earned = get_first_clear_fang_reward(tier)
+				fangs_earned = 50
 				save_data.serpent_fangs += fangs_earned
 
 		if GameManager.new_game_s_plus_active:
@@ -215,15 +215,3 @@ func get_xp_for_level(p_level: int) -> int:
 	else:
 		# After level 100, the cost gets much higher for prestige "Garden Master" ranks.
 		return 2600 + ((p_level - 100) * 100)
-
-
-func get_difficulty_xp_multiplier(difficulty_key: String) -> float:
-	var diff_data = GameManager.difficulty_data.get(difficulty_key)
-	return diff_data.xp_multiplier if diff_data else 1.0
-
-
-func get_first_clear_fang_reward(tier: int) -> int:
-	if tier < 0:
-		return 0
-	var diff_data := GameManager.get_difficulty_for_tier(tier)
-	return diff_data.first_clear_reward if diff_data else 0

@@ -37,7 +37,7 @@ var is_overdrive_active = false
 @onready var temp_speed_boost_timer: Timer = $TempSpeedBoostTimer
 
 func _ready():
-	head_color = GameManager.equipped_head_color
+	head_color = Color.LIME
 	get_node("FillSprite").modulate = head_color
 	move_timer.wait_time = move_speed
 	# Connect all timers to their respective functions
@@ -49,31 +49,12 @@ func _ready():
 	temp_speed_boost_timer.timeout.connect(_on_temp_speed_boost_timer_timeout)
 
 func _process(_delta):
-	# This ability only works if the player has unlocked it and has an active combo.
-	# --- Unstable Metabolism Glitch Effect ---
-	if GameManager.unstable_metabolism_unlocked:
-		fill_sprite.position = Vector2(randf_range(-2.0, 2.0), randf_range(-2.0, 2.0))
-	else:
-		fill_sprite.position = Vector2.ZERO
-	
-	
 	reset_head_color()
-	
-	if GameManager.overdrive_level == 0 or GameManager.current_combo == 0:
-		# If the conditions aren't met, make sure Overdrive is turned off.
-		if is_overdrive_active:
-			deactivate_overdrive()
-		return
+
 
 	# Check if the player is holding the key for their current direction of travel.
-	var is_holding_key = Input.is_action_pressed(get_direction_action(current_direction))
+	var _is_holding_key = Input.is_action_pressed(get_direction_action(current_direction))
 
-	if is_holding_key and not is_overdrive_active:
-		# If they are holding the key and the boost isn't active yet, turn it on.
-		activate_overdrive()
-	elif not is_holding_key and is_overdrive_active:
-		# If they release the key and the boost is active, turn it off.
-		deactivate_overdrive()
 
 	
 
@@ -124,8 +105,16 @@ func _unhandled_input(event: InputEvent):
 
 # --- GAME LOGIC & MOVEMENT ---
 func on_move_timer_timeout():
-	if main.is_game_over or main.garden_complete_is_pending:
+	if main.is_game_over:
 		return
+
+	# Free-steer / hallway mode after garden clear
+	if main.room_phase != main.RoomPhase.PLAYING:
+		if not input_queue.is_empty():
+			current_direction = input_queue.pop_front()
+		main.step_transition_head(current_direction)
+		return
+
 	if not input_queue.is_empty():
 		var next_dir: Vector2 = input_queue.pop_front()
 		if main.snake_body_segments.is_empty() or next_dir != -current_direction:
@@ -133,27 +122,21 @@ func on_move_timer_timeout():
 
 	var next_position = global_position + (current_direction * tile_size)
 
-	# --- Collision Checks ---
 	# --- Self-Collision Check (Auto-Trigger Phase Shift) ---
 	if not GameManager.is_phasing and not juke_and_jive_is_active and main.is_position_occupied(next_position):
 		var phase_data = GameManager.ability_charges.get("Phase Shift")
 		if phase_data and phase_data.current > 0:
 			phase_data.current -= 1
-			GameManager.abilities_used_this_garden += 1
-			if GameManager.bundle_juice_per_ability > 0:
-				GameManager.add_juice(GameManager.bundle_juice_per_ability)
 			activate_phase_shift(2.0)
-			main.on_burrow_or_phase_used("Phase Shift")
 			main.update_hud()
 		else:
 			emit_signal("hit_self")
 			return
 
-	# --- Wall Check (Fold Space or Auto-Trigger Burrow) ---
+	# --- Wall Check (Auto-Trigger Burrow) ---
 	if main.is_position_out_of_bounds(next_position):
 		var burrow_data = GameManager.ability_charges.get("Burrow")
-		var can_burrow: bool = GameManager.burrow_is_active or (burrow_data != null and burrow_data.current > 0)
-		if GameManager.fold_space_unlocked or can_burrow:
+		if burrow_data != null and burrow_data.current > 0:
 			var grid_pos = (next_position - main.tile_offset) / main.tile_size
 			if grid_pos.x < 0: grid_pos.x = main.grid_width - 1
 			if grid_pos.x >= main.grid_width: grid_pos.x = 0
@@ -161,64 +144,37 @@ func on_move_timer_timeout():
 			if grid_pos.y >= main.grid_height: grid_pos.y = 0
 			next_position = (grid_pos * tile_size) + main.tile_offset
 
-			if not GameManager.fold_space_unlocked:
-				if GameManager.burrow_is_active:
-					GameManager.burrow_is_active = false
-				else:
-					burrow_data.current -= 1
-					GameManager.abilities_used_this_garden += 1
-					if GameManager.bundle_juice_per_ability > 0:
-						GameManager.add_juice(GameManager.bundle_juice_per_ability)
-					main.on_burrow_or_phase_used("Burrow")
-				main.update_hud()
-				reset_head_color()
+			burrow_data.current -= 1
+			main.burrowed_this_garden = true
+			main.update_hud()
+			reset_head_color()
 		else:
 			emit_signal("hit_self")
 			return
-			
-	# If all checks pass, it's safe to move.
+
 	var previous_position = global_position
 	global_position = next_position
 	moved.emit(previous_position)
 
 
+
 # --- SIGNAL HANDLERS ---
 func _on_head_area_area_entered(area):
-	if main.is_game_over or main.garden_complete_is_pending:
-		return
-	if GameManager.is_ouroboros_fight_active and area.is_in_group("boss_head"):
-		main._on_boss_head_collided()
-		return	
-	if GameManager.is_ouroboros_fight_active and area.is_in_group("phantom_walls"):
-		main._on_trial_failed("Precision")
+	if main.is_game_over or main.room_phase != main.RoomPhase.PLAYING:
 		return
 	if area is Fruit or area.is_in_group("fruits"):
 		emit_signal("ate_fruit", area)
 		return
 	if area is SnakeBody:
-		
-		if GameManager.is_ouroboros_fight_active and GameManager.current_trial_key == "Illusion":
-			# 2. If yes, instead of dying, we tell main.gd that a phase happened.
-			main.report_illusion_phase()
-			return
-		
-		
-		# Check all invulnerability states
 		if not GameManager.is_phasing and not juke_and_jive_is_active:
 			emit_signal("hit_self")
-			return
-	if area.is_in_group("dividing_walls"):
-		emit_signal("hit_self")
 		return
 	if area is Rock:
-		if GameManager.rockmuncher_unlocked:
-			main.destroy_obstacle(area, true)
-			main.on_rock_eaten()
-			return
-
 		var tenderizer_data = GameManager.ability_charges.get("Tenderizer")
 		if tenderizer_data and tenderizer_data.current > 0:
 			tenderizer_data.current -= 1
+			GameManager.add_juice(1)
+			main.push_scaling_feed("TENDERIZER  +1 L", Color.ORANGE)
 			main.update_hud()
 			main.destroy_obstacle(area)
 		else:
@@ -238,33 +194,11 @@ func activate_phase_shift(duration: float):
 	phase_timer.wait_time = duration
 	phase_timer.start()
 
-func activate_overdrive():
-	print("OVERDRIVE ENGAGED!")
-	is_overdrive_active = true
-	# We temporarily make the move timer faster.
-	move_timer.wait_time *= 0.5 # 50% faster
 
-	# If we have level 2, turn on the cool particle effect!
-	if GameManager.overdrive_level >= 2:
-		overdrive_particles.emitting = true
-func deactivate_overdrive():
-	print("Overdrive disengaged.")
-	is_overdrive_active = false
-	# We restore the move timer to its normal speed.
-	main.apply_persistent_upgrades()
-	
-	# Always turn off the particles when the boost ends.
-	overdrive_particles.emitting = false
 
 #------AFTERBURNER-----#
 func check_for_afterburner():
-	# Do nothing if the player doesn't have the upgrade.
-	if GameManager.afterburner_level == 0:
-		return
-		
-	# If the ability isn't already active, start it.
-	if afterburner_timer.is_stopped():
-		activate_afterburner()
+	pass
 
 # This function applies the speed boost.
 func activate_afterburner():
@@ -288,7 +222,7 @@ func _on_afterburner_timer_timeout():
 	main.apply_persistent_upgrades()
 # --- JUKE & JIVE ---
 func handle_juke_and_jive():
-	if not GameManager.juke_and_jive_unlocked or juke_and_jive_is_active:
+	if GameManager.current_garden < 50: ##placeholder-fix
 		return
 	juke_timer.wait_time = move_speed * 3
 	if juke_timer.is_stopped():
@@ -321,18 +255,13 @@ func _on_phase_timer_timeout():
 
 # helper function to safely reset the head color
 func reset_head_color():
-	if GameManager.masters_blueprint_unlocked:
-		fill_sprite.modulate = Color("AFEEEE") # The blueprint glow color
-		return
-	
-	elif juke_and_jive_is_active:
+	if juke_and_jive_is_active:
 		fill_sprite.modulate = Color.DEEP_SKY_BLUE
 	elif GameManager.is_phasing:
 		fill_sprite.modulate = Color.MEDIUM_VIOLET_RED
 	elif GameManager.burrow_is_active:
 		fill_sprite.modulate = Color.WHITE
-	elif GameManager.is_zenith_active:
-		fill_sprite.modulate = Color.MAGENTA
+
 	else:
 		fill_sprite.modulate = head_color
 

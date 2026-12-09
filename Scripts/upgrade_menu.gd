@@ -9,8 +9,6 @@ const DOUBLES_MAX_BETS_PER_VISIT: int = 3
 const TIER_COLORS: Dictionary = {
 	PulpBundleData.Tier.COMMON: Color("#b0b0b0"),
 	PulpBundleData.Tier.RARE: Color.DODGER_BLUE,
-	PulpBundleData.Tier.LEGENDARY: Color.GOLD,
-	PulpBundleData.Tier.CURSE: Color("#ff4d4d"),
 }
 
 enum StandState { HIDDEN, REVEALED, CURSED, CLAIMED }
@@ -41,12 +39,12 @@ var scalar_nodes: Dictionary = {}
 @onready var run_info_button: Button = $BottomPanel/BottomRowHBox/ButtonHbox/InformationButton
 
 # === Stand Tab UI (adjust paths if your Stand tab child names differ) ===
-@onready var core_row: Control = $CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/CoreCol
+
 @onready var rotating_item_node = $CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer/RotatingItemRow/RotatingItemNode
 @onready var reroll_button: Button = $CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer/RotatingItemRow/VBoxContainer/RerollButton
 @onready var reroll_cost_label: RichTextLabel = $CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer/RotatingItemRow/VBoxContainer/RerollCostLabel
 @onready var skip_garden_button: Button = $CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer/BnousButtonRow/SkipGardenButton
-@onready var new_game_s_plus_button: Button = $CenterContainer/PanelContainer/VBoxMain/TopTabs/Stand/PulpsicleStandMain/MainContainer/HBoxContainer/Middle/RouletteContainer/BnousButtonRow/NewGameSPlusButton
+
 
 # === Stats Tab UI ===
 @onready var stats_panel = $CenterContainer/PanelContainer/VBoxMain/TopTabs/Stats/StatsMain/StatsHBOX
@@ -115,8 +113,6 @@ var headlines = [ # Add pools for defcon 1-5 with 5 being base
 const PULP_TIER_BORDERS: Dictionary = {
 	PulpBundleData.Tier.COMMON: Color("#b0b0b0"),
 	PulpBundleData.Tier.RARE: Color("#4da6ff"),
-	PulpBundleData.Tier.LEGENDARY: Color("#ffd700"),
-	PulpBundleData.Tier.CURSE: Color("#ff4d4d"),
 }
 
 var juice_spent_this_visit: int = 0
@@ -129,7 +125,6 @@ func _ready() -> void:
 func initialize(p_main_game):
 	# When the menu first loads, we find and connect everything once.
 	self.main_game = p_main_game
-	_build_scalar_dictionary()
 	_connect_all_signals()
 
 func _process(delta: float) -> void:
@@ -138,19 +133,6 @@ func _process(delta: float) -> void:
 	_scroll_ticker(headline_label_a, headline_label_b, headlines, 50.0, delta)
 	_scroll_ticker(stats_label_a, stats_label_b, [], 80.0, delta)
 
-func _build_scalar_dictionary() -> void:
-	scalar_nodes.clear()
-	var all_keys: Array[String] = []
-	all_keys.append_array(GameManager.CORE_SCALARS)
-	all_keys.append_array(GameManager.PREMIUM_SCALARS)
-
-	for key in all_keys:
-		var node_name := key.replace(" ", "").replace("'", "").replace("-", "").to_pascal_case() + "Node"
-		var node := find_child(node_name, true, false)
-		if is_instance_valid(node):
-			scalar_nodes[key] = node
-		else:
-			push_warning("UpgradeMenu: Could not find scalar node '%s' for '%s'" % [node_name, key])
 
 func _connect_all_signals() -> void:
 	top_tabs.tab_selected.connect(_on_tab_selected)
@@ -162,7 +144,7 @@ func _connect_all_signals() -> void:
 		continue_to_next_garden.emit()
 	)
 	skip_garden_button.pressed.connect(func(): skip_garden_pressed.emit())
-	new_game_s_plus_button.pressed.connect(func(): GameManager.start_new_game_s_plus())
+
 	description_delay_timer.timeout.connect(_on_description_delay_timer_timeout)
 	run_info_button.pressed.connect(_on_run_info_pressed)
 	
@@ -171,14 +153,7 @@ func _connect_all_signals() -> void:
 	rotating_item_node.mouse_entered.connect(_on_any_node_mouse_entered.bind("rotating_item"))
 	rotating_item_node.mouse_exited.connect(_on_any_node_mouse_exited)
 
-	new_game_s_plus_button.mouse_entered.connect(_on_any_node_mouse_entered.bind("ng_plus"))
-	new_game_s_plus_button.mouse_exited.connect(_on_any_node_mouse_exited)
 
-	for key in scalar_nodes:
-		var node = scalar_nodes[key]
-		node.pressed.connect(_on_scalar_node_pressed.bind(key))
-		node.mouse_entered.connect(_on_any_node_mouse_entered.bind(key))
-		node.mouse_exited.connect(_on_any_node_mouse_exited)
 
 	snake_coin_wager_slider.value_changed.connect(_on_snake_coin_slider_changed)
 	snake_coin_heads_button.pressed.connect(_on_snake_coin_flip_pressed.bind("Heads"))
@@ -199,7 +174,7 @@ func open_shop() -> void:
 	_last_loot_history_size = -1
 	main_game._calculate_passive_gps()
 	juice_spent_this_visit = 0
-	bets_remaining_this_visit = (DOUBLES_MAX_BETS_PER_VISIT if GameManager.chosen_class == "Doubles" else MAX_BETS_PER_VISIT) + GameManager.bundle_extra_bets_per_visit
+	bets_remaining_this_visit = GameManager.get_max_bets_per_visit()
 	visible = true
 	start_tickers()
 	update_all_displays()
@@ -212,37 +187,23 @@ func update_all_displays() -> void:
 		var title := top_tabs.get_tab_title(i)
 		top_tabs.set_tab_hidden(i, title == "Snake Eyes" and GameManager.gambling_disabled)
 
-	# Hide Core 4 row on Larry, keep 3 Premiums visible for everyone
-	if is_instance_valid(core_row):
-		core_row.visible = not GameManager.is_larry_class()
-
-	for key in scalar_nodes:
-		var node = scalar_nodes[key]
-		var lvl := GameManager.get_upgrade_level_from_key(key)
-		var max_lvl := GameManager.get_upgrade_max_level(key)
-		var is_premium = key in GameManager.PREMIUM_SCALARS
-		var main_col := Color("a3d5ff") if is_premium else Color("7ED321")
-		var accent_col := Color.GOLD if is_premium else Color("F5A623")
-		var style_key := "Frosty" if is_premium else "Default"
-		node.update_display(key, lvl, max_lvl, true, main_col, accent_col, style_key)
 
 	update_rotating_item_display()
 	update_stats_tab()
 	update_snake_eyes_tab()
-	skip_garden_button.visible = (GameManager.fast_track_unlocked and GameManager.current_garden < GameManager.CAMPAIGN_LENGTH - 1)
-	new_game_s_plus_button.visible = (GameManager.current_garden == 3 and not GameManager.new_game_s_plus_active)
+	skip_garden_button.visible = false
+
 
 # === STAND ROULETTE ===
 func _get_current_reroll_cost() -> int:
 	if GameManager.free_next_roll_charges > 0:
 		return 0
-	var free_rolls := GameManager.get_free_rerolls_per_visit()
-	if GameManager.is_set_awakened(PulpBundleData.BundleBranch.WINDOW_SHOPPER):
-		free_rolls += 1
+	var free_rolls: int = GameManager.get_free_rerolls_per_visit()
 	if rolls_this_visit < free_rolls:
 		return 0
 	var k: int = (rolls_this_visit - free_rolls) + 1 # 1, 2, 3, 4, 5...
-	return (k * (k + 1)) / 2                     	# 1, 3, 6, 10, 15, 21...
+	var nice_k: float = float(k * (k + 1.0 ) / 2.0)
+	return floori(nice_k)                 	# 1, 3, 6, 10, 15, 21...
 
 func update_rotating_item_display() -> void:
 	var next_cost := _get_current_reroll_cost()
@@ -264,14 +225,6 @@ func update_rotating_item_display() -> void:
 			rotating_item_node.display_pulp_item(current_bundle.icon, tier_color, tier_color, "Frosty")
 			reroll_cost_label.text = "%s%s" % [cost_text, claims_suffix]
 			reroll_button.disabled = GameManager.juice < next_cost
-
-		StandState.CURSED:
-			var curse_color: Color = TIER_COLORS[PulpBundleData.Tier.CURSE]
-			rotating_item_node.disabled = true
-			rotating_item_node.modulate = Color.WHITE
-			rotating_item_node.display_pulp_item(current_bundle.icon, curse_color, curse_color, "Frosty")
-			reroll_cost_label.text = "Rerolls:\nLOCKED!"
-			reroll_button.disabled = true
 
 		StandState.CLAIMED:
 			rotating_item_node.disabled = true
@@ -296,9 +249,7 @@ func _on_rotating_item_pressed() -> void:
 	if stand_state == StandState.REVEALED and current_bundle != null and claims_remaining_this_visit > 0:
 		var claimed := current_bundle
 		claims_remaining_this_visit -= 1
-		# If you just claimed Options mid-visit, immediately unlock that bonus pick this stop!
-		if claimed.extra_claims_per_visit > 0:
-			claims_remaining_this_visit += claimed.extra_claims_per_visit
+
 		stand_state = StandState.CLAIMED
 		_apply_bundle(claimed)
 		update_all_displays()
@@ -322,11 +273,8 @@ func _do_roll(exclude_id: StringName = &"", cost: int = 0) -> void:
 
 	current_bundle = rolled
 
-	if current_bundle.tier == PulpBundleData.Tier.CURSE:
-		stand_state = StandState.CURSED
-		_apply_bundle(current_bundle)
-	else:
-		stand_state = StandState.REVEALED
+
+	stand_state = StandState.REVEALED
 
 	update_all_displays()
 	if hovered_upgrade_key == "rotating_item":
@@ -334,8 +282,6 @@ func _do_roll(exclude_id: StringName = &"", cost: int = 0) -> void:
 		_on_description_delay_timer_timeout()
 
 func _apply_bundle(bundle: PulpBundleData) -> void:
-	if bundle.special_effect == PulpBundleData.SpecialEffect.GO_BACK_GARDEN:
-		reroll_button.disabled = true
 	GameManager.apply_bundle_immediately(bundle)
 	main_game._calculate_passive_gps()
 
@@ -379,17 +325,7 @@ func _on_description_delay_timer_timeout() -> void:
 					description_panel.show_pulp_bundle(current_bundle, "CLAIMED")
 				else:
 					return
-	elif hovered_upgrade_key == "ng_plus":
-		description_panel.show_info(ng_plus_data, 0, 0, "L")
-	elif hovered_upgrade_key != "":
-		var rules = GameManager.get_upgrade_rules(hovered_upgrade_key)
-		if rules == null:
-			rules = GameManager.meta_upgrades.get(hovered_upgrade_key)
-		if rules == null:
-			return
-		var cost := GameManager.calculate_upgrade_cost(hovered_upgrade_key)
-		var lvl := GameManager.get_upgrade_level_from_key(hovered_upgrade_key)
-		description_panel.show_info(rules, lvl, cost, "L")
+
 	else:
 		return
 
@@ -524,8 +460,7 @@ func _on_snake_coin_flip_pressed(player_choice: String) -> void:
 	
 	juice_spent_this_visit += wager
 	GameManager.bets_placed_this_run += 1
-	if GameManager.fruit_per_bet_placed_unlocked:
-		GameManager.bundle_max_fruits_bonus += 1
+
 
 	var outcome := "Heads" if randf() < GameManager.get_heads_chance() else "Tails"
 	var coin = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/PanelContainer/CoinContainerControl
@@ -544,16 +479,11 @@ func _on_snake_coin_flip_pressed(player_choice: String) -> void:
 	await tween.finished
 
 	if player_choice == outcome:
-		if GameManager.current_garden == 2 and not GameManager.ascension_steps_completed.has("garden_2"):
-			GameManager.ascension_steps_completed["garden_2"] = true
-			main_game._apply_easter_egg_boon(2)
-		var payout: int = roundi(wager * (2.5 if GameManager.is_set_awakened(PulpBundleData.BundleBranch.HIGH_ROLLER) else 2.0))
+		var payout: int = roundi(wager *  2.0)
 		GameManager.add_juice(payout)
-		if GameManager.passive_income_unlocked:
-			GameManager.fruit_reward += 1
+
 		GameManager.correct_bets_this_run += 1
-		if GameManager.natural_talent_unlocked:
-			GameManager.add_upgrade_level(GameManager.CORE_SCALARS.pick_random(), 1)
+
 		await play_result_animation(true, "Cash in!\n+%d L" % (payout))
 	else:
 		await play_result_animation(false, "Better luck next time!\n-%d L" % wager)
@@ -571,8 +501,7 @@ func _on_roll_dice_button_pressed() -> void:
 	GameManager.spend_juice(wager)
 	juice_spent_this_visit += wager
 	GameManager.bets_placed_this_run += 1
-	if GameManager.fruit_per_bet_placed_unlocked:
-		GameManager.bundle_max_fruits_bonus += 1
+
 	juice_label.text = "%d L" % GameManager.juice
 
 	var die_sprite = $CenterContainer/PanelContainer/VBoxMain/TopTabs/SnakeEyes/MainContent/PanelContainer/DieContainerControl/DieSprite
@@ -582,24 +511,12 @@ func _on_roll_dice_button_pressed() -> void:
 		await get_tree().create_timer(0.05).timeout
 
 	var outcome: int
-	if GameManager.is_tier_active(-3):
-		outcome = 2
-	elif GameManager.loaded_die_unlocked:
-		outcome = [2, 4, 6].pick_random()
-	else:
-		outcome = randi() % 6 + 1
+	outcome = randi() % 6 + 1
 	die_sprite.texture = die_faces[outcome - 1]
 
 	if current_dice_guess == outcome:
-		if GameManager.current_garden == 6 and not GameManager.ascension_steps_completed.has("garden_6"):
-			GameManager.ascension_steps_completed["garden_6"] = true
-			main_game._apply_easter_egg_boon(6)
 		GameManager.add_juice(wager * 6)
-		if GameManager.passive_income_unlocked:
-			GameManager.fruit_reward += 1
 		GameManager.correct_bets_this_run += 1
-		if GameManager.natural_talent_unlocked:
-			GameManager.add_upgrade_level(GameManager.CORE_SCALARS.pick_random(), 1)
 		await play_result_animation(true, "YOU CALLED IT!\n+%d L" % (wager * 6))
 	else:
 		await play_result_animation(false, "Next time, sorry!\n-%d L" % wager)
@@ -652,10 +569,10 @@ func _get_new_ticker_text(text_pool: Array) -> String:
 			"EXTRA LIVES: %d" % GameManager.extra_lives,
 			"MAX COMBO: x%d" % main_game.get_max_combo(),
 			"PASSIVE GPS: %.1f" % GameManager.passive_gps,
-			"GARDEN %d / 12: %s" % [GameManager.current_garden, GameManager.garden_data[GameManager.current_garden]["name"]],
+			"GARDEN %d" % [GameManager.current_garden],
 			"FRUIT REWARD: %d" % main_game.get_effective_fruit_reward(),
 			"MAX FRUITS: %d" % main_game.get_effective_max_fruits(),
-			"NEXT GARDEN ROCKS: %d" % GameManager.garden_data[mini(9, GameManager.current_garden + 1)]["obstacle_count"],
+			"NEXT GARDEN ROCKS: %d" % GameManager.get_garden_rock_count(GameManager.current_garden + 1)
 		]
 		stats.shuffle()
 		return "  •••  ".join(stats)

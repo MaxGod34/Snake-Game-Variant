@@ -147,9 +147,6 @@ func _update_class_tier_badges(highest_beaten: int) -> void:
 			badge.custom_minimum_size = Vector2(24, 24)
 			badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			var diff_data := GameManager.get_difficulty_for_tier(t)
-			if diff_data and diff_data.icon_path != "" and ResourceLoader.exists(diff_data.icon_path):
-				badge.texture = load(diff_data.icon_path)
 			class_tier_indicators.add_child(badge)
 
 	var count := mini(8, class_tier_indicators.get_child_count())
@@ -330,7 +327,7 @@ func _on_begin_run_button_pressed():
 func _on_debug_unlock_next_pact():
 	if selected_class_key == "":
 		return
-	var current_best := GameManager.get_highest_tier_beaten(selected_class_key)
+	var current_best := 50
 	if current_best < GameManager.MAX_DIFFICULTY_TIER:
 		if not SaveManager.save_data.has("class_highest_tier_beaten"):
 			SaveManager.save_data["class_highest_tier_beaten"] = {}

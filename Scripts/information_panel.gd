@@ -5,12 +5,13 @@ extends PanelContainer
 # Make sure these paths match THIS scene tree exactly!
 @onready var score_label = $HBoxMAIN/VBoxMain/TopRow/ScoreLabel
 @onready var combo_label = $HBoxMAIN/VBoxMain/TopRow/ComboLabel
-@onready var garden_name_label = $HBoxMAIN/VBoxMain/BottomRow/GardenLabel
-@onready var gps_graph = $HBoxMAIN/GPSTracker/GraphLine
-@onready var gps_label = $HBoxMAIN/GPSTracker/GPS
-@onready var juice_label = $HBoxMAIN/VBoxMain/BottomRow/JuiceLabel
-@onready var heart_icon: TextureRect = $HBoxMAIN/BtnPanel/VBoxContainer/LivesHbox/LivesIcon
-@onready var lives_label: RichTextLabel = $HBoxMAIN/BtnPanel/VBoxContainer/LivesHbox/LivesLabel
+@onready var base_label = $HBoxMAIN/VBoxMain/TopRow/BaseLabel
+@onready var garden_name_label = $HBoxMAIN/VBoxMain/TopRow/VBoxContainer/GardenLabel
+@onready var gps_graph = $HBoxMAIN/VBoxMain/BottomRow/GPSTracker/GraphLine
+@onready var gps_label = $HBoxMAIN/VBoxMain/BottomRow/GPSTracker/GPS
+@onready var juice_label = $HBoxMAIN/VBoxMain/TopRow/JuiceLabel
+@onready var heart_icon: TextureRect = $HBoxMAIN/VBoxMain/BottomRow/EndCol/LivesHbox/LivesIcon
+@onready var lives_label: RichTextLabel = $HBoxMAIN/VBoxMain/BottomRow/EndCol/LivesHbox/LivesLabel
 
 var _last_stand_active: bool = false
 var _heart_pulse_time: float = 0.0
@@ -67,9 +68,10 @@ func _process(delta: float) -> void:
 func update_display(data: Dictionary):
 	# --- Update Frenzy Meter ---
 	score_label.text = "%s / %s" % [data["current_score"], data["garden_goal"]]
-	garden_name_label.text = "%s\n(Garden %s)" % [data["garden_name"], data["garden_number"]]
+	garden_name_label.text = "(Garden %d)" % GameManager.current_garden
 	if is_instance_valid(juice_label):
-		juice_label.text = "%d L" % data.get("juice", GameManager.juice)
+		juice_label.text = "$%d" % data.get("juice", GameManager.juice)
+	base_label.text = "%d" % GameManager.get_base_fruit_reward()
 	# --- Update GPS Data & Shader ---
 	var raw_gps: float = data["current_gps"]
 	smoothed_gps = lerpf(smoothed_gps, raw_gps, 0.25)

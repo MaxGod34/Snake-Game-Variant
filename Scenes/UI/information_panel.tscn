@@ -8,196 +8,175 @@
 [ext_resource type="Texture2D" uid="uid://8xqosxok5u4b" path="res://Assets/Icons/gearicon.png" id="4_82a5d"]
 [ext_resource type="PackedScene" uid="uid://tvxrdks8jhqx" path="res://Scenes/UI/gps_tracker.tscn" id="4_dhsml"]
 [ext_resource type="Texture2D" uid="uid://c6w1o6h64vmci" path="res://Assets/PNGs/RotatingItemIcons/juice_box_icon.png" id="4_k7x66"]
+[ext_resource type="Texture2D" uid="uid://bigbvakl0wlb1" path="res://Assets/Templates/snake_fruit_red.png" id="4_tf8vj"]
 [ext_resource type="Texture2D" uid="uid://7hts3u72f56" path="res://Assets/Icons/infoicon.png" id="5_tf8vj"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_g6miv"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g6miv"]
+bg_color = Color(0.15686275, 0.15686275, 0.15686275, 0.60784316)
+border_width_left = 8
+border_width_right = 8
+border_color = Color(0.15686275, 0.15686275, 0.15686275, 1)
+border_blend = true
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_eqxy1"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ksswb"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
 bg_color = Color(0, 0, 0, 0)
 border_color = Color(1, 1, 0, 0.627451)
 border_blend = true
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mu4tr"]
+
 [node name="InformationPanel" type="PanelContainer" unique_id=783177589]
-custom_minimum_size = Vector2(320, 0)
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -160.0
+custom_minimum_size = Vector2(0, 128)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -640.0
+offset_top = -64.0
+offset_right = 640.0
+offset_bottom = 64.0
 grow_horizontal = 2
-grow_vertical = 0
-size_flags_vertical = 8
+grow_vertical = 2
+size_flags_vertical = 4
 theme_override_styles/panel = ExtResource("1_n4ka4")
 script = ExtResource("2_dhsml")
 
 [node name="HBoxMAIN" type="HBoxContainer" parent="." unique_id=1297007306]
+custom_minimum_size = Vector2(0, 128)
 layout_mode = 2
 theme_override_constants/separation = 0
 alignment = 1
 
-[node name="BtnPanel" type="PanelContainer" parent="HBoxMAIN" unique_id=1994109966]
-custom_minimum_size = Vector2(160, 0)
+[node name="VBoxMain" type="VBoxContainer" parent="HBoxMAIN" unique_id=828464608]
+custom_minimum_size = Vector2(0, 128)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_g6miv")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxMAIN/BtnPanel" unique_id=1408852345]
-layout_mode = 2
-theme_override_constants/separation = 32
-alignment = 2
-
-[node name="LivesHbox" type="HBoxContainer" parent="HBoxMAIN/BtnPanel/VBoxContainer" unique_id=115683100]
-layout_mode = 2
-theme_override_constants/separation = 8
-alignment = 2
-
-[node name="LivesIcon" type="TextureRect" parent="HBoxMAIN/BtnPanel/VBoxContainer/LivesHbox" unique_id=356978152]
-custom_minimum_size = Vector2(32, 32)
-custom_maximum_size = Vector2(32, 32)
-layout_mode = 2
-size_flags_vertical = 4
-texture = ExtResource("3_82a5d")
-
-[node name="LivesLabel" type="RichTextLabel" parent="HBoxMAIN/BtnPanel/VBoxContainer/LivesHbox" unique_id=1670434892]
-custom_minimum_size = Vector2(80, 48)
-layout_mode = 2
-theme_override_colors/default_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_shadow_color = Color(1, 0, 0, 1)
-theme_override_constants/shadow_outline_size = 8
-theme_override_constants/shadow_offset_x = -1
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/outline_size = 6
-theme_override_fonts/normal_font = ExtResource("2_40xf2")
-theme_override_font_sizes/normal_font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_ksswb")
-bbcode_enabled = true
-text = "1 (X2)
-"
-fit_content = true
-scroll_active = false
-vertical_alignment = 1
-
-[node name="ButtonHbox" type="HBoxContainer" parent="HBoxMAIN/BtnPanel/VBoxContainer" unique_id=1026177507]
-layout_mode = 2
-theme_override_constants/separation = 32
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
 alignment = 1
 
-[node name="SettingsButton" type="Button" parent="HBoxMAIN/BtnPanel/VBoxContainer/ButtonHbox" unique_id=1485296160]
-custom_minimum_size = Vector2(48, 48)
-custom_maximum_size = Vector2(48, 48)
+[node name="TopRow" type="HBoxContainer" parent="HBoxMAIN/VBoxMain" unique_id=1660646377]
+custom_minimum_size = Vector2(0, 128)
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme = ExtResource("3_flvwp")
-icon = ExtResource("4_82a5d")
-icon_alignment = 1
-expand_icon = true
+theme_override_constants/separation = 0
 
-[node name="InformationButton" type="Button" parent="HBoxMAIN/BtnPanel/VBoxContainer/ButtonHbox" unique_id=1940156422]
-custom_minimum_size = Vector2(48, 48)
-custom_maximum_size = Vector2(48, 48)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme = ExtResource("3_flvwp")
-icon = ExtResource("5_tf8vj")
-icon_alignment = 1
-expand_icon = true
-
-[node name="VBoxMain" type="VBoxContainer" parent="HBoxMAIN" unique_id=828464608]
+[node name="VSeparator4" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=937834627]
 layout_mode = 2
 theme_override_constants/separation = 16
+theme_override_styles/separator = SubResource("StyleBoxFlat_g6miv")
 
-[node name="TopRow" type="HBoxContainer" parent="HBoxMAIN/VBoxMain" unique_id=1660646377]
+[node name="VSeparator6" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=654143896]
 layout_mode = 2
-theme_override_constants/separation = 64
+theme_override_constants/separation = 32
+theme_override_styles/separator = SubResource("StyleBoxEmpty_eqxy1")
+
+[node name="BaseLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=793816845]
+custom_minimum_size = Vector2(160, 64)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/default_color = Color(1, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0.9529412, 0.8980392, 0.67058825, 1)
+theme_override_constants/shadow_outline_size = 0
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/outline_size = 9
+theme_override_fonts/normal_font = ExtResource("2_40xf2")
+theme_override_font_sizes/normal_font_size = 42
+theme_override_font_sizes/bold_font_size = 36
+bbcode_enabled = true
+text = "232"
+fit_content = true
+scroll_active = false
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="FruitIcon" type="TextureRect" parent="HBoxMAIN/VBoxMain/TopRow/BaseLabel" unique_id=16657648]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -20.0
+offset_right = 40.0
+offset_bottom = 20.0
+grow_vertical = 2
+texture = ExtResource("4_tf8vj")
+
+[node name="ComboLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=16497097]
+custom_minimum_size = Vector2(256, 64)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0.9529412, 0.8980392, 0.67058825, 1)
+theme_override_constants/shadow_outline_size = 0
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/outline_size = 12
+theme_override_fonts/normal_font = ExtResource("2_40xf2")
+theme_override_font_sizes/normal_font_size = 42
+theme_override_font_sizes/bold_font_size = 36
+bbcode_enabled = true
+text = "X128 (3.2s)"
+fit_content = true
+scroll_active = false
+horizontal_alignment = 1
+
+[node name="VSeparator2" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=805306357]
+layout_mode = 2
+theme_override_constants/separation = 16
+theme_override_styles/separator = SubResource("StyleBoxFlat_g6miv")
 
 [node name="ScoreLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=821272975]
-custom_minimum_size = Vector2(480, 80)
+custom_minimum_size = Vector2(384, 64)
 layout_mode = 2
 theme_override_colors/default_color = Color(1, 1, 0, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_colors/font_shadow_color = Color(1, 1, 0, 1)
 theme_override_constants/shadow_outline_size = 8
-theme_override_constants/shadow_offset_x = -2
+theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 8
 theme_override_fonts/normal_font = ExtResource("2_40xf2")
-theme_override_font_sizes/normal_font_size = 42
+theme_override_font_sizes/normal_font_size = 48
 theme_override_styles/normal = SubResource("StyleBoxFlat_ksswb")
 bbcode_enabled = true
-text = "1000000 / 1000000
+text = "1200/1200
 "
 fit_content = true
 scroll_active = false
-horizontal_alignment = 2
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ComboLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=16497097]
-custom_minimum_size = Vector2(224, 80)
+[node name="VSeparator5" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=1589658503]
 layout_mode = 2
-theme_override_colors/default_color = Color(1, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_shadow_color = Color(1, 0, 0, 1)
-theme_override_constants/shadow_outline_size = 8
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/outline_size = 8
-theme_override_fonts/normal_font = ExtResource("2_40xf2")
-theme_override_font_sizes/normal_font_size = 42
-bbcode_enabled = true
-text = "X128 (3.2s)"
-fit_content = true
-scroll_active = false
-vertical_alignment = 1
+theme_override_constants/separation = 16
+theme_override_styles/separator = SubResource("StyleBoxFlat_g6miv")
 
-[node name="BottomRow" type="HBoxContainer" parent="HBoxMAIN/VBoxMain" unique_id=318073923]
-custom_minimum_size = Vector2(320, 0)
+[node name="JuiceLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=459799323]
+custom_minimum_size = Vector2(176, 0)
 layout_mode = 2
-size_flags_vertical = 8
-theme_override_constants/separation = 64
-
-[node name="GardenLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/BottomRow" unique_id=1882226762]
-custom_minimum_size = Vector2(480, 0)
-layout_mode = 2
-theme_override_colors/default_color = Color(1, 1, 0, 1)
+theme_override_colors/default_color = Color(0.52156866, 0.73333335, 0.39607844, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_shadow_color = Color(1, 0, 0, 1)
-theme_override_constants/shadow_outline_size = 6
-theme_override_constants/shadow_offset_x = -1
-theme_override_constants/shadow_offset_y = 0
+theme_override_colors/font_shadow_color = Color(0.52156866, 0.73333335, 0.39607844, 1)
 theme_override_constants/outline_size = 4
 theme_override_fonts/normal_font = ExtResource("2_40xf2")
-theme_override_font_sizes/normal_font_size = 32
-theme_override_styles/normal = SubResource("StyleBoxFlat_ksswb")
+theme_override_font_sizes/normal_font_size = 48
 bbcode_enabled = true
-text = "Standin' in The Rain (Garden 1)
-"
+text = "$ 1254"
 fit_content = true
 scroll_active = false
-horizontal_alignment = 2
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="JuiceLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/BottomRow" unique_id=459799323]
-custom_minimum_size = Vector2(160, 48)
-layout_mode = 2
-theme_override_colors/default_color = Color(1, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_shadow_color = Color(1, 0, 0, 1)
-theme_override_constants/shadow_outline_size = 8
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/outline_size = 8
-theme_override_fonts/normal_font = ExtResource("2_40xf2")
-theme_override_font_sizes/normal_font_size = 42
-bbcode_enabled = true
-text = "12 L"
-fit_content = true
-scroll_active = false
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="JuiceIcon" type="TextureRect" parent="HBoxMAIN/VBoxMain/BottomRow/JuiceLabel" unique_id=1748968107]
+[node name="JuiceIcon" type="TextureRect" parent="HBoxMAIN/VBoxMain/TopRow/JuiceLabel" unique_id=1748968107]
+visible = false
 custom_minimum_size = Vector2(64, 64)
 custom_maximum_size = Vector2(64, 64)
 layout_mode = 1
@@ -212,6 +191,124 @@ texture = ExtResource("4_k7x66")
 expand_mode = 1
 flip_h = true
 
-[node name="GPSTracker" parent="HBoxMAIN" unique_id=1358797785 instance=ExtResource("4_dhsml")]
-custom_minimum_size = Vector2(320, 96)
+[node name="VSeparator7" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=1372210298]
 layout_mode = 2
+theme_override_constants/separation = 16
+theme_override_styles/separator = SubResource("StyleBoxFlat_g6miv")
+
+[node name="VSeparator" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=1901959712]
+layout_mode = 2
+theme_override_constants/separation = 16
+theme_override_styles/separator = SubResource("StyleBoxEmpty_mu4tr")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=854085977]
+layout_mode = 2
+alignment = 1
+
+[node name="GardenLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer" unique_id=1261642811]
+custom_minimum_size = Vector2(160, 32)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 0, 1)
+theme_override_colors/font_shadow_color = Color(0.9843137, 1, 0, 1)
+theme_override_constants/shadow_outline_size = 6
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/outline_size = 6
+theme_override_fonts/normal_font = ExtResource("2_40xf2")
+theme_override_font_sizes/normal_font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_ksswb")
+bbcode_enabled = true
+text = "Garden 1
+"
+fit_content = true
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ButtonHbox" type="HBoxContainer" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer" unique_id=1026177507]
+custom_minimum_size = Vector2(160, 64)
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="SettingsButton" type="Button" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer/ButtonHbox" unique_id=1485296160]
+custom_minimum_size = Vector2(48, 48)
+custom_maximum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme = ExtResource("3_flvwp")
+icon = ExtResource("4_82a5d")
+icon_alignment = 1
+expand_icon = true
+
+[node name="InformationButton" type="Button" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer/ButtonHbox" unique_id=1940156422]
+custom_minimum_size = Vector2(48, 48)
+custom_maximum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme = ExtResource("3_flvwp")
+icon = ExtResource("5_tf8vj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="VSeparator8" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=1618387761]
+layout_mode = 2
+theme_override_constants/separation = 16
+theme_override_styles/separator = SubResource("StyleBoxEmpty_mu4tr")
+
+[node name="VSeparator3" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=470379075]
+layout_mode = 2
+theme_override_constants/separation = 16
+theme_override_styles/separator = SubResource("StyleBoxFlat_g6miv")
+
+[node name="BottomRow" type="HBoxContainer" parent="HBoxMAIN/VBoxMain" unique_id=318073923]
+visible = false
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+size_flags_vertical = 8
+
+[node name="GPSTracker" parent="HBoxMAIN/VBoxMain/BottomRow" unique_id=1358797785 instance=ExtResource("4_dhsml")]
+visible = false
+custom_minimum_size = Vector2(320, 80)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="EndCol" type="VBoxContainer" parent="HBoxMAIN/VBoxMain/BottomRow" unique_id=1714055680]
+layout_mode = 2
+theme_override_constants/separation = 0
+alignment = 2
+
+[node name="LivesHbox" type="HBoxContainer" parent="HBoxMAIN/VBoxMain/BottomRow/EndCol" unique_id=115683100]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="LivesIcon" type="TextureRect" parent="HBoxMAIN/VBoxMain/BottomRow/EndCol/LivesHbox" unique_id=356978152]
+custom_minimum_size = Vector2(32, 32)
+custom_maximum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_82a5d")
+
+[node name="LivesLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/BottomRow/EndCol/LivesHbox" unique_id=1670434892]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(1, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/normal_font = ExtResource("2_40xf2")
+theme_override_font_sizes/normal_font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_ksswb")
+bbcode_enabled = true
+text = "1
+"
+fit_content = true
+scroll_active = false
+vertical_alignment = 1

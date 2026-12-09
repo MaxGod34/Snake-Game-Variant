@@ -15,12 +15,7 @@ var active_tween: Tween = null
 func _ready():
 	# When this fruit is created, check if the player has the upgrade
 	fill_sprite.modulate = fill_color
-	var gardener_level = GameManager.patient_gardener_level
-	if gardener_level > 0:
-		var pg_rules = GameManager.get_upgrade_rules("Patient Gardener") as DualStatUpgrade
-		time_left_to_ripen = pg_rules.get_stat_a(gardener_level, 10.0) if pg_rules else 10.0
-	if GameManager.masters_blueprint_unlocked:
-		fill_sprite.modulate = Color("AFEEEE")
+
 
 # This new function can be called by main.gd when the time is up
 func ripen():

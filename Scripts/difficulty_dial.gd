@@ -1,7 +1,6 @@
 class_name DifficultyDial
 extends Control
 
-signal tier_changed(new_tier: int, diff_data: DifficultyData)
 
 const TIER_COLORS: Dictionary = {
 	-3: Color("#69D2A3"), # Mint (Funmaxxing)
@@ -63,10 +62,7 @@ func _step_tier(delta: int) -> void:
 	_apply_selection()
 
 func _apply_selection() -> void:
-	GameManager.set_selected_difficulty_tier(selected_tier)
-	var diff_data := GameManager.get_difficulty_for_tier(selected_tier)
-	_refresh_display(diff_data)
-	tier_changed.emit(selected_tier, diff_data)
+	pass
 
 func _refresh_display(diff_data: DifficultyData) -> void:
 	prev_button.disabled = (selected_tier <= GameManager.MIN_DIFFICULTY_TIER)
@@ -91,7 +87,7 @@ func _refresh_display(diff_data: DifficultyData) -> void:
 	else:
 		tier_title_label.text = tier_prefix
 
-	tier_modifier_label.text = _format_stacked_modifiers(selected_tier)
+	tier_modifier_label.text = "_fix_"
 
 	if selected_tier < 0:
 		tier_status_label.text = "CHILLED • No Rewards"
@@ -106,21 +102,6 @@ func _refresh_display(diff_data: DifficultyData) -> void:
 			tier_status_label.text = "x " + fang_text
 			tier_status_label.modulate = Color.GOLD
 
-func _format_stacked_modifiers(tier: int) -> String:
-	if tier == 0:
-		var t0 := GameManager.get_difficulty_for_tier(0)
-		return t0.description if (t0 and t0.description != "") else "[b][T0]	Base Difficulty.[/b]"
-
-	var lines: Array[String] = []
-	var tier_range := range(1, tier + 1) if tier > 0 else range(-1, tier - 1, -1)
-
-	for t in tier_range:
-		var d := GameManager.get_difficulty_for_tier(t)
-		if d and d.description != "":
-			var hex: String = "#" + TIER_COLORS.get(t, Color.WHITE).to_html(false)
-			lines.append("[color=%s][b][%s]	%s[/b][/color]" % [hex, _format_tier_tag(t), d.description])
-
-	return "\n".join(lines)
 
 
 func _format_tier_tag(tier: int) -> String:

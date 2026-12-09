@@ -4,7 +4,7 @@ class_name GoldenFruit
 var fruit_type = "GoldenFruit"
 
 var is_ripe = false
-var time_left_to_ripen: float = -1.0
+var time_left_to_ripen: float = 15.0
 var is_bounty_target = false
 var active_tween: Tween = null
 
@@ -13,10 +13,7 @@ var active_tween: Tween = null
 
 func _ready():
 	fill_sprite.modulate = fill_color
-	var pg_rules = GameManager.get_upgrade_rules("Patient Gardener")
-	time_left_to_ripen = pg_rules.get_value_at_level(GameManager.patient_gardener_level, 10.0) if pg_rules else 10.0
-	if GameManager.masters_blueprint_unlocked:
-		fill_sprite.modulate = Color("FFC200")
+	
 
 func ripen():
 	# If this fruit is already the bounty target, do nothing.

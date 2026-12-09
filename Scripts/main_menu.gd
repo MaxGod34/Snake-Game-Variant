@@ -18,7 +18,7 @@ func _ready() -> void:
 		avatar_rect.texture = preload("res://Assets/questionicon.png")
 
 func _on_play_button_pressed() -> void:
-	SceneTransition.transition_to("res://Scenes/Menus/selection_screen.tscn")
+	SceneTransition.transition_to("res://Scenes/main.tscn")
 
 
 func _on_options_button_pressed() -> void:

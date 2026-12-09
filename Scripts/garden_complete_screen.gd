@@ -16,7 +16,7 @@ func _ready() -> void:
 	total_juice_label.visible = false
 	continue_button.visible = false
 
-func display_results(garden_name: String, bonus_list: Array, juice_this_garden: int, is_final_garden: bool, is_final_win: bool):
+func display_results(bonus_list: Array, juice_this_garden: int, is_final_garden: bool, is_final_win: bool):
 	stats_label.visible = false
 	bonus_list_container.visible = false
 	total_juice_label.visible = false
@@ -30,12 +30,9 @@ func display_results(garden_name: String, bonus_list: Array, juice_this_garden: 
 		title_label.text = "Final Garden Complete!"
 		continue_button.text = "Finish"
 	else:
-		title_label.text = "Garden Complete!"
+		title_label.text = "Garden %d Complete!" % GameManager.current_garden
 		continue_button.text = "+ %s L" % juice_this_garden
 
-	# Animate "You cleared <garden>!" in smoothly before the bonus cascade
-	stats_label.text = "You cleared %s!" % garden_name
-	await _pop_control(stats_label, 0.35, Tween.TRANS_BACK)
 	await get_tree().create_timer(0.75).timeout
 
 	# Clear old bonus labels safely before adding new ones

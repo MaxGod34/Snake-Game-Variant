@@ -5,13 +5,11 @@ const FONT_VHS: Font = preload("res://Assets/Fonts/easvhs.ttf")
 const TIER_COLORS: Dictionary = {
 	PulpBundleData.Tier.COMMON: Color("#b0b0b0"),
 	PulpBundleData.Tier.RARE: Color("#4da6ff"),
-	PulpBundleData.Tier.LEGENDARY: Color("#ffd700"),
-	PulpBundleData.Tier.CURSE: Color("#ff4d4d"),
 }
 const TIER_SHORT: Dictionary = {
 	PulpBundleData.Tier.COMMON: "C",
 	PulpBundleData.Tier.RARE: "R",
-	PulpBundleData.Tier.LEGENDARY: "L",
+
 }
 
 var main_game: Node2D

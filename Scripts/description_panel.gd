@@ -13,8 +13,6 @@ extends Control
 const PULP_TIER_META: Dictionary = {
 	PulpBundleData.Tier.COMMON: {"name": "Common", "hex": "#d9d9d9"},
 	PulpBundleData.Tier.RARE: {"name": "Rare", "hex": "#4da6ff"},
-	PulpBundleData.Tier.LEGENDARY: {"name": "Legendary", "hex": "#ffd700"},
-	PulpBundleData.Tier.CURSE: {"name": "Curse", "hex": "#ff4d4d"},
 }
 ##==================================================================================================
 func _ready():
