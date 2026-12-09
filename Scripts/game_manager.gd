@@ -10,7 +10,16 @@ const CAMPAIGN_LENGTH: int = 12
 const MIN_DIFFICULTY_TIER: int = -3
 const MAX_DIFFICULTY_TIER: int = 7
 const PREMIUM_MAX_LEVEL: int = 7
+# --- NAKED BASELINE CONSTANTS ---
+const BASE_GRID_W: int = 24
+const BASE_GRID_H: int = 18
 const BASE_FRUIT_REWARD: int = 5
+const BASE_MAX_FRUITS: int = 1
+const BASE_MAX_COMBO: int = 4
+const BASE_TICK_SPEED: float = 0.20
+const BASE_COMBO_WINDOW: float = 4.5
+const BASE_INTEREST_CAP: int = 5
+const BASE_BETS_PER_VISIT: int = 3
 
 const CORE_SCALARS: Array[String] = [
 	"Elephant Sized Portions",
@@ -24,6 +33,83 @@ const PREMIUM_SCALARS: Array[String] = [
 	"Edge Lord",
 	"Mulligan Munchie",
 ]
+
+const VOUCHERS: Dictionary = {
+	"fruit_basket": {
+		"name": "Fruit Basket", "cost": 8, "requires": "",
+		"desc": "2x Max Fruits on screen."
+	},
+	"multiball": {
+		"name": "Multiball", "cost": 12, "requires": "fruit_basket",
+		"desc": "2x Max Fruits again (4x total)."
+	},
+	"edge_lord": {
+		"name": "Edge Lord", "cost": 8, "requires": "",
+		"desc": "Expand arena to 28x21 (+4W, +3H)."
+	},
+	"open_range": {
+		"name": "Open Range", "cost": 12, "requires": "edge_lord",
+		"desc": "Expand arena to 32x24 (+4W, +3H)."
+	},
+	"ghost_tail": {
+		"name": "Ghost Tail", "cost": 8, "requires": "",
+		"desc": "Back 6 tail segments are non-lethal."
+	},
+	"phantom_body": {
+		"name": "Phantom Body", "cost": 12, "requires": "ghost_tail",
+		"desc": "Back 14 tail segments are non-lethal."
+	},
+	"eye_beholder": {
+		"name": "Eye of the Beholder", "cost": 8, "requires": "",
+		"desc": "+2 L on every Golden Fruit."
+	},
+	"midas_touch": {
+		"name": "Midas Touch", "cost": 12, "requires": "eye_beholder",
+		"desc": "+6% Golden Fruit chance & 2x Gold Litres."
+	},
+	"clover": {
+		"name": "Four Leaf Clover", "cost": 8, "requires": "",
+		"desc": "+8% Snake Eyes Heads odds."
+	},
+	"loaded_dice": {
+		"name": "Loaded Dice", "cost": 12, "requires": "clover",
+		"desc": "Snake Eyes wins pay +50% & +1 Free Refresh."
+	},
+	"clearance": {
+		"name": "Clearance Rack", "cost": 8, "requires": "",
+		"desc": "-1 L off all Stand cards (min 1 L)."
+	},
+	"wholesale": {
+		"name": "Wholesale", "cost": 12, "requires": "clearance",
+		"desc": "-2 L total off Stand cards & half-price Refreshes."
+	},
+	"seed_money": {
+		"name": "Seed Money", "cost": 8, "requires": "",
+		"desc": "+3 L Bankroll Interest cap."
+	},
+	"money_tree": {
+		"name": "Money Tree", "cost": 12, "requires": "seed_money",
+		"desc": "+5 L Bankroll Interest cap."
+	},
+}
+
+
+const DEBUFFS: Dictionary = {
+	"overclock":  {"name": "Overclock",  "desc": "+25% snake movement speed."},
+	"rockslide":  {"name": "Rockslide",  "desc": "2x total rocks on the board."},
+	"short_fuse": {"name": "Short Fuse", "desc": "-1.0s Combo window (min 1.5s)."},
+	"goal_tax":   {"name": "Goal Tax",   "desc": "+40% to all future score goals."},
+	"dry_spell":  {"name": "Dry Spell",  "desc": "-2 L Interest cap & +1 L Refresh cost."},
+	"cold_table": {"name": "Cold Table", "desc": "-1 Snake Eyes bet per Pit Stop."},
+}
+
+var owned_vouchers: Dictionary = {} # voucher_id -> true
+var active_voucher_id: String = ""
+var last_voucher_cycle: int = -1
+
+var debuff_stacks: Dictionary = {}  # debuff_id -> int
+var full_deck_freeplay: bool = false
+
 
 # --- Stand State Machine ---
 var stand_pool: PulpStandPool = PulpStandPool.new()
@@ -367,7 +453,7 @@ const SET_AWAKENING_INFO: Dictionary = {
 	},
 	PulpBundleData.BundleBranch.SNIPER: {
 		"required": 3, "title": "SNIPER AWAKENED",
-		"desc": "Bounty targets spawn Golden, keep Combo, and refund 1 Bounty if caught in <3s."
+		"desc": "Bounty targets spawn Golden (+4 L) and refund +1 Bounty charge if caught in <3s."
 	},
 	PulpBundleData.BundleBranch.QUARRY: {
 		"required": 3, "title": "QUARRY AWAKENED",
@@ -452,7 +538,7 @@ var turbocharged_unlocked: bool = false
 var natural_talent_unlocked: bool = false
 var fruit_per_bet_placed_unlocked: bool = false
 var rock_out_payout_unlocked: bool = false
-
+var deadeye_unlocked: bool = false
 ##________________----------------------------------------------________________
 ##________________----------------------------------------------________________
 ##________________*********************************************________________
@@ -996,6 +1082,8 @@ func start_new_game_s_plus():
 func start_game(is_prestige_run: bool = false):
 	if not is_prestige_run:
 		_reset_career_variables()
+		reset_zero_to_hero_state()
+
 	_reset_garden_variables()
 	var diff_data = difficulty_data.get(chosen_difficulty)
 	var class_data_chosen = class_data.get(chosen_class)
@@ -1050,6 +1138,7 @@ func start_game(is_prestige_run: bool = false):
 	
 	new_game_s_plus_active = is_prestige_run
 	reset_for_new_garden()
+
 	SceneTransition.transition_to("res://Scenes/main.tscn", "spiral")
 	get_tree().paused = false
 
@@ -1297,6 +1386,7 @@ func reset_pulp_stand_run_state() -> void:
 	last_stand_gps_unlocked = false
 	stone_blood_unlocked = false
 	perma_ghost_tail_unlocked = false
+	deadeye_unlocked = false
 	
 	bets_placed_this_run = 0
 	bounties_collected_this_run = 0
@@ -1609,6 +1699,7 @@ func apply_bundle_modifiers(bundle: PulpBundleData) -> void:
 	if bundle.grants_fruit_per_bet_placed: fruit_per_bet_placed_unlocked = true
 	if bundle.grants_rock_out_payout: rock_out_payout_unlocked = true
 	if bundle.grants_burrow_phase_scaler: burrow_phase_scaler_unlocked = true
+	if bundle.grants_deadeye: deadeye_unlocked = true
 
 
 func get_highest_claimed_stage_for_branch(branch: int) -> int:
@@ -1782,15 +1873,7 @@ func get_golden_fruit_chance(rock_count: int = 0) -> float:
 		total_chance *= 2.0
 	return clampf(total_chance, 0.0, 1.0)
 
-func get_garden_stipend(_garden_id: int = 1) -> int:
-	if no_stipend:
-		return 0
-	var stipend: int = 12 + bundle_stipend_bonus
-	if doubles_stipend_unlocked:
-		stipend *= 2
-	if is_tier_active(4):
-		stipend = floori(stipend * 0.5)
-	return stipend
+
 
 func get_all_growth_multiplier(active_fruits: int = 0, tiles_per_sec: float = 0.0) -> float:
 	# Bucket 1: Additive % ALL
@@ -2141,3 +2224,176 @@ func get_bundle_impact_preview(bundle: PulpBundleData) -> String:
 		parts.append("Stand Picks: %d -> %d / stop" % [get_claims_per_visit(), get_claims_per_visit() + bundle.extra_claims_per_visit])
 
 	return "  |  ".join(parts)
+
+
+
+func reset_zero_to_hero_state() -> void:
+	fruit_reward = BASE_FRUIT_REWARD
+	max_fruits_on_screen = BASE_MAX_FRUITS
+	extra_lives = 0
+	juice = 0
+	current_garden = 1
+	owned_vouchers.clear()
+	active_voucher_id = ""
+	last_voucher_cycle = -1
+	full_deck_freeplay = false
+	debuff_stacks = {
+		"overclock": 0, "rockslide": 0, "short_fuse": 0,
+		"goal_tax": 0, "dry_spell": 0, "cold_table": 0,
+	}
+	roll_voucher_for_cycle(0)
+
+
+# --- PROCEDURAL ENDLESS SCALING ---
+func get_garden_goal(garden_num: int) -> int:
+	var raw: float = 25.0 * pow(1.55, garden_num - 1) * pow(1.40, debuff_stacks.get("goal_tax", 0))
+	if raw < 100.0:
+		return int(round(raw / 5.0) * 5.0)
+	elif raw < 1000.0:
+		return int(round(raw / 25.0) * 25.0)
+	elif raw < 10000.0:
+		return int(round(raw / 100.0) * 100.0)
+	elif raw < 100000.0:
+		return int(round(raw / 500.0) * 500.0)
+	return int(round(raw / 5000.0) * 5000.0)
+
+func get_grid_dimensions() -> Vector2i:
+	var w := BASE_GRID_W
+	var h := BASE_GRID_H
+	if has_voucher("edge_lord"):
+		w += 4; h += 3
+	if has_voucher("open_range"):
+		w += 4; h += 3
+	return Vector2i(w, h)
+
+func get_garden_rock_count(garden_num: int) -> int:
+	var dims := get_grid_dimensions()
+	var base_rocks: int = 9 + garden_num # G1 = 10, +1/garden
+	var mult: int = 1 << debuff_stacks.get("rockslide", 0) # 1x, 2x, 4x, 8x
+	var hard_cap: int = floori(float(dims.x * dims.y) * 0.38)
+	return mini(base_rocks * mult, hard_cap)
+
+func get_base_tick_speed() -> float:
+	var stacks: int = debuff_stacks.get("overclock", 0)
+	return maxf(0.06, BASE_TICK_SPEED / pow(1.25, stacks))
+
+func get_combo_window() -> float:
+	var penalty: float = float(debuff_stacks.get("short_fuse", 0)) * 1.0
+	return maxf(1.5, BASE_COMBO_WINDOW + bundle_combo_timer_bonus - penalty)
+
+func get_effective_max_fruits() -> int:
+	var base_f: int = BASE_MAX_FRUITS + bundle_max_fruits_bonus
+	var mult: int = 1
+	if has_voucher("fruit_basket"):
+		mult *= 2
+	if has_voucher("multiball"):
+		mult *= 2
+	return maxi(1, base_f * mult)
+
+func get_ghost_tail_length() -> int:
+	if has_voucher("phantom_body"):
+		return 14
+	if has_voucher("ghost_tail"):
+		return 6
+	return 0
+
+# --- ECONOMY & SHOP HELPERS ---
+func get_garden_stipend(_garden_id: int = 1) -> int:
+	if no_stipend or bundle_stipend_bonus <= 0:
+		return 0
+	return bundle_stipend_bonus * (2 if doubles_stipend_unlocked else 1)
+
+func get_interest_cap() -> int:
+	var cap: int = BASE_INTEREST_CAP
+	if has_voucher("seed_money"):
+		cap += 3
+	if has_voucher("money_tree"):
+		cap += 5
+	cap -= debuff_stacks.get("dry_spell", 0) * 2
+	return maxi(0, cap)
+
+func get_max_bets_per_visit() -> int:
+	return maxi(0, BASE_BETS_PER_VISIT - debuff_stacks.get("cold_table", 0))
+
+func get_snake_eyes_heads_chance() -> float:
+	return 0.50 + (0.08 if has_voucher("clover") else 0.0)
+
+func get_stand_card_cost(tier: int) -> int:
+	var base_cost: int = 4
+	if tier == PulpBundleData.Tier.RARE:
+		base_cost = 8
+	elif tier == PulpBundleData.Tier.LEGENDARY:
+		base_cost = 12
+	var discount: int = 2 if has_voucher("wholesale") else (1 if has_voucher("clearance") else 0)
+	return maxi(1, base_cost - discount)
+
+func get_refresh_cost(refreshes_used_this_visit: int) -> int:
+	var free_rolls: int = 1 + (1 if has_voucher("loaded_dice") else 0)
+	if refreshes_used_this_visit < free_rolls:
+		return 0
+	var paid_step: int = (refreshes_used_this_visit - free_rolls) + 1 # 1, 2, 3, 4...
+	var cost: int = (paid_step * (paid_step + 1)) / 2                 # 1, 3, 6, 10...
+	cost += debuff_stacks.get("dry_spell", 0)
+	if has_voucher("wholesale"):
+		cost = maxi(1, floori(float(cost) * 0.5))
+	return cost
+
+# --- VOUCHER ROTATION & PURCHASE ---
+func has_voucher(id: String) -> bool:
+	return owned_vouchers.get(id, false)
+
+func roll_voucher_for_cycle(cycle: int) -> void:
+	if cycle == last_voucher_cycle and active_voucher_id != "":
+		return
+	last_voucher_cycle = cycle
+	var eligible: Array[String] = []
+	for id in VOUCHERS.keys():
+		if has_voucher(id):
+			continue
+		var req: String = VOUCHERS[id]["requires"]
+		if req != "" and not has_voucher(req):
+			continue
+		eligible.append(id)
+	if eligible.is_empty():
+		active_voucher_id = ""
+		return
+	eligible.shuffle()
+	active_voucher_id = eligible[0]
+
+func buy_active_voucher() -> bool:
+	if active_voucher_id == "" or has_voucher(active_voucher_id):
+		return false
+	var cost: int = VOUCHERS[active_voucher_id]["cost"]
+	if juice < cost:
+		return false
+	juice -= cost
+	owned_vouchers[active_voucher_id] = true
+	return true
+
+# --- 5-GARDEN DEBUFF DRAFT (ANTI-CHEESE FLOOR FILTER) ---
+func roll_debuff_choices(count: int = 3) -> Array[String]:
+	var eligible: Array[String] = []
+	for id in DEBUFFS.keys():
+		match id:
+			"overclock":
+				if get_base_tick_speed() > 0.061:
+					eligible.append(id)
+			"rockslide":
+				if debuff_stacks.get("rockslide", 0) < 3:
+					eligible.append(id)
+			"short_fuse":
+				if (BASE_COMBO_WINDOW - float(debuff_stacks.get("short_fuse", 0))) > 1.51:
+					eligible.append(id)
+			"dry_spell":
+				if get_interest_cap() > 0:
+					eligible.append(id)
+			"cold_table":
+				if get_max_bets_per_visit() > 0:
+					eligible.append(id)
+			_:
+				eligible.append(id)
+	eligible.shuffle()
+	return eligible.slice(0, mini(count, eligible.size()))
+
+func apply_debuff(id: String) -> void:
+	debuff_stacks[id] = debuff_stacks.get(id, 0) + 1

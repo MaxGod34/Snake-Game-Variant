@@ -700,7 +700,10 @@ func destroy_obstacle(obstacle_node, from_eat: bool = false):
 		GameManager.geode_rocks_eaten_this_run += quarry_blast_count
 		push_scaling_feed("QUARRY x%d  +%.2fx ALL" % [quarry_blast_count, quarry_blast_count * 0.20], Color.ORANGE)
 
-func update_grid_dimensions():
+func update_grid_dimensions() -> void:
+	var dims: Vector2i = GameManager.get_grid_dimensions()
+	grid_width = dims.x
+	grid_height = dims.y
 	if GameManager.shatter_reality_unlocked:
 		# If shattered, the world is a fixed super-grid.
 		grid_width = 80
@@ -708,12 +711,7 @@ func update_grid_dimensions():
 	elif GameManager.edge_lord_level == 0 and GameManager.is_tier_active(7):
 		grid_width = 8
 		grid_height = 6
-	else:
-		# Otherwise, the size is determined by the Edge Lord upgrade level.
-		var edge_lord = GameManager.get_upgrade_rules("Edge Lord") as GridSizeUpgradeData
-		var current_size = edge_lord.get_grid_size(GameManager.get_upgrade_level_from_key("Edge Lord"))
-		grid_width = current_size.x
-		grid_height = current_size.y
+
 
 func rebuild_world_layout():
 	# The order of these calls is CRITICAL.
@@ -1320,7 +1318,7 @@ func calculate_fruit_rewards(fruit, is_lasso_grab: bool = false) -> Dictionary:
 	var active_fruit_count := get_tree().get_nodes_in_group("fruits").size()
 	var tiles_per_sec := 1.0 / maxf(0.05, head.move_timer.wait_time)
 	var growth_mult_base := GameManager.get_all_growth_multiplier(active_fruit_count, tiles_per_sec)
-
+	var test = growth_mult_base
 	if GameManager.shatter_reality_unlocked and visited_quadrants_this_garden.size() > 1:
 		growth_mult_base *= 1.0 + (0.5 * (visited_quadrants_this_garden.size() - 1))
 	if GameManager.is_zenith_active or $ComboTimer.paused:
@@ -1329,43 +1327,52 @@ func calculate_fruit_rewards(fruit, is_lasso_grab: bool = false) -> Dictionary:
 		growth_mult_base *= 2.0
 	if midas_buff_time_left > 0.0:
 		growth_mult_base *= 3.0
-
-	var growth_multiplier: float = growth_mult_base
+	
+	var is_golden: bool = fruit is GoldenFruit
 	var is_ripe: bool = fruit.has_method("ripen") and fruit.is_ripe
 	var ripe_mult: float = 1.0
-	var juice_total: float = 0.0
 
-	if GameManager.juice_chance_on_eat > 0.0 and randf() < GameManager.juice_chance_on_eat:
-		juice_total += 1.0
+	var base_red_juice: int = 0 if is_golden else 1
+	var bonus_juice: float = 0.0
 
 	if is_ripe:
 		var hodl_awakened := GameManager.is_set_awakened(PulpBundleData.BundleBranch.HODL)
 		ripe_mult = 4.0 if hodl_awakened else 2.5
-		growth_multiplier *= ripe_mult
-		juice_total += 3.0 if hodl_awakened else 1.0
+		growth_mult_base *= ripe_mult
+		bonus_juice += 3.0 if hodl_awakened else 1.0
+		print("testing growth_mult_base %s" % test)
 
-	if fruit is GoldenFruit:
-		var golden_juice := (4.0 + float(GameManager.eye_beholder_level)) * GameManager.bundle_golden_reward_mult
+	if is_golden:
+		var gold_base: float = 4.0 + (2.0 if GameManager.has_voucher("eye_beholder") else 0.0)
+		var gold_mult: float = GameManager.bundle_golden_reward_mult * (2.0 if GameManager.has_voucher("midas_touch") else 1.0)
+		var golden_juice: float = gold_base * gold_mult
 		if is_ripe:
 			golden_juice *= ripe_mult
-		juice_total += golden_juice
+		if is_lasso_grab:
+			golden_juice *= 3.0 if GameManager.is_set_awakened(PulpBundleData.BundleBranch.WRANGLER) else (2.0 if GameManager.double_lasso_unlocked else 1.0)
+		bonus_juice += golden_juice
 
+	# (Keep your existing close_shave / lasso growth_multiplier logic)
+	rewards.juice_reward = base_red_juice + roundi(bonus_juice)
+	var growth_multiplier = 1.0
 	if is_lasso_grab:
 		if GameManager.is_set_awakened(PulpBundleData.BundleBranch.WRANGLER):
 			growth_multiplier *= 3.0
-			juice_total *= 3.0
+			bonus_juice *= 3.0
 		elif GameManager.double_lasso_unlocked:
 			growth_multiplier *= 2.0
-			juice_total *= 2.0
+			bonus_juice *= 2.0
 
 	if GameManager.close_shave_unlocked and is_adjacent_to_wall_or_rock(fruit.global_position):
 		var dd_awakened := GameManager.is_set_awakened(PulpBundleData.BundleBranch.DAREDEVIL)
 		growth_multiplier *= 4.0 if dd_awakened else 2.0
-		juice_total += 2.0 if dd_awakened else 1.0
+		bonus_juice += 2.0 if dd_awakened else 1.0
 
 	if fruit.is_bounty_target:
-		rewards.juice_reward = roundi(juice_total)
-		rewards.segments_to_add = roundi(get_effective_max_fruits() * get_effective_fruit_reward() * growth_multiplier * max(1, GameManager.current_combo))
+		$ComboTimer.paused = false
+		var deadeye_mult: float = 3.0 if GameManager.deadeye_unlocked else 1.0
+		rewards.juice_reward = roundi(bonus_juice)
+		rewards.segments_to_add = roundi(get_effective_max_fruits() * get_effective_fruit_reward() * growth_multiplier * deadeye_mult * max(1, GameManager.current_combo))
 		rewards.was_bounty_target = true
 		GameManager.is_bounty_active = false
 		if GameManager.is_set_awakened(PulpBundleData.BundleBranch.SNIPER):
@@ -1378,12 +1385,14 @@ func calculate_fruit_rewards(fruit, is_lasso_grab: bool = false) -> Dictionary:
 
 	if GameManager.is_bounty_active:
 		GameManager.is_bounty_active = false
+		$ComboTimer.paused = false
 		for f in get_tree().get_nodes_in_group("fruits"):
 			if f.is_bounty_target:
 				f.reset_from_bounty()
 				break
+		
 
-	rewards.juice_reward = roundi(juice_total)
+	rewards.juice_reward = roundi(bonus_juice)
 	rewards.segments_to_add = roundi(get_effective_fruit_reward() * growth_multiplier * max(1, GameManager.current_combo))
 	return rewards
 
@@ -1989,6 +1998,9 @@ func activate_zenith():
 	update_hud()
 
 
+
+
+
 func activate_banana_bounty():
 	var all_fruits = get_tree().get_nodes_in_group("fruits")
 	if all_fruits.is_empty(): return
@@ -2016,6 +2028,10 @@ func activate_banana_bounty():
 	
 	target_fruit.is_bounty_target = true
 	target_fruit.set_meta("bounty_marked_time", GameManager.run_time)
+	
+	if GameManager.deadeye_unlocked and not $ComboTimer.is_stopped():
+		$ComboTimer.paused = true
+		push_scaling_feed("DEADEYE  TIMER PAUSED", Color.GOLD)
 	
 	# Before creating a new tween, kill any old one (like a ripen tween).
 	if is_instance_valid(target_fruit.active_tween):

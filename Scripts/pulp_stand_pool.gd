@@ -237,3 +237,41 @@ func get_bundles_for_branch(branch: int) -> Array[PulpBundleData]:
 			if b.branch == branch:
 				result.append(b)
 	return result
+
+
+func roll_crl_shelf(owned_bundle_ids: Dictionary, freeplay_overflow: Array[PulpBundleData] = []) -> Array[PulpBundleData]:
+	var buckets := {
+		PulpBundleData.Tier.COMMON: [],
+		PulpBundleData.Tier.RARE: [],
+		PulpBundleData.Tier.LEGENDARY: [],
+	}
+
+	var remaining_total = owned_bundle_ids
+
+	# All 35 core Set cards collected -> flip into Freeplay Overflow
+	if remaining_total == 0:
+		GameManager.full_deck_freeplay = true
+		var overflow := freeplay_overflow.duplicate()
+		overflow.shuffle()
+		return overflow.slice(0, mini(3, overflow.size()))
+
+	var shelf: Array[PulpBundleData] = []
+	var tiers := [PulpBundleData.Tier.COMMON, PulpBundleData.Tier.RARE, PulpBundleData.Tier.LEGENDARY]
+	for t in tiers:
+		var pool: Array = buckets[t]
+		if not pool.is_empty():
+			pool.shuffle()
+			shelf.append(pool[0])
+		else:
+			# Tier exhausted: backfill from any other unowned tier not yet on shelf
+			var fallback: Array[PulpBundleData] = []
+			for other_t in tiers:
+				for b in buckets[other_t]:
+					if not shelf.has(b):
+						fallback.append(b)
+			if not fallback.is_empty():
+				fallback.shuffle()
+				shelf.append(fallback[0])
+			else:
+				shelf.append(null) # Keep 3 fixed UI slots aligned
+	return shelf

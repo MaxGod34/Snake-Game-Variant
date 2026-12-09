@@ -41,9 +41,9 @@ func _run() -> void:
 		{"id": "banana_bounty", "name": "Banana Bounty", "tier": R, "branch": B.SNIPER,
 		 "desc": "+2 Banana Bounty charges. Each Bounty hit adds +0.35x ALL growth.",
 		 "upgrade_deltas": {"Banana Bounty": 2}, "x_all_per_bounty": 0.35},
-		{"id": "shatter_reality", "name": "Shatter Reality", "tier": L, "branch": B.SNIPER,
-		 "desc": "Unlock 4 quadrants. Each new quadrant visited adds +0.5x for the garden.",
-		 "unlocks": ["Shatter Reality"]},
+		{"id": "deadeye", "name": "Deadeye", "tier": L, "branch": B.SNIPER,
+		 "desc": "+2 Banana Bounty charges. Bounties pay x3 growth and pause the Combo timer while active.",
+		 "upgrade_deltas": {"Banana Bounty": 2}, "grants_deadeye": true},
 
 		# 4. QUARRY (Miner)
 		{"id": "pop_rocks", "name": "Pop Rocks", "tier": C, "branch": B.QUARRY,
@@ -146,7 +146,7 @@ func _run() -> void:
 		 "desc": "+1 Snake Clicker. Double Passive GPS on 0 Extra Lives.",
 		 "upgrade_deltas": {"Snake Clicker": 1}, "grants_last_stand_gps": true},
 
-		# ================= 4 FREEPLAY OVERFLOW CARDS (only roll if tier empties) =================
+		# ================= 5 FREEPLAY OVERFLOW CARDS (only roll if tier empties) =================
 		{"id": "overflow_mercy", "name": "Mercy", "tier": C, "branch": B.NONE, "overflow": true,
 		 "desc": "Next roll is FREE; +1 to all 4 Scalars.",
 		 "grants_free_next_roll": true, "special_effect": PulpBundleData.SpecialEffect.ADD_ALL_CORE_SCALARS, "all_scalars_delta": 1},
@@ -159,6 +159,9 @@ func _run() -> void:
 		{"id": "overflow_overclock", "name": "Overclock", "tier": L, "branch": B.NONE, "overflow": true,
 		 "desc": "+50% ALL growth.",
 		 "percent_all_growth_bonus": 0.50},
+		{"id": "overflow_shatter_reality", "name": "Shatter Reality", "tier": L, "branch": B.NONE, "overflow": true,
+		 "desc": "Unlock 4 quadrants. Each new quadrant visited adds +0.5x for the garden.",
+		 "unlocks": ["Shatter Reality"]},
 	]
 
 	var tier_folders := {C: "Common", R: "Rare", L: "Legendary"}

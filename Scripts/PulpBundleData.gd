@@ -155,3 +155,4 @@ enum BundleBranch {
 @export var grants_natural_talent: bool = false          ## Winning a bet upgrades a random Core scalar
 @export var grants_fruit_per_bet_placed: bool = false    ## Opportunity: every bet placed adds +1 max fruit
 @export var grants_rock_out_payout: bool = false         ## Rock Out: +1 L per planned rock cleared
+@export var grants_deadeye: bool = false                 ## Sniper Legendary: +2 Bounty, x3 Bounty growth, pauses Combo timer while active

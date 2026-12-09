@@ -115,8 +115,6 @@ color = Color(0.639216, 0.835294, 1, 0.686275)
 [node name="Main" type="Node2D" unique_id=1313138391]
 process_mode = 3
 script = ExtResource("1_jjgbg")
-initial_snake_length = null
-tile_size = null
 
 [node name="TrailContainer" type="Node2D" parent="." unique_id=1973846561]
 z_index = -5
