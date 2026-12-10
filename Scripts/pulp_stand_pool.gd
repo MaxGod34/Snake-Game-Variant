@@ -98,7 +98,9 @@ func roll_drive_thru_shelf(run_state: Object) -> Array[PulpBundleData]:
 
 ## Temporary shim so current UpgradeMenu roulette still boots before you swap to the 3-card shelf
 func roll_bundle(run_state: Object, exclude_id: StringName = &"") -> PulpBundleData:
-	var exclude: Array[StringName] = [exclude_id] if exclude_id != &"" else []
+	var exclude: Array[StringName] = []
+	if exclude_id != &"":
+		exclude.append(exclude_id)
 	var tier := PulpBundleData.Tier.RARE if randf() < 0.30 else PulpBundleData.Tier.COMMON
 	var pool := _get_eligible_for_tier(tier, run_state, exclude)
 	if pool.is_empty():
@@ -120,7 +122,9 @@ func get_missing_set_pieces(run_state: Object, max_count: int = 3) -> Array[Pulp
 			if run_state.get_owned_piece_count_for_set(b.set_id) > 0:
 				candidates.append(b)
 	candidates.shuffle()
-	return candidates.slice(0, mini(max_count, candidates.size()))
+	if candidates.size() > max_count:
+		candidates.resize(max_count)
+	return candidates
 
 func get_bundles_for_set(set_id: int) -> Array[PulpBundleData]:
 	var result: Array[PulpBundleData] = []

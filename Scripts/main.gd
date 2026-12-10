@@ -1,20 +1,21 @@
 extends Node2D
-
+# Init properties
 @export var initial_snake_length: int = 1
 @export var tile_size: int = 32
-# Grid properties, including offset due to centering
 var tile_offset: Vector2
 var grid_width: int
 var grid_height: int
 
 
-var displayed_score: float = 1.0
+#-------SIGNALS--------#
+signal game_is_over(score)
+
+# --- Scaling Feed/Draw Overflow ---
 @onready var scaling_feed: VBoxContainer = $UI/ScalingPanel/ScalingFeed
 const MAX_FEED_LINES: int = 4
 const FEED_FONT: Font = preload("res://Assets/Fonts/easvhs.ttf")
-
-var virtual_bonus_length: int = 0
 const MAX_PHYSICAL_SEGMENTS: int = 1500
+var _feed_panel_tween: Tween = null
 # ---Game State Flags---
 var is_game_over: bool = false
 var garden_complete_is_pending: bool = false
@@ -26,7 +27,8 @@ var snake_body_segments: Array[Node2D] = []
 var trail_pieces: Array = []
 var growth_history: Array = []
 var growth_progress: float = 0.0
-
+var virtual_bonus_length: int = 0
+var displayed_score: float = 1.0
 # ---Fruit and Obstacle Spawn
 var spawned_obstacles: Array = []
 var next_fruit_position: Vector2
@@ -36,18 +38,20 @@ var time_since_last_fruit: float = 0.0
 var fruit_eaten_in_first_minute: bool = false
 var spawned_rock_this_frame: bool = false
 # ---UI References---
+var hud_refresh_timer: float = 0.0
 @onready var banner_hud = $UI/BannerHUD
 @onready var ability_hotbar = banner_hud.get_node("HBox/VBox/AbilityHotbar")
 @onready var information_panel = banner_hud.get_node("HBox/VBox/InformationPanel")
 @onready var last_fruit_label = information_panel.get_node("HBoxMAIN/VBoxMain/TopRow/ComboLabel")
 @onready var gps_line = information_panel.get_node("HBoxMAIN/VBoxMain/BottomRow/GPSTracker")
-
+# Non-HUD
+@onready var drive_thru_overlay = $UI/DriveThruOverlay
+@onready var back_counter_overlay = $UI/BackCounterOverlay
 @onready var credits_canvas = $UI/CreditsCanvas
 @onready var end_of_run_screen = $UI/EndOfRunScreen
-var hud_refresh_timer: float = 0.0
 
 
-# ---Preload Scenes
+# --- Preload Scenes ---
 var head_scene = preload("res://Scenes/Snake/snake_head.tscn")
 var body_scene = preload("res://Scenes/Snake/snake_body.tscn")
 var fruit_scene = preload("res://Scenes/Fruits/fruit.tscn")
@@ -58,23 +62,56 @@ var ability_slot_scene = preload("res://Scenes/UI/ability_slot.tscn")
 var ghost_fruit_scene = preload("res://Scenes/Fruits/ghost_fruit.tscn")
 # ---Shaders---
 var trippy_grid_shader = preload("res://Shaders/trippy_grid.gdshader")
-
+# --- Custom BGs ---
+@onready var lighthouse_pivot = $LighthousePivot
 # ---Timers and Effects---
 @onready var combo_timer = $ComboTimer
 # ---Camera and Visuals---
 @onready var boundary_indicator = $BoundaryIndicator
 @onready var background_rect = $"Background-Color-Rect" 
 @onready var dividing_wall_tilemap = $DividingWallTileMap
+
 @onready var camera = $Camera2D
 var current_camera_quadrant: int = 0
-@onready var lighthouse_pivot = $LighthousePivot
+## box: PLAYING, SEVERING, EXIT_SELECT
+## 
+## DRIVE_THRU: _IN/SHOP/OUT
+## 
+## BACK_COUNTER: _IN/SHOP/OUT
+## 
+## STRAW_BLAST
+enum RoomPhase {
+	
+	PLAYING, SEVERING, EXIT_SELECT,
+	DRIVE_THRU_IN, DRIVE_THRU_SHOP, DRIVE_THRU_OUT,
+	BACK_COUNTER_IN, BACK_COUNTER_SHOP, BACK_COUNTER_OUT,
+	STRAW_BLAST,
+}
+var room_phase: RoomPhase = RoomPhase.PLAYING
 
+const CRUISE_TICK_SPEED: float = 0.15
+const BACKROOM_TICK_SPEED: float = 0.19
+const STRAW_BLAST_TICK_SPEED: float = 0.055
+const HALLWAY_STOP_OFFSET: int = 4
+const HALLWAY_EXIT_OFFSET: int = 9
+
+var _transition_visuals: Node2D = null
+var _toll_bar_rect: ColorRect = null
+var _back_bar_rect: ColorRect = null
+var _straw_fruits: Dictionary = {} # Vector2i grid_pos -> Node2D
+var _straw_exit_y: int = -9
+
+@export var hud_bottom_margin: float = 110.0   # Adjust to match BannerHUD height in pixels
+@export var arena_padding: float = 96.0    # Breathing room around the walls for exit doors
+@export var min_camera_zoom: float = 0.4
+@export var max_camera_zoom: float = 1.45
+
+# --- Misc Trackers/Flags ---
 var multiball_clones_this_garden: int = 0
 var garden_elapsed_time: float = 0.0
 var burrowed_this_garden: bool = false
 var fold_space_bites_this_garden: int = 0
 var severed_segments_this_garden: int = 0
-
 var rocks_erased_this_garden: int = 0
 var wrangler_lasso_counter: int = 0
 var vacuum_pulse_timer: float = 0.0
@@ -85,28 +122,6 @@ var jukes_this_garden: int = 0
 var _clear_beat_active: bool = false
 
 
-
-
-enum RoomPhase { PLAYING, SEVERING, EXIT_SELECT, DRIVE_THRU_IN, DRIVE_THRU_SHOP, DRIVE_THRU_OUT }
-var room_phase: RoomPhase = RoomPhase.PLAYING
-
-const CRUISE_TICK_SPEED: float = 0.15
-const HALLWAY_STOP_OFFSET: int = 4   # Toll bar X = grid_width + 4
-const HALLWAY_EXIT_OFFSET: int = 9   # Next garden X = grid_width + 9
-
-var _transition_visuals: Node2D = null
-var _toll_bar_rect: ColorRect = null
-
-@export var hud_bottom_margin: float = 110.0   # Adjust to match BannerHUD height in pixels
-@export var arena_padding: float = 96.0    # Breathing room around the walls for exit doors
-@export var min_camera_zoom: float = 0.4
-@export var max_camera_zoom: float = 1.45
-
-
-
-
-#-------SIGNALS--------#
-signal game_is_over(score)
 
 func _ready():
 	 # ---Initialize World and Systems---
@@ -164,6 +179,13 @@ func _ready():
 	information_panel.get_node("HBoxMAIN/VBoxMain/TopRow/VBoxContainer/ButtonHbox/InformationButton").pressed.connect(func(): $UI/RunInfoOverlay.open_overlay(self))
 	information_panel.score_label.modulate = Color.WHITE
 	information_panel.score_label.scale = Vector2.ONE
+	
+	scaling_feed.alignment = BoxContainer.ALIGNMENT_END
+	scaling_feed.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	if is_instance_valid($UI/ScalingPanel):
+		$UI/ScalingPanel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		$UI/ScalingPanel.visible = false
+		$UI/ScalingPanel.modulate.a = 0.0
 		# ---GAME OVER SCREEN---
 	end_of_run_screen.restart_pressed.connect(_on_restart_pressed)
 	end_of_run_screen.quit_pressed.connect(_on_quit_to_menu_pressed)
@@ -173,7 +195,8 @@ func _ready():
 	SceneTransition.transition_finished.connect(_on_transition_finished)
 	# ---FINAL UI INITIALIZATION---
 	$UI/UpgradeMenu.initialize(self)
-
+	drive_thru_overlay.drive_thru_closed.connect(_on_drive_thru_closed)
+	back_counter_overlay.back_counter_closed.connect(_on_back_counter_closed)
 	# ---OBSTACLE SETUP---
 	setup_initial_obstacles()
 	# ---SPAWN INITIAL FRUITS---
@@ -1493,33 +1516,60 @@ func push_scaling_feed(text: String, tint: Color = Color.GOLD) -> void:
 		scaling_feed.remove_child(oldest)
 		oldest.queue_free()
 
-	# Wrapper Control lets us smoothly slide the Label vertically inside a VBoxContainer
-	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(280, 26)
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Pop the dimmed panel in cleanly
+	if is_instance_valid($UI/ScalingPanel):
+		if is_instance_valid(_feed_panel_tween):
+			_feed_panel_tween.kill()
+		$UI/ScalingPanel.visible = true
+		_feed_panel_tween = create_tween()
+		_feed_panel_tween.tween_property($UI/ScalingPanel, "modulate:a", 1.0, 0.12)
 
 	var lbl := Label.new()
 	lbl.text = text
-	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.add_theme_font_override("font", FEED_FONT)
 	lbl.add_theme_font_size_override("font_size", 20)
 	lbl.add_theme_color_override("font_color", tint)
 	lbl.add_theme_color_override("font_outline_color", Color.BLACK)
-	lbl.add_theme_constant_override("outline_size", 8)
+	lbl.add_theme_constant_override("outline_size", 4)
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var line_h: float = maxf(26.0, ceili(lbl.get_minimum_size().y) + 4.0)
+
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(384.0, line_h)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	# PRESET_FULL_RECT fills holder automatically with zero manual .size warning
+	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	holder.add_child(lbl)
 	scaling_feed.add_child(holder)
 
-	lbl.position.y = 10.0
+	lbl.position.y = 8.0
 	lbl.modulate.a = 0.0
-	var tween := create_tween()
+	var tween := holder.create_tween()
+	const WAIT_TIME: float = 3.5	## Adjust or consider adding more lines
+	
 	tween.tween_property(lbl, "position:y", 0.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(lbl, "modulate:a", 1.0, 0.12)
-	tween.tween_property(lbl, "position:y", -8.0, 0.35).set_delay(1.8).set_trans(Tween.TRANS_SINE)
-	tween.parallel().tween_property(lbl, "modulate:a", 0.0, 0.35).set_delay(1.8)
-	tween.tween_callback(holder.queue_free)
+	tween.tween_property(lbl, "position:y", -8.0, 0.35).set_delay(WAIT_TIME).set_trans(Tween.TRANS_SINE)
+	tween.parallel().tween_property(lbl, "modulate:a", 0.0, 0.35).set_delay(WAIT_TIME)
+	tween.tween_callback(_on_feed_line_finished.bind(holder))
+
+
+func _on_feed_line_finished(holder: Control) -> void:
+	if is_instance_valid(holder):
+		if holder.get_parent() == scaling_feed:
+			scaling_feed.remove_child(holder)
+		holder.queue_free()
+
+	if scaling_feed.get_child_count() == 0 and is_instance_valid($UI/ScalingPanel):
+		if is_instance_valid(_feed_panel_tween):
+			_feed_panel_tween.kill()
+		_feed_panel_tween = create_tween()
+		_feed_panel_tween.tween_property($UI/ScalingPanel, "modulate:a", 0.0, 0.2)
+		_feed_panel_tween.tween_callback($UI/ScalingPanel.hide)
 
 # 3. Smooth score display & non-popping combo readout (call inside _process)
 func _update_smooth_hud_widgets(delta: float) -> void:
@@ -1658,9 +1708,11 @@ func get_ghost_segment_count() -> int:
 func _is_gameplay_active() -> bool:
 	if get_tree().paused or is_game_over:
 		return false
-	if room_phase in [RoomPhase.SEVERING, RoomPhase.DRIVE_THRU_SHOP]:
+	if room_phase in [RoomPhase.SEVERING, RoomPhase.DRIVE_THRU_SHOP, RoomPhase.BACK_COUNTER_SHOP, RoomPhase.STRAW_BLAST]:
 		return false
-	if $UI/UpgradeMenu.visible or SceneTransition.input_blocker.visible or $UI/InputBlocker.visible:
+	if drive_thru_overlay.visible or back_counter_overlay.visible:
+		return false
+	if SceneTransition.input_blocker.visible or $UI/InputBlocker.visible:
 		return false
 	return true
 
@@ -1723,14 +1775,15 @@ func _start_end_of_garden_sequence() -> void:
 	# 2. Quick back-to-front tail sever (~0.35s total regardless of snake length)
 	await _sever_tail_to_head()
 
-	# 3. Draw placeholder Right doorway + Drive-Thru lane & toll bar
-	_build_drive_thru_hallway_visuals()
+	# 3. Build the exits
+	_build_exit_hallway_visuals()
 
 	# 4. Hand control back to player as a 1-block head at chill speed
 	head.clear_input_queue()
 	head.move_timer.wait_time = CRUISE_TICK_SPEED
 	room_phase = RoomPhase.EXIT_SELECT
-	push_scaling_feed("DRIVE RIGHT  ->  DRIVE-THRU", Color.CYAN)
+	push_scaling_feed("UP: STRAW\nRIGHT: DRIVE-THRU\nLEFT: BACK COUNTER", Color.CYAN)
+	head.current_direction = Vector2.DOWN
 	head.move_timer.start()
 
 
@@ -1750,66 +1803,137 @@ func _sever_tail_to_head() -> void:
 		await get_tree().create_timer(0.025).timeout
 
 
-func _build_drive_thru_hallway_visuals() -> void:
+func _build_exit_hallway_visuals() -> void:
 	if is_instance_valid(_transition_visuals):
 		_transition_visuals.queue_free()
+	_straw_fruits.clear()
+
 	_transition_visuals = Node2D.new()
 	_transition_visuals.z_index = -1
 	add_child(_transition_visuals)
 
-	var mid_y: int = int(float(grid_height) / 2.0)
+	var mid_x: int = floori(grid_width / 2.0)
+	var mid_y: int = floori(grid_height / 2.0)
 	var lane_top_px: float = float(mid_y - 1) * tile_size
 	var lane_h_px: float = 3.0 * tile_size
 
-	# Hallway floor extending to the right of the arena
-	var lane := ColorRect.new()
-	lane.color = Color("#1b1f2a")
-	lane.position = Vector2(grid_width * tile_size, lane_top_px)
-	lane.size = Vector2((HALLWAY_EXIT_OFFSET + 1) * tile_size, lane_h_px)
-	_transition_visuals.add_child(lane)
+	# === RIGHT: SMOOTHIE DRIVE-THRU (Orange/Green) ===
+	var right_lane := ColorRect.new()
+	right_lane.color = Color("#1b1f2a")
+	right_lane.position = Vector2(grid_width * tile_size, lane_top_px)
+	right_lane.size = Vector2((HALLWAY_EXIT_OFFSET + 1) * tile_size, lane_h_px)
+	_transition_visuals.add_child(right_lane)
 
-	# Glowing 3-tile doorway indicator on the right perimeter
-	var door := ColorRect.new()
-	door.color = Color(0.2, 1.0, 0.6, 0.45)
-	door.position = Vector2((grid_width - 1) * tile_size, lane_top_px)
-	door.size = Vector2(tile_size, lane_h_px)
-	_transition_visuals.add_child(door)
+	var right_door := ColorRect.new()
+	right_door.color = Color(0.2, 1.0, 0.6, 0.45)
+	right_door.position = Vector2((grid_width - 1) * tile_size, lane_top_px)
+	right_door.size = Vector2(tile_size, lane_h_px)
+	_transition_visuals.add_child(right_door)
 
-	# Drive-Thru window booth above the stop pad
 	var booth := ColorRect.new()
 	booth.color = Color("#ff9472")
 	booth.position = Vector2((grid_width + HALLWAY_STOP_OFFSET - 1) * tile_size, lane_top_px - tile_size)
 	booth.size = Vector2(3 * tile_size, tile_size)
 	_transition_visuals.add_child(booth)
 
-	# Yellow toll bar across the lane (stops the head cleanly)
 	_toll_bar_rect = ColorRect.new()
 	_toll_bar_rect.color = Color.GOLD
 	_toll_bar_rect.position = Vector2((grid_width + HALLWAY_STOP_OFFSET) * tile_size, lane_top_px)
 	_toll_bar_rect.size = Vector2(8, lane_h_px)
 	_transition_visuals.add_child(_toll_bar_rect)
 
+	# === LEFT: THE BACK COUNTER (Purple/Crimson Speakeasy) ===
+	var left_lane := ColorRect.new()
+	left_lane.color = Color("#1f1429")
+	left_lane.position = Vector2(-(HALLWAY_EXIT_OFFSET + 1) * tile_size, lane_top_px)
+	left_lane.size = Vector2((HALLWAY_EXIT_OFFSET + 1) * tile_size, lane_h_px)
+	_transition_visuals.add_child(left_lane)
+
+	var left_door := ColorRect.new()
+	left_door.color = Color(0.72, 0.42, 1.0, 0.45)
+	left_door.position = Vector2(0, lane_top_px)
+	left_door.size = Vector2(tile_size, lane_h_px)
+	_transition_visuals.add_child(left_door)
+
+	var counter := ColorRect.new()
+	counter.color = Color("#b86bff")
+	counter.position = Vector2((-HALLWAY_STOP_OFFSET - 2) * tile_size, lane_top_px - tile_size)
+	counter.size = Vector2(3 * tile_size, tile_size)
+	_transition_visuals.add_child(counter)
+
+	_back_bar_rect = ColorRect.new()
+	_back_bar_rect.color = Color("#ff5ca3") # Velvet rope stop bar
+	_back_bar_rect.position = Vector2((-HALLWAY_STOP_OFFSET) * tile_size - 8, lane_top_px)
+	_back_bar_rect.size = Vector2(8, lane_h_px)
+	_transition_visuals.add_child(_back_bar_rect)
+
+	# === UP: THE STRAW (Gold Slingshot Tube) ===
+	# Formula: floor(garden / 5) min 1 (swap to 1 + floori(...) if you want G5 to jump to 2)
+	var gold_count: int = maxi(1, floori(float(GameManager.current_garden) / 5.0))
+	_straw_exit_y = -maxi(8, (gold_count * 2) + 3)
+
+	var straw_door := ColorRect.new()
+	straw_door.color = Color(1.0, 0.85, 0.2, 0.45)
+	straw_door.position = Vector2((mid_x - 1) * tile_size, 0)
+	straw_door.size = Vector2(3 * tile_size, tile_size)
+	_transition_visuals.add_child(straw_door)
+
+	var straw_tube := ColorRect.new()
+	straw_tube.color = Color("#2b2618")
+	straw_tube.position = Vector2(mid_x * tile_size, _straw_exit_y * tile_size)
+	straw_tube.size = Vector2(tile_size, abs(_straw_exit_y) * tile_size)
+	_transition_visuals.add_child(straw_tube)
+
+	# Space Golden Fruits evenly down the Straw shaft (visuals only; collected on grid step)
+	for i in range(gold_count):
+		var fy: int = -2 - (i * 2)
+		var gpos := Vector2i(mid_x, fy)
+		var gfruit := instantiate_fruit_from_key("GoldenFruit")
+		gfruit.position = (Vector2(gpos) * tile_size) + tile_offset
+		if gfruit is Area2D:
+			gfruit.monitoring = false
+			gfruit.monitorable = false
+		_transition_visuals.add_child(gfruit)
+		_straw_fruits[gpos] = gfruit
 
 func step_transition_head(dir: Vector2) -> void:
 	var cur_grid := Vector2i((head.position - tile_offset) / tile_size)
 	var next_grid := cur_grid + Vector2i(dir)
-	var mid_y: int = int(float(grid_height) / 2.0)
+	var mid_x: int = floori(grid_width / 2.0)
+	var mid_y: int = floori(grid_height / 2.0)
 	var in_lane_y: bool = absi(next_grid.y - mid_y) <= 1
+	var in_straw_x: bool = absi(next_grid.x - mid_x) <= 1
 
 	match room_phase:
 		RoomPhase.EXIT_SELECT:
-			# Crossed the Right doorway -> pan into the Drive-Thru lane
+			# 1. Right -> Drive-Thru
 			if next_grid.x == grid_width and in_lane_y:
 				room_phase = RoomPhase.DRIVE_THRU_IN
+				head.move_timer.wait_time = CRUISE_TICK_SPEED
 				head.position = (Vector2(next_grid) * tile_size) + tile_offset
 				_pan_camera(Vector2(grid_width + 4.5, grid_height / 2.0) * tile_size)
+				return
+			# 2. Left -> Back Counter
+			if next_grid.x == -1 and in_lane_y:
+				room_phase = RoomPhase.BACK_COUNTER_IN
+				head.move_timer.wait_time = BACKROOM_TICK_SPEED
+				head.position = (Vector2(next_grid) * tile_size) + tile_offset
+				_pan_camera(Vector2(-4.5, grid_height / 2.0) * tile_size)
+				return
+			# 3. Up -> The Straw (Instant Slingshot!)
+			if next_grid.y == -1 and in_straw_x:
+				room_phase = RoomPhase.STRAW_BLAST
+				head.clear_input_queue()
+				head.current_direction = Vector2.UP
+				head.move_timer.wait_time = STRAW_BLAST_TICK_SPEED
+				head.position = (Vector2(mid_x, -1) * tile_size) + tile_offset
+				_pan_camera(Vector2(mid_x + 0.5, float(_straw_exit_y) * 0.5) * tile_size)
 				return
 			# Free movement inside cleared arena; safe bonk on closed walls
 			if next_grid.x >= 0 and next_grid.x < grid_width and next_grid.y >= 0 and next_grid.y < grid_height:
 				head.position = (Vector2(next_grid) * tile_size) + tile_offset
 
 		RoomPhase.DRIVE_THRU_IN:
-			# Back out into the arena if you change your mind before the toll bar
 			if next_grid.x == grid_width - 1 and in_lane_y:
 				room_phase = RoomPhase.EXIT_SELECT
 				head.position = (Vector2(next_grid) * tile_size) + tile_offset
@@ -1817,7 +1941,6 @@ func step_transition_head(dir: Vector2) -> void:
 				return
 			if not in_lane_y or next_grid.x < grid_width:
 				return
-			# Hit the toll booth stop bar -> open Drive-Thru cleanly
 			if next_grid.x >= grid_width + HALLWAY_STOP_OFFSET:
 				head.position = (Vector2(grid_width + HALLWAY_STOP_OFFSET, next_grid.y) * tile_size) + tile_offset
 				_open_drive_thru_stop()
@@ -1829,6 +1952,46 @@ func step_transition_head(dir: Vector2) -> void:
 				return
 			head.position = (Vector2(next_grid) * tile_size) + tile_offset
 			if next_grid.x >= grid_width + HALLWAY_EXIT_OFFSET:
+				head.move_timer.stop()
+				_finish_hallway_to_garden(1)
+
+		RoomPhase.BACK_COUNTER_IN:
+			if next_grid.x == 0 and in_lane_y:
+				room_phase = RoomPhase.EXIT_SELECT
+				head.move_timer.wait_time = CRUISE_TICK_SPEED
+				head.position = (Vector2(next_grid) * tile_size) + tile_offset
+				_pan_camera(Vector2(grid_width / 2.0, grid_height / 2.0) * tile_size)
+				return
+			if not in_lane_y or next_grid.x > -1:
+				return
+			if next_grid.x <= -HALLWAY_STOP_OFFSET:
+				head.position = (Vector2(-HALLWAY_STOP_OFFSET, next_grid.y) * tile_size) + tile_offset
+				_open_back_counter_stop()
+			else:
+				head.position = (Vector2(next_grid) * tile_size) + tile_offset
+
+		RoomPhase.BACK_COUNTER_OUT:
+			if not in_lane_y or next_grid.x > -HALLWAY_STOP_OFFSET:
+				return
+			head.position = (Vector2(next_grid) * tile_size) + tile_offset
+			if next_grid.x <= -HALLWAY_EXIT_OFFSET:
+				head.move_timer.stop()
+				_finish_hallway_to_garden(1)
+
+		RoomPhase.STRAW_BLAST:
+			# On-rails high-speed blast straight up the Straw
+			var blast_grid := Vector2i(mid_x, cur_grid.y - 1)
+			head.position = (Vector2(blast_grid) * tile_size) + tile_offset
+			if _straw_fruits.has(blast_grid):
+				var gf: Node2D = _straw_fruits[blast_grid]
+				_straw_fruits.erase(blast_grid)
+				if is_instance_valid(gf):
+					gf.queue_free()
+				var payout: int = _get_golden_fruit_payout()
+				GameManager.add_juice(payout)
+				push_scaling_feed("STRAW GOLD  +$%d" % payout, Color.GOLD)
+				update_hud()
+			if blast_grid.y <= _straw_exit_y:
 				head.move_timer.stop()
 				_finish_hallway_to_garden(1)
 
@@ -1872,14 +2035,33 @@ func center_camera_on_arena(instant: bool = true) -> void:
 		t.parallel().tween_property(camera, "global_position", target_pos, 0.25).set_trans(Tween.TRANS_SINE)
 
 
+func _get_golden_fruit_payout() -> int:
+	var gold_base: float = 4.0 + (2.0 if GameManager.has_voucher("eye_beholder") else 0.0)
+	if GameManager.has_voucher("midas_touch"):
+		gold_base *= 2.0
+	return roundi(gold_base)
+
+
+func _open_back_counter_stop() -> void:
+	room_phase = RoomPhase.BACK_COUNTER_SHOP
+	head.move_timer.stop()
+	back_counter_overlay.open_back_counter(self)
+
+
+func _on_back_counter_closed() -> void:
+	if is_instance_valid(_back_bar_rect):
+		_back_bar_rect.visible = false
+	head.clear_input_queue()
+	head.current_direction = Vector2.LEFT
+	head.move_timer.wait_time = CRUISE_TICK_SPEED
+	room_phase = RoomPhase.BACK_COUNTER_OUT
+	head.move_timer.start()
+
+
 func _open_drive_thru_stop() -> void:
 	room_phase = RoomPhase.DRIVE_THRU_SHOP
 	head.move_timer.stop()
-	GameManager.register_drive_thru_visit()
-	# Temporary test hook so you can test the whole hallway loop before rebuilding UpgradeMenu:
-	push_scaling_feed("DRIVE-THRU WINDOW (AUTO-PULL OUT IN 1.2s)", Color.GOLD)
-	await get_tree().create_timer(1.2).timeout
-	_on_drive_thru_closed()
+	drive_thru_overlay.open_drive_thru(self)
 
 
 func _on_drive_thru_closed() -> void:

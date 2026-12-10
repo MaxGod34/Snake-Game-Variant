@@ -282,14 +282,15 @@ func get_effective_pickup_reach() -> int:
 		return maxi(2, extended_reach_level) # 2 -> 5x5 grid
 	return extended_reach_level
 
-# --- ENDLESS SCALING & RE-BLEND ---
+# --- ENDLESS SCALING ---
+##15, 20, 30, 45, 65, 90, 120, 155, 195, 240, X1.25^n-10
 func get_effective_garden_goal(garden_num: int) -> int:
-	var raw: float = 25.0 * pow(1.55, garden_num - 1) * pow(1.40, debuff_stacks.get("goal_tax", 0))
-	if raw < 100.0: return int(round(raw / 5.0) * 5.0)
-	if raw < 1000.0: return int(round(raw / 25.0) * 25.0)
-	if raw < 10000.0: return int(round(raw / 100.0) * 100.0)
-	if raw < 100000.0: return int(round(raw / 500.0) * 500.0)
-	return int(round(raw / 5000.0) * 5000.0)
+	var base_goal: float
+	if garden_num <= 10:
+		base_goal = 15.0 + (5.0 * float(garden_num * (garden_num - 1)) / 2.0)
+	else:
+		base_goal = 240.0 * pow(1.25, garden_num - 10)
+	return roundi(base_goal * pow(1.40, debuff_stacks.get("goal_tax", 0)))
 
 func get_grid_dimensions() -> Vector2i:
 	var w := BASE_GRID_W - (reblend_count * 2)
@@ -300,7 +301,7 @@ func get_grid_dimensions() -> Vector2i:
 
 func get_garden_rock_count(garden_num: int) -> int:
 	var dims := get_grid_dimensions()
-	var base_rocks: int = (9 + garden_num) + bundle_flat_rocks_bonus + (reblend_count * 6)
+	var base_rocks: int = (5 + garden_num) + bundle_flat_rocks_bonus + (reblend_count * 6)
 	var mult: int = 1 << debuff_stacks.get("rockslide", 0)
 	var hard_cap: int = floori(float(dims.x * dims.y) * 0.38)
 	return clampi(base_rocks * mult, 0, hard_cap)
@@ -370,6 +371,8 @@ func register_drive_thru_visit() -> void:
 	drive_thru_visits += 1
 	var cycle: int = floori(float(drive_thru_visits - 1) / 3.0)
 	roll_voucher_for_cycle(cycle)
+
+
 
 func trigger_reblend() -> void:
 	reblend_count += 1
