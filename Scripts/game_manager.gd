@@ -1,74 +1,97 @@
 extends Node
 
 signal juice_changed(new_amount: int)
-signal pulp_bundle_recorded(bundle: PulpBundleData)
+signal tray_changed
+signal drink_overclocked(slot: DrinkSlot)
 signal go_back_garden_requested
-signal set_awakened(set_id: int, title: String, description: String)
 
-# --- NAKED BASELINE CONSTANTS ---
-const BASE_GRID_W: int = 20
-const BASE_GRID_H: int = 15
-const MIN_GRID_W: int = 12
-const MIN_GRID_H: int = 10
-const BASE_FRUIT_REWARD: int = 5
-const BASE_MAX_FRUITS: int = 1
-const BASE_TICK_SPEED: float = 0.20
-const BASE_COMBO_WINDOW: float = 4.5
-const BASE_INTEREST_CAP: int = 5
-const BASE_BETS_PER_VISIT: int = 3
-const BASE_EXTRA_LIVES: int = 3
+# --- CORE BASELINE CONSTANTS ---
+const GRID_SIZE := Vector2i(24, 18)
+const GOLD_VALUE := 5
+const BOX_COST := 25
+const G0_BOX_COST := 15
+const VALVE_COST := 5
+const DRIVE_THRU_REROLL_COST := 25
+const MAX_TRAY_SLOTS := 3
+const OC_COSTS: Array[int] = [50, 100]          # OC1 = $50, OC2 = $100
+const SELL_REFUNDS: Array[int] = [15, 40, 90]
+const BASE_TICK_SPEED: float = 0.145
+const LARRY_FAVORS: Array[Dictionary] = [
+	{"id": "max_fruit",  "name": "+1 Max Fruit",     "desc": "+1 permanent fruit on the board."},
+	{"id": "max_armor",  "name": "+1 Max Armor",     "desc": "+1 permanent Armor charge per garden."},
+	{"id": "combo_time", "name": "+0.5s Combo",      "desc": "+0.5s permanent Combo Timer window."},
+	{"id": "int_cap",    "name": "+$5 Interest Cap", "desc": "+1 max Interest Gold (+$5) on Victory Lap."},
+]
 
-const SET_AWAKENING_INFO: Dictionary = {
-	PulpBundleData.BundleSet.MULTIBALL: {
-		"required": 3, "title": "MULTIBALL AWAKENED",
-		"desc": "x1.25 Base fruit reward (+0.25x per Max Fruit on board)."
-	},
-	PulpBundleData.BundleSet.PHASE_SLICE: {
-		"required": 3, "title": "PHASE SLICE AWAKENED",
-		"desc": "Phasing through your body severs your tail; +0.05x Base per severed segment this garden."
-	},
-	PulpBundleData.BundleSet.FOLD_SPACE: {
-		"required": 2, "title": "FOLD SPACE AWAKENED",
-		"desc": "x1.0 Base (+0.25x per fruit eaten after burrowing this garden)."
-	},
-	PulpBundleData.BundleSet.EXTENDED_REACH: {
-		"required": 2, "title": "WIDE NET AWAKENED",
-		"desc": "5x5 fruit pickup reach and +2.5s Combo timer."
-	},
+var favors_bought_this_run: int = 0
+var bonus_interest_cap_golds: int = 0
+
+
+var current_armor: int = 1
+
+
+# Per-garden live state
+var garden_score: int = 0
+var current_combo: int = 0
+var raw_tail_length: int = 0
+var mid_garden_golds_eaten: int = 0
+
+
+var boss_bag: Array[String] = []
+var bosses_defeated: int = 0
+var boss_time_remaining: float = 0.0
+
+const BOSS_DEFS: Dictionary = {
+	"vice":      {"name": "THE VICE",      "desc": "16x12 Arena + Double Rocks"},
+	"desert":    {"name": "THE DESERT",    "desc": "30x22 Arena + 1 Max Fruit"},
+	"rush":      {"name": "THE RUSH",      "desc": "+50% Speed + 60s Clock"},
+	"molasses":  {"name": "THE MOLASSES",  "desc": "-50% Speed"},
+	"glutton":   {"name": "THE GLUTTON",   "desc": "2x Tail Growth per Bite"},
+	"pressure":  {"name": "THE PRESSURE",  "desc": "Half Combo Timer (min 2.0s)"},
+	"shakedown": {"name": "THE SHAKEDOWN", "desc": "50%+ Gold Fruits — Eating Gold wipes $ to 0"},
+	"no_armor":  {"name": "THE BREAKER",   "desc": "0 Armor for this garden"},
 }
+const ACTIVE_BOSS_IDS: Array[String] = ["vice", "desert", "rush", "molasses", "glutton", "pressure", "shakedown"]
 
-const VOUCHERS: Dictionary = {
-	"fruit_basket": { "name": "Fruit Basket", "cost": 8, "requires": "", "desc": "2x Max Fruits on screen." },
-	"multiball":    { "name": "Multiball", "cost": 12, "requires": "fruit_basket", "desc": "2x Max Fruits again (4x total)." },
-	"edge_lord":    { "name": "Edge Lord", "cost": 8, "requires": "", "desc": "Expand arena +4W, +3H." },
-	"open_range":   { "name": "Open Range", "cost": 12, "requires": "edge_lord", "desc": "Expand arena another +4W, +3H." },
-	"eye_beholder": { "name": "Eye of the Beholder", "cost": 8, "requires": "", "desc": "+2 L on every Golden Fruit." },
-	"midas_touch":  { "name": "Midas Touch", "cost": 12, "requires": "eye_beholder", "desc": "+6% Golden Fruit chance & 2x Gold Litres." },
-	"clover":       { "name": "Four Leaf Clover", "cost": 8, "requires": "", "desc": "+8% Snake Eyes Heads odds." },
-	"loaded_dice":  { "name": "Loaded Dice", "cost": 12, "requires": "clover", "desc": "Snake Eyes wins pay +50% & +1 Free Refresh." },
-	"clearance":    { "name": "Clearance Rack", "cost": 8, "requires": "", "desc": "-1 L off all Drive-Thru cards (min 1 L)." },
-	"wholesale":    { "name": "Wholesale", "cost": 12, "requires": "clearance", "desc": "-2 L total off Drive-Thru cards & half-price Refreshes." },
-	"seed_money":   { "name": "Seed Money", "cost": 8, "requires": "", "desc": "+3 L Bankroll Interest cap." },
-	"money_tree":   { "name": "Money Tree", "cost": 12, "requires": "seed_money", "desc": "+5 L Bankroll Interest cap." },
-}
+const BOSS_MACRO_BUFFS: Array[Dictionary] = [
+	{"id": "iron_gut",       "name": "Iron Gut",       "desc": "+1 Max Armor permanently"},
+	{"id": "double_harvest", "name": "Double Harvest", "desc": "+1 Max Fruit on board"},
+	{"id": "house_tab",      "name": "House Tab",      "desc": "+1 Free Shop Refresh per visit"},
+	{"id": "slow_drip",      "name": "Slow Drip",      "desc": "+1.0s Combo Timer permanently"},
+	{"id": "cash_out",       "name": "House Stash",    "desc": "+$25 instant cash"},
+]
 
-const DEBUFFS: Dictionary = {
-	"overclock":  { "name": "Overclock",  "desc": "+25% snake movement speed." },
-	"rockslide":  { "name": "Rockslide",  "desc": "2x total rocks on the board." },
-	"short_fuse": { "name": "Short Fuse", "desc": "-1.0s Combo window (min 1.5s)." },
-	"goal_tax":   { "name": "Goal Tax",   "desc": "+40% to all future score goals." },
-	"dry_spell":  { "name": "Dry Spell",  "desc": "-2 L Interest cap & +1 L Refresh cost." },
-	"cold_table": { "name": "Cold Table", "desc": "-1 Snake Eyes bet per Back Counter visit." },
-}
+
+# --- POOL & INVENTORY STATE ---
+var drink_pool: DrinkPool = DrinkPool.new()
+var tray: Array[DrinkSlot] = []
+var has_valve: bool = false
+var valve_pity_rolls: int = 0
+
+# --- ARMOR & BOSS STATE ---
+
+var bonus_max_armor: int = 0
+var next_boss_garden: int = 5
+var active_boss_rule: String = ""
+var upcoming_boss_rule: String = ""
 
 # --- RUN STATE ---
-var stand_pool: PulpStandPool = PulpStandPool.new()
-var current_garden: int = 1
+var current_garden: int = 0
 var run_time: float = 0.0
 var juice: int = 0
-var extra_lives: int = BASE_EXTRA_LIVES
 var reblend_count: int = 0
 var drive_thru_visits: int = 0
+var fruits_remaining: int = 1
+
+var bonus_max_hp: int = 0
+var bonus_max_fruits: int = 0
+var bonus_gold_payout: int = 0
+var bonus_unused_hp_payout: int = 0
+var last_garden_unused_hp: int = 0
+var bonus_free_rerolls: int = 0
+var bonus_combo_timer: float = 0.0
+var bonus_base_fruit: int = 0
+var syrup_24k_x_bonus: float = 0.0
 
 var total_juice_earned_this_run: int = 0
 var total_juice_spent_this_run: int = 0
@@ -82,59 +105,74 @@ var bets_placed_this_run: int = 0
 var correct_bets_this_run: int = 0
 
 # --- PER-GARDEN STATE ---
-var current_combo: int = 0
+
 var highest_combo_this_garden: int = 0
+var last_garden_ending_combo: int = 0
 var fruits_eaten_this_garden: int = 0
 var golden_fruits_eaten_this_garden: int = 0
 var has_died_this_garden: bool = false
+var dropped_combo_this_garden: bool = false
+var lost_armor_this_garden: bool = false
+var armor_breaks_this_garden: int = 0
+var unbroken_bites_this_garden: int = 0
+var fold_space_bites_this_garden: int = 0
+var severed_segments_this_garden: int = 0
+var butter_triggered_this_garden: bool = false
 var garden_start_time: float = 0.0
 var passive_gps: float = 0.0
 
-# --- ACTIVE ABILITIES & CHARGES ---
-var ability_charges: Dictionary = {} # "Phase Shift" -> {"current": 2, "total": 2}
+# --- COMPATIBILITY SHIMS ---
+var ability_charges: Dictionary = {}
 var equipped_abilities: Array[String] = []
 var burrow_is_active: bool = false
 var is_phasing: bool = false
 var chroma_scales_enabled: bool = true
-
-# --- OWNED BUNDLES, TAGS, VOUCHERS, DEBUFFS ---
-var claimed_pulp_bundles: Dictionary = {} # id -> count
-var pulp_bundle_history: Array[PulpBundleData] = []
-var awakened_sets: Dictionary = {}        # BundleSet -> true
-var owned_tags: Dictionary = {}           # StringName -> count
-
-var owned_vouchers: Dictionary = {}
-var active_voucher_id: String = ""
-var last_voucher_cycle: int = -1
-var debuff_stacks: Dictionary = {}
-
-# --- ADDITIVE BUNDLE STATS (MATCHES PulpBundleData.gd) ---
-var bundle_base_fruit_bonus: int = 0
-var bundle_combo_step_bonus: int = 0
-var bundle_combo_timer_bonus: float = 0.0
-var bundle_max_fruits_bonus: int = 0
-var bundle_speed_mult: float = 1.0
-var bundle_gold_chance_bonus: float = 0.0
-var bundle_flat_rocks_bonus: int = 0
-var bundle_ghost_tail_segments: int = 0
 var extended_reach_level: int = 0
-var phase_clear_permanent_bonus: int = 0 # Scales when ending a garden with 0 Phase charges
+const EXTRA_LIVES_SHIM: int = 0
+var extra_lives: int = 0 # Keeps legacy HUD / game_over checks safe
 
 func _ready() -> void:
-	stand_pool.load_all_bundles()
+	drink_pool.load_all_drinks()
+
 
 func start_game() -> void:
 	reset_run_state()
 	SceneTransition.transition_to("res://Scenes/main.tscn", "spiral")
 	get_tree().paused = false
 
+
 func reset_run_state() -> void:
-	current_garden = 1
+	current_garden = 0
 	run_time = 0.0
 	juice = 0
-	extra_lives = BASE_EXTRA_LIVES
 	reblend_count = 0
 	drive_thru_visits = 0
+	favors_bought_this_run = 0
+	bonus_interest_cap_golds = 0
+
+	tray.clear()
+	has_valve = false
+	valve_pity_rolls = 0
+	bonus_max_armor = 0
+	current_armor = 0
+
+	boss_bag.clear()
+	bosses_defeated = 0
+	boss_time_remaining = 0.0
+	next_boss_garden = 5
+	active_boss_rule = ""
+	upcoming_boss_rule = ""
+	ensure_upcoming_boss_rolled()
+
+	bonus_max_hp = 0
+	bonus_max_fruits = 0
+	bonus_gold_payout = 0
+	bonus_unused_hp_payout = 0
+	last_garden_unused_hp = 0
+	bonus_free_rerolls = 0
+	bonus_combo_timer = 0.0
+	bonus_base_fruit = 0
+	syrup_24k_x_bonus = 0.0
 
 	total_juice_earned_this_run = 0
 	total_juice_spent_this_run = 0
@@ -147,199 +185,801 @@ func reset_run_state() -> void:
 	bets_placed_this_run = 0
 	correct_bets_this_run = 0
 
-	claimed_pulp_bundles.clear()
-	pulp_bundle_history.clear()
-	awakened_sets.clear()
-	owned_tags.clear()
+	last_garden_ending_combo = 0
 	ability_charges.clear()
 	equipped_abilities.clear()
-
-	bundle_base_fruit_bonus = 0
-	bundle_combo_step_bonus = 0
-	bundle_combo_timer_bonus = 0.0
-	bundle_max_fruits_bonus = 0
-	bundle_speed_mult = 1.0
-	bundle_gold_chance_bonus = 0.0
-	bundle_flat_rocks_bonus = 0
-	bundle_ghost_tail_segments = 0
 	extended_reach_level = 0
-	phase_clear_permanent_bonus = 0
-
-	owned_vouchers.clear()
-	active_voucher_id = ""
-	last_voucher_cycle = -1
-	debuff_stacks = {
-		"overclock": 0, "rockslide": 0, "short_fuse": 0,
-		"goal_tax": 0, "dry_spell": 0, "cold_table": 0,
-	}
-	roll_voucher_for_cycle(0)
 	reset_for_new_garden()
+	tray_changed.emit()
+
 
 func reset_for_new_garden() -> void:
+	garden_score = 0
+	raw_tail_length = 0
+	mid_garden_golds_eaten = 0
+	current_armor = get_max_armor()
 	current_combo = 0
 	highest_combo_this_garden = 0
 	fruits_eaten_this_garden = 0
 	golden_fruits_eaten_this_garden = 0
 	has_died_this_garden = false
+	dropped_combo_this_garden = false
+	lost_armor_this_garden = false
+	armor_breaks_this_garden = 0
+	unbroken_bites_this_garden = 0
+	severed_segments_this_garden = 0
 	garden_start_time = run_time
 	passive_gps = 0.0
 	burrow_is_active = false
 	is_phasing = false
 
-# --- TAGS & ABILITIES ---
-func has_tag(tag: StringName) -> bool:
-	return owned_tags.get(tag, 0) > 0
+# --- CORE QUOTA, GROWTH & DISCRETE INTEREST ---
+func get_fc_target(g: int) -> int:
+	if g <= 0:
+		return 1
+	return 3 + int(ceil(float(g) * 0.75))
 
-func get_tag_count(tag: StringName) -> int:
-	return int(owned_tags.get(tag, 0))
+func get_effective_garden_goal(g: int) -> int:
+	if g <= 0:
+		return 3 # G0: 3 Gold Apples = $15
+	return maxi(5, g)
+func get_effective_growth_per_bite(g: int) -> float:
+	if g <= 0:
+		return 0.0
+	return float(get_raw_growth_per_bite(g)) / get_oj_divisor()
 
-func add_ability_charges(ability_key: String, amount: int) -> void:
-	if amount <= 0:
-		return
-	if not ability_charges.has(ability_key):
-		equipped_abilities.append(ability_key)
-		ability_charges[ability_key] = {"current": amount, "total": amount}
-	else:
-		ability_charges[ability_key].total += amount
-		ability_charges[ability_key].current += amount
 
-# --- APPLYING BUNDLES & AWAKENINGS ---
-func apply_bundle_immediately(bundle: PulpBundleData) -> void:
-	if bundle == null:
-		return
-	claimed_pulp_bundles[bundle.id] = claimed_pulp_bundles.get(bundle.id, 0) + 1
-	pulp_bundle_history.append(bundle)
-	upgrades_purchased_this_run += 1
-	pulp_bundle_recorded.emit(bundle)
+func get_whole_milk_divisor() -> float:
+	var stacks: int = get_drink_stacks(&"whole_milk")
+	var step: float = 1.0 if is_drink_overclocked(&"whole_milk") else 0.5
+	return 1.0 + (float(stacks) * step)
 
-	bundle_base_fruit_bonus += bundle.base_fruit_bonus
-	bundle_combo_step_bonus += bundle.combo_step_bonus
-	bundle_combo_timer_bonus += bundle.combo_timer_bonus
-	bundle_max_fruits_bonus += bundle.max_fruits_bonus
-	if bundle.speed_mult != 1.0:
-		bundle_speed_mult *= bundle.speed_mult
-	bundle_gold_chance_bonus += bundle.gold_chance_bonus
-	bundle_flat_rocks_bonus += bundle.flat_rocks_bonus
-	bundle_ghost_tail_segments += bundle.ghost_tail_segments
-	extended_reach_level += bundle.pickup_reach_bonus
 
-	add_ability_charges("Phase Shift", bundle.phase_charges)
-	add_ability_charges("Burrow", bundle.burrow_charges)
-	# Optional once you add tenderizer_charges to PulpBundleData:
-	# add_ability_charges("Tenderizer", bundle.tenderizer_charges)
+func get_victory_lap_gold_count() -> int:
+	var clear_golds: int = 2 if not dropped_combo_this_garden else 1
+	return clear_golds + get_interest_gold_count(juice)
 
-	for tag: StringName in bundle.tags:
-		owned_tags[tag] = owned_tags.get(tag, 0) + 1
-		if tag == &"lasso_active":
-			add_ability_charges("Lasso Larry", 1)
+# --- FLAT PRICING & STATS ---
+func get_drink_buy_cost(drink: DrinkData, _is_g0: bool = false) -> int:
+	return drink.base_cost if drink != null else 0 # $10 Drinks, $20 Valve, $50 Toys
 
-	check_set_awakening(bundle.set_id)
-
-func get_owned_piece_count_for_set(set_id: int) -> int:
-	if set_id == PulpBundleData.BundleSet.NONE:
+func get_refresh_cost(refreshes_used: int) -> int:
+	if refreshes_used < bonus_free_rerolls:
 		return 0
-	var distinct: Dictionary = {}
-	for b: PulpBundleData in pulp_bundle_history:
-		if b.set_id == set_id:
-			distinct[b.id] = true
-	return distinct.size()
+	return DRIVE_THRU_REROLL_COST # $10 per Drive-Thru reroll
 
-func is_set_awakened(set_id: int) -> bool:
-	return awakened_sets.get(set_id, false)
+func get_larry_refresh_cost(refreshes_used: int) -> int:
+	return get_refresh_cost(refreshes_used)
 
-func check_set_awakening(set_id: int) -> void:
-	if set_id == PulpBundleData.BundleSet.NONE or awakened_sets.has(set_id):
-		return
-	var info: Dictionary = SET_AWAKENING_INFO.get(set_id, {})
-	if info.is_empty():
-		return
-	if get_owned_piece_count_for_set(set_id) >= int(info.get("required", 3)):
-		awakened_sets[set_id] = true
-		set_awakened.emit(set_id, info.get("title", "SET AWAKENED!"), info.get("desc", ""))
+func get_larry_favor_cost() -> int:
+	return 5 * (favors_bought_this_run + 1)
 
-# --- CORE SCORING MATH: (Base * Awakening Mults) * Combo ---
-func get_base_fruit_reward() -> int:
-	return maxi(1, BASE_FRUIT_REWARD + bundle_base_fruit_bonus + phase_clear_permanent_bonus)
+func roll_larry_favors(count: int = 3) -> Array[Dictionary]:
+	var pool := LARRY_FAVORS.duplicate()
+	pool.shuffle()
+	return pool.slice(0, mini(count, pool.size()))
+
+func buy_larry_favor(favor_id: String) -> Dictionary:
+	var cost: int = get_larry_favor_cost()
+	if not spend_juice(cost):
+		return {"ok": false, "msg": "NOT ENOUGH $", "color": Color.ORANGE_RED}
+	favors_bought_this_run += 1
+	upgrades_purchased_this_run += 1
+	match favor_id:
+		"max_fruit":
+			bonus_max_fruits += 1
+			tray_changed.emit()
+			return {"ok": true, "msg": "FAVOR: +1 MAX FRUIT!", "color": Color.LIME_GREEN}
+		"max_armor":
+			bonus_max_armor += 1
+			current_armor = get_max_armor()
+			tray_changed.emit()
+			return {"ok": true, "msg": "FAVOR: +1 MAX ARMOR!", "color": Color.SKY_BLUE}
+		"combo_time":
+			bonus_combo_timer += 0.5
+			tray_changed.emit()
+			return {"ok": true, "msg": "FAVOR: +0.5s COMBO TIMER!", "color": Color.YELLOW}
+		"int_cap":
+			bonus_interest_cap_golds += 1
+			tray_changed.emit()
+			return {"ok": true, "msg": "FAVOR: +$5 INTEREST CAP!", "color": Color.GOLD}
+	return {"ok": true, "msg": "FAVOR CLAIMED", "color": Color.CYAN}
+
+
+func has_subspace_fold() -> bool:
+	return is_drink_overclocked(&"warp_soda")
+
+func get_ghost_cape_length() -> int:
+	return 8 if is_drink_overclocked(&"choco_milk") else 0
+
+
+func get_straw_gold_count() -> int:
+	return 1 # Always 1 Gold ($5) inside The Straw
+
+
+func _dims_for_boss_rule(rule_id: String) -> Vector2i:
+	if rule_id == "vice":
+		return Vector2i(16, 12)
+	if rule_id == "desert":
+		return Vector2i(30, 22)
+	return GRID_SIZE # Fixed 24x18
+
+func get_garden_rock_count(garden_number: int) -> int:
+	if garden_number <= 0: # Fixed: was checking unused garden_num
+		return 0
+	var dims := get_grid_dimensions()
+	var base_rocks: int = mini(50, garden_number * 2)
+	if active_boss_rule == "vice":
+		base_rocks *= 2
+	var hard_cap: int = floori(float(dims.x * dims.y) * 0.30)
+	return clampi(base_rocks, 0, hard_cap)
+
+func apply_larry_starter_favor(favor_id: String) -> void:
+	match favor_id:
+		"iron_gut":
+			bonus_max_armor += 1
+			current_armor = get_max_armor()
+		"double_harvest":
+			bonus_max_fruits += 1
+		"house_tab":
+			bonus_free_rerolls += 1
+		"slow_drip":
+			bonus_combo_timer += 1.0
+		"cash_out":
+			add_juice(25)
+
+# Safe shims for legacy UI calls until InformationPanel is trimmed
+func reset_garden_hp() -> void:
+	pass
+
+func get_max_garden_hp() -> int:
+	return 0
+
+func get_drink_oc_level(id: StringName) -> int:
+	var slot := get_drink_slot(id)
+	return (slot.oc_level + 1) if slot != null else 0
+
+func get_next_fangshot_cost(slot: DrinkSlot) -> int:
+	if slot == null or slot.oc_level >= OC_COSTS.size():
+		return 0
+	return OC_COSTS[slot.oc_level]
+
+
+func get_next_oc_desc(slot: DrinkSlot) -> String:
+	if slot == null or slot.data == null or slot.oc_level >= slot.data.oc_descs.size():
+		return ""
+	return slot.data.oc_descs[slot.oc_level]
+
+func get_sell_refund(slot: DrinkSlot) -> int:
+	if slot == null:
+		return 0
+	return SELL_REFUNDS[clampi(slot.oc_level, 0, SELL_REFUNDS.size() - 1)]
+
+func get_upgradable_drinks() -> Array[DrinkSlot]:
+	var pool: Array[DrinkSlot] = []
+	for slot: DrinkSlot in tray:
+		if slot != null and slot.data != null and slot.oc_level < 2:
+			pool.append(slot)
+	return pool
+
+
+
+# Called after the $10 Mystery Box buy-in is already paid
+func claim_drive_thru_drink(drink: DrinkData, replace_idx: int = -1) -> Dictionary:
+	if drink == null or has_drink(drink.id):
+		return {"ok": false, "msg": "ALREADY OWNED", "color": Color.ORANGE_RED}
+
+	var slot := DrinkSlot.new()
+	slot.data = drink
+	slot.stacks = 1
+	slot.oc_level = 0
+
+	var msg: String = "CLAIMED %s!" % drink.display_name.to_upper()
+	if tray.size() < MAX_TRAY_SLOTS:
+		tray.append(slot)
+	elif replace_idx >= 0 and replace_idx < tray.size():
+		var old_slot: DrinkSlot = tray[replace_idx]
+		var refund: int = get_sell_refund(old_slot)
+		add_juice(refund)
+		tray[replace_idx] = slot
+		msg = "SWAPPED -> %s  (+$%d REFUND)" % [drink.display_name.to_upper(), refund]
+	else:
+		return {"ok": false, "msg": "TRAY FULL", "color": Color.ORANGE_RED}
+
+	upgrades_purchased_this_run += 1
+	_sync_vital_caps_after_change()
+	tray_changed.emit()
+	return {"ok": true, "msg": msg, "color": Color.CYAN}
+
+func buy_missing_valve() -> Dictionary:
+	if has_valve:
+		return {"ok": false, "msg": "ALREADY INSTALLED", "color": Color.ORANGE_RED}
+	if not spend_juice(VALVE_COST):
+		return {"ok": false, "msg": "NOT ENOUGH $", "color": Color.ORANGE_RED}
+	has_valve = true
+	upgrades_purchased_this_run += 1
+	tray_changed.emit()
+	return {"ok": true, "msg": "MISSING VALVE INSTALLED — LARRY'S OPEN!", "color": Color.GOLD}
+
+
+
+# --- 10 STAT GETTERS ---
+func get_effective_max_fruits() -> int:
+	if active_boss_rule == "desert":
+		return 1
+	var count: int = 1 + bonus_max_fruits
+	if get_drink_oc_level(&"popcorn") >= 3:
+		count *= 2
+	return maxi(1, count)
+
+func get_max_armor() -> int:
+	if active_boss_rule == "no_armor":
+		return 0
+	return maxi(1, 1 + bonus_max_armor)
+
+func get_combo_window() -> float:
+	var win: float = 5.0 + bonus_combo_timer
+	if get_drink_oc_level(&"spaghetti_sauce") >= 2:
+		win += 1.0
+	if active_boss_rule == "pressure":
+		win = maxf(3.0, win * 0.5)
+	return win
+
+func get_raw_growth_per_bite(g: int) -> int:
+	if g <= 0:
+		return 0
+	var raw: int = g
+	if active_boss_rule == "glutton":
+		raw *= 2
+	return raw
+
+
+func get_oj_divisor() -> float:
+	var oc: int = get_drink_oc_level(&"frozen_oj")
+	if oc >= 2: return 3.0 # 1:3 compression
+	if oc == 1: return 2.0 # 1:2 compression
+	return 1.0
+
+func get_max_physical_segments() -> int:
+	return 150 if get_drink_oc_level(&"frozen_oj") >= 3 else 1500
+
+func get_golden_fruit_chance(mult: float = 1.0) -> float:
+	var bonus: float = 0.0
+	if has_drink(&"bacon"):
+		var oc: int = get_drink_oc_level(&"bacon")
+		bonus = 0.40 if oc >= 3 else (0.25 if oc >= 2 else 0.15)
+	var chance: float = (0.04 + bonus) * mult
+	if active_boss_rule == "shakedown":
+		chance = maxf(chance, 0.50)
+	return clampf(chance, 0.0, 0.95)
+
+func get_golden_fruit_payout() -> int:
+	return 10 if get_drink_oc_level(&"bacon") >= 3 else GOLD_VALUE
+
+func get_interest_gold_count(banked_cash: int) -> int:
+	var cap_golds: int = 2 + bonus_interest_cap_golds
+	if get_drink_oc_level(&"bacon") >= 2:
+		cap_golds *= 2
+	return mini(cap_golds, floori(float(banked_cash) / 25.0))
+
+func has_free_wall_wrap() -> bool:
+	return get_drink_oc_level(&"waffle") >= 1
+
+func has_subspace_dive() -> bool:
+	return get_drink_oc_level(&"waffle") >= 2
+
+func has_subspace_erupt() -> bool:
+	return get_drink_oc_level(&"waffle") >= 3
+
+func get_base_tick_speed() -> float:
+	var speed: float = BASE_TICK_SPEED
+	if active_boss_rule == "rush": speed /= 1.5
+	elif active_boss_rule == "molasses": speed *= 2.0
+	return clampf(speed, 0.055, 0.36)
+
+func get_slot_badge_text(slot: DrinkSlot) -> String:
+	if slot == null or slot.data == null:
+		return ""
+	if slot.oc_level >= 2: return "OC2 (MAX)"
+	if slot.oc_level == 1: return "OC1"
+	return "BASE"
+
+# --- SAFE SHIMS ---
+func has_tag(_tag: StringName) -> bool:
+	return false
+
+func get_tag_count(_tag: StringName) -> int:
+	return 0
+
+func get_effective_pickup_reach() -> int:
+	var reach: int = extended_reach_level
+	var ws := get_drink_slot(&"wide_straw")
+	if ws != null:
+		reach += 2 if ws.is_overclocked else 1
+	return reach
+
+func get_ghost_tail_length() -> int:
+	return 0
+
+
+
+
+# --- INVENTORY & DRINK HELPERS ---
+func get_drink_slot(id: StringName) -> DrinkSlot:
+	for slot: DrinkSlot in tray:
+		if slot.data != null and slot.data.id == id:
+			return slot
+	return null
+
+
+func has_drink(id: StringName) -> bool:
+	return get_drink_slot(id) != null
+
+
+func is_drink_overclocked(id: StringName) -> bool:
+	var slot := get_drink_slot(id)
+	return slot != null and slot.is_overclocked
+
+
+func get_drink_stacks(id: StringName) -> int:
+	var slot := get_drink_slot(id)
+	return slot.stacks if slot != null else 0
+
+
+func get_total_common_stacks() -> int:
+	var total: int = 0
+	for slot: DrinkSlot in tray:
+		if slot.data != null and slot.data.rarity == DrinkData.Rarity.COMMON:
+			total += slot.stacks
+	return total
+
+
+func has_fold_space() -> bool:
+	return is_drink_overclocked(&"warp_soda")
+
+
+
+
+func can_buy_drink(drink: DrinkData) -> bool:
+	if drink == null:
+		return false
+	if drink.rarity == DrinkData.Rarity.KEY_ITEM:
+		return not has_valve
+	var existing := get_drink_slot(drink.id)
+	if existing != null:
+		return existing.stacks < drink.max_stacks
+	return true
+
+
+func buy_drink(drink: DrinkData, is_g0: bool = false) -> Dictionary:
+	if not can_buy_drink(drink):
+		return {"ok": false, "msg": "MAXED OUT", "color": Color.ORANGE_RED}
+	var cost: int = get_drink_buy_cost(drink, is_g0)
+	if not spend_juice(cost):
+		return {"ok": false, "msg": "NOT ENOUGH $", "color": Color.ORANGE_RED}
+
+	upgrades_purchased_this_run += 1
+
+	if drink.id == &"missing_valve":
+		has_valve = true
+		tray_changed.emit()
+		return {"ok": true, "msg": "VALVE INSTALLED — FANGSHI SHOT ONLINE!", "color": Color.GOLD}
+
+	var existing := get_drink_slot(drink.id)
+	if existing != null:
+		existing.stacks += 1
+	else:
+		var slot := DrinkSlot.new()
+		slot.data = drink
+		slot.stacks = 1
+		tray.append(slot)
+
+	_sync_vital_caps_after_change()
+	tray_changed.emit()
+	return {"ok": true, "msg": "BOUGHT %s" % drink.display_name.to_upper(), "color": Color.CYAN}
+
+
+func grant_random_drink(rarity: DrinkData.Rarity) -> DrinkData:
+	var drink: DrinkData = drink_pool.pick_random_drop(self, rarity)
+	if drink == null:
+		return null
+	var existing := get_drink_slot(drink.id)
+	if existing != null:
+		existing.stacks += 1
+	else:
+		var slot := DrinkSlot.new()
+		slot.data = drink
+		slot.stacks = 1
+		tray.append(slot)
+	_sync_vital_caps_after_change()
+	tray_changed.emit()
+	return drink
+
+
+
+# --- 7-BOSS LIFECYCLE ---
+func is_boss_garden() -> bool:
+	return active_boss_rule != ""
+
+
+func is_boss_siren_garden() -> bool:
+	return current_garden > 0 and current_garden == next_boss_garden - 1
+
+
+func is_boss_door_locked_garden() -> bool:
+	return current_garden > 0 and current_garden == next_boss_garden - 1
+
+
+func get_boss_info(boss_id: String) -> Dictionary:
+	return BOSS_DEFS.get(boss_id, {"name": "BOSS", "desc": ""})
+
+
+func _draw_next_boss_id(target_garden: int) -> String:
+	if boss_bag.is_empty():
+		boss_bag = ACTIVE_BOSS_IDS.duplicate()
+		boss_bag.shuffle()
+	for i in range(boss_bag.size()):
+		var candidate: String = boss_bag[i]
+		if candidate == "no_armor" and target_garden < 8:
+			continue
+		boss_bag.remove_at(i)
+		return candidate
+	return boss_bag.pop_front()
+
+
+func ensure_upcoming_boss_rolled() -> void:
+	if upcoming_boss_rule == "":
+		upcoming_boss_rule = _draw_next_boss_id(next_boss_garden)
+
+
+func activate_boss_if_due() -> bool:
+	if current_garden == next_boss_garden:
+		ensure_upcoming_boss_rolled()
+		active_boss_rule = upcoming_boss_rule
+		upcoming_boss_rule = ""
+		boss_time_remaining = 60.0 if active_boss_rule == "rush" else 0.0
+		return true
+	active_boss_rule = ""
+	boss_time_remaining = 0.0
+	ensure_upcoming_boss_rolled()
+	return false
+
+
+func finalize_boss_victory() -> Dictionary:
+	if not is_boss_garden():
+		return {"was_boss": false}
+	var beaten_id: String = active_boss_rule
+	bosses_defeated += 1
+	active_boss_rule = ""
+	boss_time_remaining = 0.0
+
+	var step: int = randi_range(3, 5) if current_garden >= 20 else randi_range(4, 6)
+	next_boss_garden = current_garden + step
+	upcoming_boss_rule = ""
+	ensure_upcoming_boss_rolled()
+	return {"was_boss": true, "boss_id": beaten_id}
+
+
+func pick_random_boss_macro_buff() -> Dictionary:
+	return BOSS_MACRO_BUFFS.pick_random()
+
+
+func get_unoverclocked_drinks() -> Array[DrinkSlot]:
+	var pool: Array[DrinkSlot] = []
+	for slot: DrinkSlot in tray:
+		if slot != null and slot.data != null and not slot.is_overclocked:
+			pool.append(slot)
+	return pool
+
+
+func roll_larry_tap_offers(count: int = 3) -> Array[DrinkSlot]:
+	var pool := get_upgradable_drinks()
+	pool.shuffle()
+	return pool.slice(0, mini(count, pool.size()))
+
+
+
+func fangshi_shot_drink(slot: DrinkSlot) -> bool:
+	if not has_valve or slot == null or slot.data == null or slot.oc_level >= 2:
+		return false
+	var cost: int = get_next_fangshot_cost(slot)
+	if not spend_juice(cost):
+		return false
+	slot.oc_level += 1
+	_sync_vital_caps_after_change()
+	drink_overclocked.emit(slot)
+	tray_changed.emit()
+	return true
+
+
+func _sync_vital_caps_after_change() -> void:
+	fruits_remaining = 1
+	current_armor = get_max_armor()
+	_sync_lasso_ability()
+
+func _sync_lasso_ability() -> void:
+	if has_drink(&"spaghetti_sauce"):
+		if not ("Lasso Larry" in equipped_abilities):
+			equipped_abilities.append("Lasso Larry")
+		if not ability_charges.has("Lasso Larry"):
+			ability_charges["Lasso Larry"] = {"current": 1, "total": 1}
+	else:
+		equipped_abilities.erase("Lasso Larry")
+		ability_charges.erase("Lasso Larry")
+
+
+
+# --- HOOK EVENTS ---
+func on_drive_thru_reroll() -> void:
+	total_rerolls_this_run += 1
+	var slot := get_drink_slot(&"free_refill")
+	if slot != null:
+		slot.tracked_value += float(12 if slot.is_overclocked else 8)
+		tray_changed.emit()
+
+
+func on_snake_eyes_bet() -> int:
+	bets_placed_this_run += 1
+	var refund: int = 0
+	var slot := get_drink_slot(&"dollar_daiquiri")
+	if slot != null:
+		slot.tracked_value += float(15 if slot.is_overclocked else 10)
+		if slot.is_overclocked:
+			refund = 2
+			add_juice(refund)
+		tray_changed.emit()
+	return refund
+
+
+
+
+
+
+
+
+func on_rock_destroyed(count: int = 1) -> int:
+	if count <= 0:
+		return 0
+	var ci := get_drink_slot(&"crushed_ice")
+	if ci != null and ci.is_overclocked:
+		var gain: int = 8 * count
+		ci.tracked_value += float(gain)
+		tray_changed.emit()
+		return gain
+	return 0
+
+
+func on_gold_fruit_eaten() -> Dictionary:
+	var res := {"base_gain": 0, "x_total": 0.0}
+	var s24 := get_drink_slot(&"syrup_24k")
+	if s24 != null:
+		s24.tracked_value += 2.0
+		res.base_gain = 2
+		if s24.is_overclocked:
+			syrup_24k_x_bonus += 0.02
+			res.x_total = 1.0 + syrup_24k_x_bonus
+		tray_changed.emit()
+	return res
+
+
+func on_wrap_fruit_eaten() -> Dictionary:
+	var res := {"base_gain": 0, "armor_restored": false}
+	var ws := get_drink_slot(&"wrap_sheet")
+	if ws != null:
+		ws.tracked_value += 6.0
+		res.base_gain = 6
+		if ws.is_overclocked and restore_armor(1):
+			res.armor_restored = true
+		tray_changed.emit()
+	return res
+
+
+func on_butter_ghost_cross() -> int:
+	if butter_triggered_this_garden:
+		return 0
+	var sb := get_drink_slot(&"stick_of_butter")
+	if sb != null and sb.is_overclocked:
+		butter_triggered_this_garden = true
+		sb.tracked_value += 15.0
+		tray_changed.emit()
+		return 15
+	return 0
+
+
+func on_crazy_straw_taken() -> float:
+	var cs := get_drink_slot(&"crazy_straw")
+	if cs != null and cs.is_overclocked:
+		cs.tracked_value += 0.20
+		tray_changed.emit()
+		return 1.0 + cs.tracked_value
+	return 1.0
+
+
+func restore_armor(amount: int = 1) -> bool:
+	var max_a: int = get_max_armor()
+	if amount <= 0 or current_armor >= max_a:
+		return false
+	current_armor = mini(max_a, current_armor + amount)
+	return true
+
+
+func consume_armor() -> bool:
+	if current_armor <= 0:
+		return false
+	current_armor -= 1
+	armor_breaks_this_garden += 1
+	var first_loss: bool = not lost_armor_this_garden
+	lost_armor_this_garden = true
+	if first_loss:
+		var ice := get_drink_slot(&"ice_pack")
+		if ice != null and ice.is_overclocked:
+			ice.tracked_value += 0.25
+			tray_changed.emit()
+	return true
+
+
+func on_garden_cleared() -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	if is_garden_zero():
+		return events
+
+	var nat := get_drink_slot(&"hundred_percent_natural")
+	if nat != null and nat.is_overclocked and not dropped_combo_this_garden and fruits_eaten_this_garden > 0:
+		nat.tracked_value += 0.40
+		tray_changed.emit()
+		events.append({"text": "100%% NATURAL  X%.2f!" % (1.0 + nat.tracked_value), "color": Color.LIME_GREEN})
+
+	return events
+
+
+func try_use_pickle_save() -> bool:
+	return false
+
+
+# --- CORE STATS & SCORING MATH ---
+
+
+
+func get_base_fruit_reward(_fruits_on_screen: int = 1, live_rocks: int = 0, timer_left: float = 0.0) -> int:
+	var base: int = 1
+
+	var hc := get_drink_slot(&"hot_cocoa")
+	if hc != null:
+		base += (10 if hc.is_overclocked else 5) * hc.stacks
+
+
+	var ci := get_drink_slot(&"crushed_ice")
+	if ci != null:
+		base += (live_rocks * 3) + int(ci.tracked_value)
+
+
+	var fr := get_drink_slot(&"free_refill")
+	if fr != null:
+		base += int(fr.tracked_value)
+
+	var dd := get_drink_slot(&"dollar_daiquiri")
+	if dd != null:
+		base += int(dd.tracked_value)
+
+	var s24 := get_drink_slot(&"syrup_24k")
+	if s24 != null:
+		base += int(s24.tracked_value)
+
+	var ws := get_drink_slot(&"wrap_sheet")
+	if ws != null:
+		base += int(ws.tracked_value)
+
+	var sb := get_drink_slot(&"stick_of_butter")
+	if sb != null:
+		base += int(sb.tracked_value)
+
+
+	if has_drink(&"six_pack"):
+		base += get_total_common_stacks()
+
+	if has_drink(&"tip_jar"):
+		base += floori(float(juice) * 0.5)
+
+	if has_drink(&"espresso") and timer_left > 0.0:
+		base += 6 * floori(timer_left)
+
+	if has_drink(&"short_stack") and not is_garden_zero():
+		base += 6 * (fruits_eaten_this_garden + 1)
+
+	if has_drink(&"ice_pack") and armor_breaks_this_garden > 0:
+		base += 6 * armor_breaks_this_garden
+
+	return maxi(1, base)
+
+
+func get_drink_x_multiplier(timer_left: float = 0.0) -> float:
+	var x_mult: float = 1.0
+
+	var nat := get_drink_slot(&"hundred_percent_natural")
+	if nat != null and nat.is_overclocked:
+		x_mult += nat.tracked_value
+
+	var ice := get_drink_slot(&"ice_pack")
+	if ice != null and ice.is_overclocked:
+		x_mult += ice.tracked_value
+
+	var cstr := get_drink_slot(&"crazy_straw")
+	if cstr != null and cstr.is_overclocked:
+		x_mult += cstr.tracked_value
+
+	var hchips := get_drink_slot(&"house_chips")
+	if hchips != null and hchips.is_overclocked:
+		x_mult += hchips.tracked_value
+
+	if is_drink_overclocked(&"syrup_24k"):
+		x_mult += syrup_24k_x_bonus
+
+	if is_drink_overclocked(&"six_pack"):
+		x_mult += 0.08 * float(get_total_common_stacks())
+
+	if is_drink_overclocked(&"broken_bottle") and severed_segments_this_garden > 0:
+		x_mult += 0.02 * float(severed_segments_this_garden)
+
+	if has_fold_space() and fold_space_bites_this_garden > 0:
+		x_mult += 0.25 * float(fold_space_bites_this_garden)
+
+	if is_drink_overclocked(&"espresso") and timer_left > 0.0:
+		x_mult += 0.15 * timer_left
+
+	return maxf(1.0, x_mult)
+
 
 func get_combo_step() -> int:
-	return maxi(1, 1 + bundle_combo_step_bonus)
+	return 1
 
-func get_awakening_base_multiplier(fold_space_bites: int = 0, severed_segments: int = 0) -> float:
-	var mult: float = 1.0
-	if is_set_awakened(PulpBundleData.BundleSet.MULTIBALL):
-		mult *= 1.25 + (0.25 * float(get_effective_max_fruits()))
-	if is_set_awakened(PulpBundleData.BundleSet.FOLD_SPACE) and fold_space_bites > 0:
-		mult *= 1.0 + (0.25 * float(fold_space_bites))
-	if is_set_awakened(PulpBundleData.BundleSet.PHASE_SLICE) and severed_segments > 0:
-		mult *= 1.0 + (0.05 * float(severed_segments))
-	return mult
+
+func get_combo_cap() -> int:
+	return 999999
+
+
+func get_starting_combo() -> int:
+	return get_drink_stacks(&"pickle_juice") if is_drink_overclocked(&"pickle_juice") else 0
+
+
+func get_combo_floor() -> int:
+	if is_drink_overclocked(&"pickle_juice"):
+		return mini(get_starting_combo(), maxi(0, get_combo_cap() - 1))
+	return 0
+
+
+
+func get_compact_ratio() -> int:
+	var c := get_drink_slot(&"concentrate")
+	if c == null:
+		return 1
+	return 5 if c.is_overclocked else 2
+
+
+
+
+func get_grid_dimensions() -> Vector2i:
+	return _dims_for_boss_rule(active_boss_rule)
+
+
+func get_next_grid_dimensions() -> Vector2i:
+	if current_garden + 1 == next_boss_garden:
+		ensure_upcoming_boss_rolled()
+		return _dims_for_boss_rule(upcoming_boss_rule)
+	return _dims_for_boss_rule("")
+
+
 
 func get_base_passive_gps() -> float:
 	return 0.0
 
-func get_effective_pickup_reach() -> int:
-	if is_set_awakened(PulpBundleData.BundleSet.EXTENDED_REACH):
-		return maxi(2, extended_reach_level) # 2 -> 5x5 grid
-	return extended_reach_level
 
-# --- ENDLESS SCALING ---
-##15, 20, 30, 45, 65, 90, 120, 155, 195, 240, X1.25^n-10
-func get_effective_garden_goal(garden_num: int) -> int:
-	var base_goal: float
-	if garden_num <= 10:
-		base_goal = 15.0 + (5.0 * float(garden_num * (garden_num - 1)) / 2.0)
-	else:
-		base_goal = 240.0 * pow(1.25, garden_num - 10)
-	return roundi(base_goal * pow(1.40, debuff_stacks.get("goal_tax", 0)))
-
-func get_grid_dimensions() -> Vector2i:
-	var w := BASE_GRID_W - (reblend_count * 2)
-	var h := BASE_GRID_H - (reblend_count * 2)
-	if has_voucher("edge_lord"): w += 4; h += 3
-	if has_voucher("open_range"): w += 4; h += 3
-	return Vector2i(maxi(MIN_GRID_W, w), maxi(MIN_GRID_H, h))
-
-func get_garden_rock_count(garden_num: int) -> int:
-	var dims := get_grid_dimensions()
-	var base_rocks: int = (5 + garden_num) + bundle_flat_rocks_bonus + (reblend_count * 6)
-	var mult: int = 1 << debuff_stacks.get("rockslide", 0)
-	var hard_cap: int = floori(float(dims.x * dims.y) * 0.38)
-	return clampi(base_rocks * mult, 0, hard_cap)
-
-func get_base_tick_speed() -> float:
-	var overclock_stacks: int = debuff_stacks.get("overclock", 0)
-	var speed: float = BASE_TICK_SPEED * bundle_speed_mult
-	speed /= pow(1.25, overclock_stacks)
-	speed /= pow(1.12, reblend_count)
-	return clampf(speed, 0.055, 1.0)
-
-func get_combo_window() -> float:
-	var bonus: float = bundle_combo_timer_bonus + (2.5 if is_set_awakened(PulpBundleData.BundleSet.EXTENDED_REACH) else 0.0)
-	var penalty: float = float(debuff_stacks.get("short_fuse", 0)) * 1.0
-	return maxf(1.5, BASE_COMBO_WINDOW + bonus - penalty)
-
-func get_effective_max_fruits() -> int:
-	var base_f: int = BASE_MAX_FRUITS + bundle_max_fruits_bonus
-	var mult: int = 1
-	if has_voucher("fruit_basket"): mult *= 2
-	if has_voucher("multiball"): mult *= 2
-	return maxi(1, base_f * mult)
-
-func get_ghost_tail_length() -> int:
-	return bundle_ghost_tail_segments
-
-func get_golden_fruit_chance() -> float:
-	var chance: float = 0.05 + bundle_gold_chance_bonus
-	if has_voucher("midas_touch"):
-		chance += 0.06
-	return clampf(chance, 0.0, 1.0)
-
-# --- ECONOMY, PUNCH CARD & RE-BLEND ---
+# --- ECONOMY & REROLLS ---
 func add_juice(amount: int) -> void:
 	juice += amount
 	if amount > 0:
 		total_juice_earned_this_run += amount
 	juice_changed.emit(juice)
+
 
 func spend_juice(amount: int) -> bool:
 	if amount <= 0:
@@ -351,111 +991,27 @@ func spend_juice(amount: int) -> bool:
 	juice_changed.emit(juice)
 	return true
 
-func get_interest_cap() -> int:
-	var cap: int = BASE_INTEREST_CAP
-	if has_voucher("seed_money"): cap += 3
-	if has_voucher("money_tree"): cap += 5
-	cap -= debuff_stacks.get("dry_spell", 0) * 2
-	return maxi(0, cap)
 
-func collect_interest() -> int:
-	var cap := get_interest_cap()
-	if cap <= 0 or juice < 5:
-		return 0
-	var earned := mini(cap, floori(float(juice) / 5.0))
-	if earned > 0:
-		add_juice(earned)
-	return earned
 
 func register_drive_thru_visit() -> void:
 	drive_thru_visits += 1
-	var cycle: int = floori(float(drive_thru_visits - 1) / 3.0)
-	roll_voucher_for_cycle(cycle)
 
 
+func is_garden_zero() -> bool:
+	return current_garden == 0
+
+
+func get_heads_chance() -> float:
+	return 0.50
+
+func get_box_cost() -> int:
+	return G0_BOX_COST if is_garden_zero() else BOX_COST
+	
+	
 
 func trigger_reblend() -> void:
 	reblend_count += 1
 	go_back_garden_requested.emit()
-
-func get_stand_card_cost(tier: int) -> int:
-	var base_cost: int = 4 if tier == PulpBundleData.Tier.COMMON else 8
-	var discount: int = 2 if has_voucher("wholesale") else (1 if has_voucher("clearance") else 0)
-	return maxi(1, base_cost - discount)
-
-func get_back_counter_cost(tier: int) -> int:
-	# Luxury markup for targeted set completion
-	return 10 if tier == PulpBundleData.Tier.COMMON else 16
-
-func get_refresh_cost(refreshes_used_this_visit: int) -> int:
-	var free_rolls: int = 1 + (1 if has_voucher("loaded_dice") else 0)
-	if refreshes_used_this_visit < free_rolls:
-		return 0
-	var paid_step: int = (refreshes_used_this_visit - free_rolls) + 1
-	var cost: int = floori(float(paid_step * (paid_step + 1)) / 2.0) + debuff_stacks.get("dry_spell", 0)
-	if has_voucher("wholesale"):
-		cost = maxi(1, floori(float(cost) * 0.5))
-	return cost
-
-func get_max_bets_per_visit() -> int:
-	return maxi(0, BASE_BETS_PER_VISIT - debuff_stacks.get("cold_table", 0))
-
-func get_heads_chance() -> float:
-	return 0.50 + (0.08 if has_voucher("clover") else 0.0)
-
-# --- VOUCHERS & 5-GARDEN CURSES ---
-func has_voucher(id: String) -> bool:
-	return owned_vouchers.get(id, false)
-
-func roll_voucher_for_cycle(cycle: int) -> void:
-	if cycle == last_voucher_cycle and active_voucher_id != "":
-		return
-	last_voucher_cycle = cycle
-	var eligible: Array[String] = []
-	for id in VOUCHERS.keys():
-		if has_voucher(id):
-			continue
-		var req: String = VOUCHERS[id]["requires"]
-		if req != "" and not has_voucher(req):
-			continue
-		eligible.append(id)
-	if eligible.is_empty():
-		active_voucher_id = ""
-		return
-	eligible.shuffle()
-	active_voucher_id = eligible[0]
-
-func buy_active_voucher() -> bool:
-	if active_voucher_id == "" or has_voucher(active_voucher_id):
-		return false
-	var cost: int = VOUCHERS[active_voucher_id]["cost"]
-	if not spend_juice(cost):
-		return false
-	owned_vouchers[active_voucher_id] = true
-	return true
-
-func roll_debuff_choices(count: int = 3) -> Array[String]:
-	var eligible: Array[String] = []
-	for id in DEBUFFS.keys():
-		match id:
-			"overclock":
-				if get_base_tick_speed() > 0.061: eligible.append(id)
-			"rockslide":
-				if debuff_stacks.get("rockslide", 0) < 3: eligible.append(id)
-			"short_fuse":
-				if (BASE_COMBO_WINDOW - float(debuff_stacks.get("short_fuse", 0))) > 1.51: eligible.append(id)
-			"dry_spell":
-				if get_interest_cap() > 0: eligible.append(id)
-			"cold_table":
-				if get_max_bets_per_visit() > 0: eligible.append(id)
-			_:
-				eligible.append(id)
-	eligible.shuffle()
-	return eligible.slice(0, mini(count, eligible.size()))
-
-func apply_debuff(id: String) -> void:
-	debuff_stacks[id] = debuff_stacks.get(id, 0) + 1
-
 
 ##"Colors", "Patterns", "Backgrounds", "Avatars", "Banners", "Frames"
 var cosmetic_data = {

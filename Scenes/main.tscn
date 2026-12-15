@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://ej1fucvealik" path="res://Scripts/main.gd" id="1_jjgbg"]
 [ext_resource type="Texture2D" uid="uid://dfc0pa2sc2vn0" path="res://Assets/Templates/snake_fill.png" id="2_21xkr"]
 [ext_resource type="PackedScene" uid="uid://big1tpxvk7yl2" path="res://Scenes/Menus/pause_menu.tscn" id="3_8gbba"]
-[ext_resource type="PackedScene" uid="uid://c4g22t44wwwae" path="res://Scenes/Menus/upgrade_menu.tscn" id="3_jjvhh"]
 [ext_resource type="PackedScene" uid="uid://d3rfwv84ov8cy" path="res://Scenes/Menus/garden_complete_screen.tscn" id="4_kry3j"]
+[ext_resource type="StyleBox" uid="uid://cwah74vudbgfi" path="res://Scenes/UI/settings_panel_stylebox.tres" id="6_wsu2k"]
 [ext_resource type="FontFile" uid="uid://cha75a3r45es6" path="res://Assets/Fonts/easvhs.ttf" id="6_ynf5e"]
 [ext_resource type="Script" uid="uid://cd8gpfrfjaxoi" path="res://Scripts/drive_thru_overlay.gd" id="10_6iyac"]
 [ext_resource type="Script" uid="uid://b05ianfcdkivw" path="res://Scripts/run_info_overlay.gd" id="10_fdnlq"]
@@ -40,7 +40,9 @@ border_blend = true
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g6miv"]
 content_margin_bottom = 4.0
-bg_color = Color(0, 0, 0, 0.11764706)
+bg_color = Color(0, 0, 0, 0.39215687)
+expand_margin_left = 8.0
+expand_margin_right = 8.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b3802"]
 content_margin_left = 32.0
@@ -102,6 +104,22 @@ script = ExtResource("1_jjgbg")
 [node name="TrailContainer" type="Node2D" parent="." unique_id=1973846561]
 z_index = -5
 
+[node name="BG-World" type="ColorRect" parent="." unique_id=589916311]
+z_index = -10
+custom_minimum_size = Vector2(1280, 960)
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -2480.0
+offset_bottom = -864.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(5, 5)
+pivot_offset = Vector2(320, 320)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+color = Color(0.133333, 0.133333, 0.133333, 1)
+
 [node name="Background-Color-Rect" type="ColorRect" parent="." unique_id=1628334374]
 z_index = -10
 custom_minimum_size = Vector2(1280, 960)
@@ -150,8 +168,6 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_21xkr")
 [node name="UI" type="CanvasLayer" parent="." unique_id=197928118]
 layer = 0
 
-[node name="UpgradeMenu" parent="UI" unique_id=1614028100 instance=ExtResource("3_jjvhh")]
-
 [node name="GardenCompleteScreen" parent="UI" unique_id=1270649660 instance=ExtResource("4_kry3j")]
 
 [node name="InputBlocker" type="ColorRect" parent="UI" unique_id=2034536082]
@@ -180,13 +196,51 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="TopPanel" type="PanelContainer" parent="UI" unique_id=1145105892]
+visible = false
+custom_minimum_size = Vector2(0, 64)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -160.0
+offset_bottom = 48.0
+grow_horizontal = 0
+theme_override_styles/panel = ExtResource("6_wsu2k")
+
+[node name="HUDTop" type="HBoxContainer" parent="UI/TopPanel" unique_id=1656441960]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_constants/separation = 320
+alignment = 1
+
+[node name="GardenLabel" type="RichTextLabel" parent="UI/TopPanel/HUDTop" unique_id=1631064447]
+custom_minimum_size = Vector2(256, 32)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0.9529412, 0.8980392, 0.67058825, 1)
+theme_override_constants/shadow_outline_size = 0
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/outline_size = 4
+theme_override_fonts/normal_font = ExtResource("6_ynf5e")
+theme_override_font_sizes/normal_font_size = 32
+theme_override_font_sizes/bold_font_size = 36
+bbcode_enabled = true
+text = "G-99"
+fit_content = true
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="BannerHUD" type="MarginContainer" parent="UI" unique_id=511128943]
 custom_minimum_size = Vector2(1280, 0)
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -96.0
+offset_top = -160.0
 grow_horizontal = 2
 grow_vertical = 0
 
@@ -220,14 +274,14 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -416.0
-offset_bottom = -128.0
+offset_right = -24.0
+offset_bottom = -156.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_g6miv")
 
 [node name="ScalingFeed" type="VBoxContainer" parent="UI/ScalingPanel" unique_id=1921507468]
-custom_minimum_size = Vector2(384, 0)
+custom_minimum_size = Vector2(352, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8

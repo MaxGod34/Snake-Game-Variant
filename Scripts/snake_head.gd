@@ -33,8 +33,10 @@ var juke_and_jive_is_active: bool = false
 @onready var overdrive_particles = $OverdriveParticles
 var is_overdrive_active = false
 
-
 @onready var temp_speed_boost_timer: Timer = $TempSpeedBoostTimer
+
+var turn_lockout_time: float = 0.0
+var catdog_step_protected: bool = false
 
 func _ready():
 	head_color = Color.LIME
@@ -48,7 +50,9 @@ func _ready():
 	phase_timer.timeout.connect(_on_phase_timer_timeout)
 	temp_speed_boost_timer.timeout.connect(_on_temp_speed_boost_timer_timeout)
 
-func _process(_delta):
+func _process(delta):
+	if turn_lockout_time > 0.0:
+		turn_lockout_time = maxf(0.0, turn_lockout_time - delta)
 	reset_head_color()
 
 
@@ -97,9 +101,13 @@ func _unhandled_input(event: InputEvent):
 	if requested_dir == reference_dir:
 		return
 	if not allow_reverse and requested_dir == -reference_dir:
+		if GameManager.get_drink_oc_level(&"tail_feather") >= 1 and turn_lockout_time <= 0.0:
+			if main.try_catdog_flip():
+				turn_lockout_time = 0.18 # Prevents accidental double-flip
 		return
 
 	input_queue.append(requested_dir)
+	turn_lockout_time = 0.18 # Locks out CatDog for 0.18s after every normal 90° turn
 	handle_juke_and_jive()
 
 
@@ -108,12 +116,16 @@ func on_move_timer_timeout():
 	if main.is_game_over:
 		return
 
-	# Free-steer / hallway mode after garden clear
 	if main.room_phase != main.RoomPhase.PLAYING:
 		if not input_queue.is_empty():
 			current_direction = input_queue.pop_front()
 		main.step_transition_head(current_direction)
 		return
+
+	# Consume 1 CatDog phase step for this tick (stays true through this tick's Area2D overlap)
+	catdog_step_protected = main.catdog_phase_steps_left > 0
+	if main.catdog_phase_steps_left > 0:
+		main.catdog_phase_steps_left -= 1
 
 	if not input_queue.is_empty():
 		var next_dir: Vector2 = input_queue.pop_front()
@@ -122,39 +134,44 @@ func on_move_timer_timeout():
 
 	var next_position = global_position + (current_direction * tile_size)
 
-	# --- Self-Collision Check (Auto-Trigger Phase Shift) ---
-	if not GameManager.is_phasing and not juke_and_jive_is_active and main.is_position_occupied(next_position):
-		var phase_data = GameManager.ability_charges.get("Phase Shift")
-		if phase_data and phase_data.current > 0:
-			phase_data.current -= 1
-			activate_phase_shift(2.0)
-			main.update_hud()
-		else:
-			emit_signal("hit_self")
-			return
-
-	# --- Wall Check (Auto-Trigger Burrow) ---
+	# --- 1. Wall Check (Warp Soda = 0 Armor; Subspace Fold tracks axis) ---
 	if main.is_position_out_of_bounds(next_position):
-		var burrow_data = GameManager.ability_charges.get("Burrow")
-		if burrow_data != null and burrow_data.current > 0:
+		var free_wrap: bool = GameManager.has_free_wall_wrap()
+		if free_wrap or GameManager.consume_armor():
 			var grid_pos = (next_position - main.tile_offset) / main.tile_size
+			var wrapped_x: bool = (grid_pos.x < 0 or grid_pos.x >= main.grid_width)
+			var wrapped_y: bool = (grid_pos.y < 0 or grid_pos.y >= main.grid_height)
 			if grid_pos.x < 0: grid_pos.x = main.grid_width - 1
 			if grid_pos.x >= main.grid_width: grid_pos.x = 0
 			if grid_pos.y < 0: grid_pos.y = main.grid_height - 1
 			if grid_pos.y >= main.grid_height: grid_pos.y = 0
 			next_position = (grid_pos * tile_size) + main.tile_offset
-
-			burrow_data.current -= 1
-			main.burrowed_this_garden = true
-			main.update_hud()
+			main.on_wall_wrapped(free_wrap, wrapped_x, wrapped_y, Vector2i(grid_pos), next_position)
 			reset_head_color()
 		else:
 			emit_signal("hit_self")
 			return
 
+	# --- 2. Self-Collision Check ---
+	var hits_body: bool = main.is_position_occupied(next_position)
+	var intangible: bool = main.is_submerged or catdog_step_protected or GameManager.is_phasing or juke_and_jive_is_active
+	if not intangible and hits_body:
+		if GameManager.consume_armor():
+			activate_phase_shift(1.5)
+			main.on_armor_spent("TAIL", next_position)
+		else:
+			emit_signal("hit_self")
+			return
+
+	# Broken Bottle severs on Armor phase, NOT while submerged underneath the board
+	if GameManager.is_phasing and not main.is_submerged and hits_body and GameManager.get_drink_oc_level(&"broken_bottle") >= 1:
+		main.sever_tail_at_position(next_position)
+
 	var previous_position = global_position
 	global_position = next_position
 	moved.emit(previous_position)
+
+
 
 
 
@@ -165,21 +182,33 @@ func _on_head_area_area_entered(area):
 	if area is Fruit or area.is_in_group("fruits"):
 		emit_signal("ate_fruit", area)
 		return
+	var intangible: bool = main.is_submerged or catdog_step_protected or GameManager.is_phasing or juke_and_jive_is_active
 	if area is SnakeBody:
-		if not GameManager.is_phasing and not juke_and_jive_is_active:
+		if not intangible:
 			emit_signal("hit_self")
 		return
 	if area is Rock:
-		var tenderizer_data = GameManager.ability_charges.get("Tenderizer")
-		if tenderizer_data and tenderizer_data.current > 0:
-			tenderizer_data.current -= 1
-			GameManager.add_juice(1)
-			main.push_scaling_feed("TENDERIZER  +1 L", Color.ORANGE)
-			main.update_hud()
-			main.destroy_obstacle(area)
+		if intangible or not (area in main.spawned_obstacles):
+			return
+		if GameManager.consume_armor():
+			main.destroy_obstacle(area, true)
+			main.on_armor_spent("ROCK", area.position)
 		else:
 			emit_signal("hit_self")
 		return
+
+func reset_head_color():
+	var col: Color = head_color
+	if juke_and_jive_is_active:
+		col = Color.DEEP_SKY_BLUE
+	elif GameManager.is_phasing or catdog_step_protected:
+		col = Color.MEDIUM_VIOLET_RED
+	elif GameManager.burrow_is_active:
+		col = Color.WHITE
+	if is_instance_valid(main) and main.is_submerged:
+		col.a = 0.45
+	fill_sprite.modulate = col
+
 
 
 
@@ -252,18 +281,6 @@ func _on_phase_timer_timeout():
 	GameManager.is_phasing = false
 
 
-
-# helper function to safely reset the head color
-func reset_head_color():
-	if juke_and_jive_is_active:
-		fill_sprite.modulate = Color.DEEP_SKY_BLUE
-	elif GameManager.is_phasing:
-		fill_sprite.modulate = Color.MEDIUM_VIOLET_RED
-	elif GameManager.burrow_is_active:
-		fill_sprite.modulate = Color.WHITE
-
-	else:
-		fill_sprite.modulate = head_color
 
 func activate_temporary_speed_boost(speed_multiplier: float, duration: float):
 	print("SPEED BOOST for %s seconds!" % duration)

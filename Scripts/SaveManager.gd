@@ -1,31 +1,30 @@
 extends Node
 
-# This is the master dictionary that will hold all our persistent data.
-var save_data = {}
+const SAVE_PATH: String = "user://savegame.json"
 
-# This is the path to our save file.
-const SAVE_PATH = "user://savegame.json"
+var save_data: Dictionary = {}
 
-func _ready():
-	# When the game first boots up, we immediately try to load any existing save data.
+
+func _ready() -> void:
 	save_data = _get_default_save_data()
 	load_game()
 
+
 func _get_default_save_data() -> Dictionary:
 	return {
-		# --- Currencies & Unlocks --- #
+		# --- Currencies & Unlocks ---
 		"serpent_fangs": 0,
 		"unlocked_classes": [
 			"Mulligan", "Larry", "Comboisseur", "Doubles",
 			"Ghost", "Tycoon", "Mineral", "Sniper",
-			],
+		],
 		"unlocked_cosmetics": {
 			"colors": ["Default White", "Default Purple", "Default Lime"],
 			"patterns": ["Default"],
 			"backgrounds": ["Default"],
 			"avatars": ["Default"],
 			"frames": ["Default"],
-			"banners": ["Default"]
+			"banners": ["Default"],
 		},
 		"equipped_cosmetics": {
 			"head_color": "Default Lime",
@@ -34,14 +33,15 @@ func _get_default_save_data() -> Dictionary:
 			"background": "Default",
 			"avatar": "Default",
 			"frame": "Default",
-			"banner": "Default"
+			"banner": "Default",
 		},
-		# --- {Per-Class Difficulty Progression ---
+		# --- Legacy Class Keys (Kept so menus don't null-ref) ---
 		"class_progression": {},
 		"class_highest_tier_beaten": {},
-		# --- Career Statistics & Milestones ---
+		# --- Run Stats ---
 		"high_score": 0,
-		"total_pulp_earned": 0,
+		"highest_garden_reached": 0,
+		"total_fruits_eaten": 0,
 		"total_juice_earned": 0,
 		"milestone_progress": {
 			"total_deaths": 0,
@@ -49,169 +49,107 @@ func _get_default_save_data() -> Dictionary:
 			"highest_garden_reached": 0,
 			"prestiges_completed": 0,
 			"rocks_destroyed": 0,
-			"combos_achieved": 0
+			"combos_achieved": 0,
 		},
-		"unlocked_milestones": []
+		"unlocked_milestones": [],
 	}
 
-func save_game():
-	# This function saves the current state of our save_data to a file.
-	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	# We convert our dictionary to a JSON string, which is a clean, human-readable format.
-	var json_string = JSON.stringify(save_data)
-	file.store_string(json_string)
-	print("Game Saved!")
 
-func load_game():
-	# This function now safely loads data and handles potential corruption.
+func save_game() -> void:
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		push_warning("SaveManager: Could not open save file for writing.")
+		return
+	file.store_string(JSON.stringify(save_data, "\t"))
+
+
+func load_game() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
-		print("No save file found. Using default data.")
 		return
-		
-	var file = FileAccess.open(SAVE_PATH, FileAccess.READ)
-	var json = JSON.new()
-	
-	var parse_error = json.parse(file.get_as_text())
-	if parse_error != OK:
-		print("Error parsing save file: ", json.get_error_message())
+
+	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if file == null:
 		return
-		
-	var loaded_data = json.data
-	
 
-	# Instead of blindly overwriting, we now check each key.
-	for key in save_data:
-		if loaded_data.has(key):
-			# Special check for our nested dictionary to prevent corruption.
-			if key == "unlocked_cosmetics" and typeof(loaded_data[key]) == TYPE_DICTIONARY:
-				save_data[key] = loaded_data[key]
-			elif key != "unlocked_cosmetics":
-				save_data[key] = loaded_data[key]
-			
-	print("Save file loaded successfully!")
+	var json := JSON.new()
+	if json.parse(file.get_as_text()) != OK or typeof(json.data) != TYPE_DICTIONARY:
+		push_warning("SaveManager: Save file corrupted or unreadable; using defaults.")
+		return
 
-func reset_save_data():
+	var loaded: Dictionary = json.data
+	for key in save_data.keys():
+		if not loaded.has(key):
+			continue
+		# Merge nested dicts so adding new keys later won't wipe defaults
+		if typeof(save_data[key]) == TYPE_DICTIONARY and typeof(loaded[key]) == TYPE_DICTIONARY:
+			for sub_key in loaded[key].keys():
+				save_data[key][sub_key] = loaded[key][sub_key]
+		else:
+			save_data[key] = loaded[key]
+
+	# JSON parses numbers as floats in Godot; coerce core counters back to int
+	save_data["serpent_fangs"] = int(save_data.get("serpent_fangs", 0))
+	save_data["high_score"] = int(save_data.get("high_score", 0))
+	save_data["highest_garden_reached"] = int(save_data.get("highest_garden_reached", 0))
+	save_data["total_fruits_eaten"] = int(save_data.get("total_fruits_eaten", 0))
+	save_data["total_juice_earned"] = int(save_data.get("total_juice_earned", 0))
+
+
+func reset_save_data() -> void:
 	save_data = _get_default_save_data()
 	save_game()
-	print("Save data has been reset to default.")
+
+
+func get_fangs() -> int:
+	return int(save_data.get("serpent_fangs", 0))
+
+
+func add_fangs(amount: int) -> void:
+	if amount <= 0:
+		return
+	save_data["serpent_fangs"] = get_fangs() + amount
+	save_game()
+
 
 func get_progress_for_class(class_key: String) -> Dictionary:
 	if not save_data.class_progression.has(class_key):
-		save_data.class_progression[class_key] = {
-			"cleared_tiers": []
-		}
+		save_data.class_progression[class_key] = { "cleared_tiers": [] }
 	elif not save_data.class_progression[class_key].has("cleared_tiers"):
 		save_data.class_progression[class_key]["cleared_tiers"] = []
 	return save_data.class_progression[class_key]
 
-func record_end_of_run(did_win: bool, final_score: int, total_pulp: int, upgrades_bought: int) -> Dictionary:
-	var class_key = GameManager.chosen_class
-	var diff_key = GameManager.chosen_difficulty
-	var fangs_earned: int = 0
-	var is_new_high_score: bool = final_score > save_data.high_score
 
+func record_end_of_run(did_win: bool = false, final_score: int = 0, _total_pulp: int = 0, upgrades_bought: int = 0) -> Dictionary:
+	var fangs_earned: int = maxi(0, GameManager.fruits_eaten_this_run)
+	save_data["serpent_fangs"] = get_fangs() + fangs_earned
+
+	var is_new_high_score: bool = final_score > int(save_data["high_score"])
 	if is_new_high_score:
-		save_data.high_score = final_score
+		save_data["high_score"] = final_score
 
-	if did_win:
-		var tier: int = GameManager.current_difficulty_tier
-		if tier >= 0:
-			var progress = get_progress_for_class(class_key)
-			var cleared_tiers: Array = progress["cleared_tiers"]
+	var garden_reached: int = GameManager.current_garden
+	if garden_reached > int(save_data["highest_garden_reached"]):
+		save_data["highest_garden_reached"] = garden_reached
+	if garden_reached > int(save_data["milestone_progress"].get("highest_garden_reached", 0)):
+		save_data["milestone_progress"]["highest_garden_reached"] = garden_reached
 
-			if not (tier in cleared_tiers):
-				cleared_tiers.append(tier)
-				fangs_earned = 50
-				save_data.serpent_fangs += fangs_earned
+	if not did_win:
+		save_data["milestone_progress"]["total_deaths"] = int(save_data["milestone_progress"].get("total_deaths", 0)) + 1
 
-		if GameManager.new_game_s_plus_active:
-			save_data.milestone_progress.prestiges_completed += 1
-		
-		if not save_data.has("class_highest_tier_beaten"):
-			save_data["class_highest_tier_beaten"] = {}
-		var prev_best: int = int(save_data["class_highest_tier_beaten"].get(GameManager.chosen_class, -1))
-		if GameManager.current_difficulty_tier > prev_best:
-			save_data["class_highest_tier_beaten"][GameManager.chosen_class] = GameManager.current_difficulty_tier
-		
-	else:
-		save_data.milestone_progress.total_deaths += 1
-
-	# Quietly keep career stats updated for The Shed
-	save_data.total_pulp_earned += total_pulp
-	save_data.total_juice_earned += GameManager.total_juice_earned_this_run
-	save_data.milestone_progress.upgrades_purchased += upgrades_bought
-	save_data.milestone_progress.rocks_destroyed += GameManager.rocks_destroyed_this_run
-	if GameManager.current_garden > save_data.milestone_progress.highest_garden_reached:
-		save_data.milestone_progress.highest_garden_reached = GameManager.current_garden
+	save_data["total_fruits_eaten"] = int(save_data["total_fruits_eaten"]) + fangs_earned
+	save_data["total_juice_earned"] = int(save_data["total_juice_earned"]) + GameManager.total_juice_earned_this_run
+	save_data["milestone_progress"]["upgrades_purchased"] = int(save_data["milestone_progress"].get("upgrades_purchased", 0)) + upgrades_bought
+	save_data["milestone_progress"]["rocks_destroyed"] = int(save_data["milestone_progress"].get("rocks_destroyed", 0)) + GameManager.rocks_destroyed_this_run
 
 	save_game()
 
 	return {
 		"did_win": did_win,
-		"class_key": class_key,
-		"difficulty_key": diff_key,
-		"garden_reached": GameManager.current_garden,
-		"garden_name": GameManager.garden_data[GameManager.current_garden]["name"],
+		"garden_reached": garden_reached,
+		"garden_name": "Garden %d" % garden_reached,
 		"final_score": final_score,
 		"run_time": GameManager.run_time,
 		"fangs_earned": fangs_earned,
-		"is_new_high_score": is_new_high_score
+		"total_fangs": get_fangs(),
+		"is_new_high_score": is_new_high_score,
 	}
-
-
-
-func _check_for_new_milestones() -> Array:
-	var newly_unlocked = []
-	
-	# Loop through every type of milestone defined in our rulebook.
-	for stat_key in GameManager.milestone_data:
-		var milestone = GameManager.milestone_data[stat_key]
-		var player_progress = save_data.milestone_progress.get(stat_key, 0)
-		
-		# Loop through each tier of that milestone.
-		for tier in milestone.tiers:
-			var tier_key = tier.key
-			
-			# Check two things:
-			# 1. Has the player met the goal?
-			# 2. Have they NOT already unlocked this specific tier?
-			if player_progress >= tier.goal and not tier_key in save_data.unlocked_milestones:
-				# UNLOCK!
-				print("MILESTONE UNLOCKED: ", tier_key)
-				save_data.serpent_fangs += tier.reward
-				save_data.unlocked_milestones.append(tier_key)
-				
-				# Add it to the list to be displayed on the UI
-				newly_unlocked.append({
-					"name": milestone.display_name,
-					"tier": tier.key, # e.g. "deaths_1"
-					"reward": tier.reward,
-					"icon_path": milestone.get("icon_path", "")
-				})
-				
-	return newly_unlocked
-
-
-
-func _get_garden_completion_bonus() -> int:
-	var garden_reached = GameManager.current_garden
-	if garden_reached >= 10:
-		return 200 * garden_reached
-	elif garden_reached >= 7:
-		return 150 * garden_reached
-	elif garden_reached >= 4:
-		return 100 * garden_reached
-	elif garden_reached >= 1:
-		return 50 * (garden_reached - 1)
-	
-	return 0 # Default case
-
-
-
-func get_xp_for_level(p_level: int) -> int:
-	# This is the same elegant formula from our previous design.
-	if p_level <= 100:
-		return 100 + ((p_level - 1) * 25)
-	else:
-		# After level 100, the cost gets much higher for prestige "Garden Master" ranks.
-		return 2600 + ((p_level - 100) * 100)

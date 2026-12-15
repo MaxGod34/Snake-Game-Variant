@@ -9,6 +9,7 @@ var grid_height: int
 
 #-------SIGNALS--------#
 signal game_is_over(score)
+signal _boss_spoil_picked
 
 # --- Scaling Feed/Draw Overflow ---
 @onready var scaling_feed: VBoxContainer = $UI/ScalingPanel/ScalingFeed
@@ -25,10 +26,7 @@ var _is_respawning: bool = false
 var head: CharacterBody2D
 var snake_body_segments: Array[Node2D] = []
 var trail_pieces: Array = []
-var growth_history: Array = []
 var growth_progress: float = 0.0
-var virtual_bonus_length: int = 0
-var displayed_score: float = 1.0
 # ---Fruit and Obstacle Spawn
 var spawned_obstacles: Array = []
 var next_fruit_position: Vector2
@@ -42,8 +40,6 @@ var hud_refresh_timer: float = 0.0
 @onready var banner_hud = $UI/BannerHUD
 @onready var ability_hotbar = banner_hud.get_node("HBox/VBox/AbilityHotbar")
 @onready var information_panel = banner_hud.get_node("HBox/VBox/InformationPanel")
-@onready var last_fruit_label = information_panel.get_node("HBoxMAIN/VBoxMain/TopRow/ComboLabel")
-@onready var gps_line = information_panel.get_node("HBoxMAIN/VBoxMain/BottomRow/GPSTracker")
 # Non-HUD
 @onready var drive_thru_overlay = $UI/DriveThruOverlay
 @onready var back_counter_overlay = $UI/BackCounterOverlay
@@ -81,25 +77,34 @@ var current_camera_quadrant: int = 0
 ## 
 ## STRAW_BLAST
 enum RoomPhase {
-	
 	PLAYING, SEVERING, EXIT_SELECT,
 	DRIVE_THRU_IN, DRIVE_THRU_SHOP, DRIVE_THRU_OUT,
 	BACK_COUNTER_IN, BACK_COUNTER_SHOP, BACK_COUNTER_OUT,
+	BOSS_DOWN_IN, BOSS_PICK,
 	STRAW_BLAST,
 }
 var room_phase: RoomPhase = RoomPhase.PLAYING
 
 const CRUISE_TICK_SPEED: float = 0.15
-const BACKROOM_TICK_SPEED: float = 0.19
+const BACKROOM_TICK_SPEED: float = 0.21
 const STRAW_BLAST_TICK_SPEED: float = 0.055
+const ELEVATOR_TICK_SPEED: float = 0.26
+
 const HALLWAY_STOP_OFFSET: int = 4
-const HALLWAY_EXIT_OFFSET: int = 9
+const HALLWAY_LEN: int = 8           # Exact tile length of Right/Left/Down hallways
+
+var _straw_len: int = 32              # Dynamic tile length of Up Straw
+var _victory_apples: Dictionary = {} # Vector2i grid_pos -> Node2D
+var _victory_apple_grid: Vector2i = Vector2i(-1, -1)
+var _preview_shells: Dictionary = {} # Vector2 dir -> {"bg", "border", "gate", "origin_grid"}
 
 var _transition_visuals: Node2D = null
 var _toll_bar_rect: ColorRect = null
 var _back_bar_rect: ColorRect = null
 var _straw_fruits: Dictionary = {} # Vector2i grid_pos -> Node2D
 var _straw_exit_y: int = -9
+var _boss_pick_overlay: CanvasLayer = null
+var _auto_lasso_cooldown: float = 0.0
 
 @export var hud_bottom_margin: float = 110.0   # Adjust to match BannerHUD height in pixels
 @export var arena_padding: float = 96.0    # Breathing room around the walls for exit doors
@@ -107,10 +112,9 @@ var _straw_exit_y: int = -9
 @export var max_camera_zoom: float = 1.45
 
 # --- Misc Trackers/Flags ---
-var multiball_clones_this_garden: int = 0
 var garden_elapsed_time: float = 0.0
 var burrowed_this_garden: bool = false
-var fold_space_bites_this_garden: int = 0
+var moves_since_wall_wrap: int = 999
 var severed_segments_this_garden: int = 0
 var rocks_erased_this_garden: int = 0
 var wrangler_lasso_counter: int = 0
@@ -118,8 +122,20 @@ var vacuum_pulse_timer: float = 0.0
 var midas_spawn_counter: int = 0
 var midas_buff_time_left: float = 0.0
 var jukes_this_garden: int = 0
+var combo_freeze_time_left: float = 0.0
 
 var _clear_beat_active: bool = false
+var _clear_exclamation = null
+
+var is_submerged: bool = false
+var subspace_dive_cd: int = 0
+var is_skimming_tail: bool = false
+var skim_steps_counter: int = 0
+var manual_bites_this_garden: int = 0
+var catdog_flip_cooldown_bites: int = 0
+var catdog_phase_steps_left: int = 0
+var growth_remainder: float = 0.0
+var _locked_door_bonked: bool = false
 
 
 
@@ -172,13 +188,10 @@ func _ready():
 	head.ate_fruit.connect(on_snake_ate_food)
 	head.hit_self.connect(game_over)
 	#-------MENUS AND TRANSITION SIGNALS------#
-		# ---MAIN REFERENCES---
-	$UI/UpgradeMenu.main_game = self
-		# ---PULP STAND---
 		# RunInfoOverylay
-	information_panel.get_node("HBoxMAIN/VBoxMain/TopRow/VBoxContainer/ButtonHbox/InformationButton").pressed.connect(func(): $UI/RunInfoOverlay.open_overlay(self))
-	information_panel.score_label.modulate = Color.WHITE
-	information_panel.score_label.scale = Vector2.ONE
+	information_panel.info_pressed.connect(func(): $UI/RunInfoOverlay.open_overlay(self))
+	information_panel.settings_pressed.connect(toggle_pause)
+	information_panel.reset_clear_visuals()
 	
 	scaling_feed.alignment = BoxContainer.ALIGNMENT_END
 	scaling_feed.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -194,19 +207,30 @@ func _ready():
 		# ---SCENE TRANSITION---
 	SceneTransition.transition_finished.connect(_on_transition_finished)
 	# ---FINAL UI INITIALIZATION---
-	$UI/UpgradeMenu.initialize(self)
 	drive_thru_overlay.drive_thru_closed.connect(_on_drive_thru_closed)
 	back_counter_overlay.back_counter_closed.connect(_on_back_counter_closed)
 	# ---OBSTACLE SETUP---
 	setup_initial_obstacles()
 	# ---SPAWN INITIAL FRUITS---
-	multiball_clones_this_garden = 0
 	garden_elapsed_time = 0.0
 	var pending_positions: Array = []
-	for i in range(get_effective_max_fruits()):
-		var pos := calculate_safe_spawn_position(pending_positions)
-		spawn_fruit(pos)
-		pending_positions.append(pos)
+	if GameManager.is_garden_zero():
+		var center_grid := Vector2i(floori(grid_width / 2.0), floori(grid_height / 2.0))
+		for offset: Vector2i in [Vector2i(-3, 0), Vector2i(0, 0), Vector2i(3, 0)]:
+			var g0_pos := (Vector2(center_grid + offset) * tile_size) + tile_offset
+			var gfruit := instantiate_fruit_from_key("GoldenFruit")
+			gfruit.add_to_group("fruits")
+			gfruit.position = g0_pos
+			apply_fruit_pickup_area(gfruit)
+			gfruit.set_meta("spawn_time", GameManager.run_time)
+			call_deferred("add_child", gfruit)
+			pending_positions.append(g0_pos)
+		push_scaling_feed("GARDEN 0: GRAB ALL 3 GOLD APPLES ($15)", Color.GOLD)
+	else:
+		for i in range(get_effective_max_fruits()):
+			var pos := calculate_safe_spawn_position(pending_positions)
+			spawn_fruit(pos)
+			pending_positions.append(pos)
 	update_fruit_prediction(pending_positions)
 	time_since_last_fruit = 0.0
 	# ---Timer Signals---
@@ -225,7 +249,29 @@ func _process(delta):
 
 	# ---------------Passive Growth Check-----------
 	if room_phase == RoomPhase.PLAYING and not head.move_timer.is_stopped():
-		_calculate_passive_gps()
+		if _auto_lasso_cooldown > 0.0:
+			_auto_lasso_cooldown = maxf(0.0, _auto_lasso_cooldown - delta)
+
+		var lasso_data = GameManager.ability_charges.get("Lasso Larry")
+		if GameManager.get_drink_oc_level(&"spaghetti_sauce") >= 3\
+												and _auto_lasso_cooldown <= 0.0 \
+												and lasso_data != null and lasso_data.current > 0 \
+												and not combo_timer.is_stopped() and not combo_timer.paused \
+												and GameManager.current_combo > 0 and combo_timer.time_left <= 0.12 \
+												and not garden_complete_is_pending:
+
+			if get_live_fruit_count() > 0:
+				lasso_data.current -= 1
+				_auto_lasso_cooldown = 0.25
+				push_scaling_feed("AUTO-LASSO!", Color.CYAN)
+				perform_lasso_larry(true)
+
+		# THE RUSH: 60s Boss Clock
+		if GameManager.active_boss_rule == "rush":
+			GameManager.boss_time_remaining = maxf(0.0, GameManager.boss_time_remaining - delta)
+			if GameManager.boss_time_remaining <= 0.0:
+				push_scaling_feed("TIME UP — THE RUSH!", Color.CRIMSON)
+				game_over()
 		growth_progress += GameManager.passive_gps * delta
 		if growth_progress >= 1.0:
 			var segments_to_grow = floori(growth_progress)
@@ -236,7 +282,10 @@ func _process(delta):
 		if midas_buff_time_left > 0.0:
 			midas_buff_time_left = maxf(0.0, midas_buff_time_left - delta)
 
-		
+		if combo_freeze_time_left > 0.0:
+			combo_freeze_time_left = maxf(0.0, combo_freeze_time_left - delta)
+			if combo_freeze_time_left <= 0.0:
+				combo_timer.paused = false
 		
 		GameManager.run_time += delta
 		garden_elapsed_time += delta
@@ -270,12 +319,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		var tween = create_tween()
 		tween.tween_property($UI/BannerHUD, "modulate:a", 1.0, 0.2)
 		tween.parallel().tween_property($UI/ScalingPanel, "modulate:a", 1.0, 0.2)
-		tween.parallel().tween_property(gps_line, "modulate:a", 1.0, 0.2)
 	elif event.is_action_released("show_hud"):
 		var tween = create_tween()
 		tween.tween_property($UI/BannerHUD, "modulate:a", 0.1, 1.0)
 		tween.parallel().tween_property($UI/ScalingPanel, "modulate:a", 0.1, 1.0)
-		tween.parallel().tween_property(gps_line, "modulate:a", 0.1, 1.0)
 	if not _is_gameplay_active():
 		return
 
@@ -283,38 +330,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("activate_slot_" + str(i + 1)):
 			_on_ability_slot_activated(i)
 	
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+		var idx: int = GameManager.equipped_abilities.find("Lasso Larry")
+		if idx != -1:
+			_on_ability_slot_activated(idx)
+	
 	if event is InputEventKey and event.pressed and event.keycode == KEY_TAB and not is_game_over:
 		$UI/RunInfoOverlay.open_overlay(self)
 	
 	
 ##Tenderizer, Burrow, Phase Shift Auto-Activate (move down list for active)
 func _on_ability_slot_activated(slot_index: int):
-	if not _is_gameplay_active():
+	if not _is_gameplay_active() or room_phase != RoomPhase.PLAYING:
 		return
-	# Check if there's actually an ability in this slot
-	if slot_index >= GameManager.equipped_abilities.size(): return # Slot is empty, do nothing
-
-	var ability_key = GameManager.equipped_abilities[slot_index]
+	if slot_index >= GameManager.equipped_abilities.size():
+		return
+	var ability_key: String = GameManager.equipped_abilities[slot_index]
 	var ability_data = GameManager.ability_charges.get(ability_key)
-	
-	# Ability charge check
 	if ability_data and ability_data.current > 0:
-		if ability_data.current > 0:
-			if ability_key in ["Tenderizer", "Burrow", "Phase Shift"]: return
-			else:
-				GameManager.abilities_used_this_garden += 1
-				ability_data.current -= 1
-
-		match ability_key:
-			"Banana Bounty": activate_banana_bounty()
-			"Lasso Larry": perform_lasso_larry()
-			"Mulligan Munchie": ability_data.current += 1
-
-		if GameManager.bundle_juice_per_ability > 0:
-			GameManager.add_juice(GameManager.bundle_juice_per_ability)
-			
-		print("Ability used: ", ability_key)
-		update_hud()
+		if ability_key == "Lasso Larry":
+			ability_data.current -= 1
+			perform_lasso_larry(false)
+			update_hud()
 			
 
 func toggle_pause():
@@ -332,17 +369,112 @@ func toggle_pause():
 func apply_persistent_upgrades() -> void:
 	head.move_timer.wait_time = GameManager.get_base_tick_speed()
 
-func setup_initial_obstacles() -> void:
+func setup_initial_obstacles(extra_unsafe: Array = []) -> void:
 	spawned_obstacles.clear()
 	var rock_count: int = GameManager.get_garden_rock_count(GameManager.current_garden)
 	for i in range(rock_count):
-		spawn_rock()
+		spawn_rock(extra_unsafe)
+
+func spawn_rock(extra_unsafe: Array = []) -> void:
+	var safe_position = _calculate_safe_rock_position(extra_unsafe)
+	if safe_position == Vector2(-100, -100):
+		return
+	var rock = rock_scene.instantiate()
+	var gray_value = randf_range(0.4, 0.7)
+	rock.get_node("FillSprite").modulate = Color(gray_value, gray_value, gray_value)
+	rock.position = safe_position
+	spawned_obstacles.append(rock)
+	add_child(rock)
+
+func _count_open_neighbors(gp: Vector2i, rock_coords: Dictionary) -> int:
+	var open := 0
+	for dir: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var n := gp + dir
+		if n.x >= 0 and n.x < grid_width and n.y >= 0 and n.y < grid_height and not rock_coords.has(n):
+			open += 1
+	return open
+
+func _calculate_safe_rock_position(extra_unsafe: Array = []) -> Vector2:
+	var blocked: Dictionary = {}
+	var rock_coords: Dictionary = {}
+
+	# Keep a 1-tile safety cushion around the head + body, fruits, and extra_unsafe
+	var head_grid := Vector2i((head.global_position - tile_offset) / tile_size)
+	for dx in range(-1, 2):
+		for dy in range(-1, 2):
+			blocked[head_grid + Vector2i(dx, dy)] = true
+	for segment in snake_body_segments:
+		blocked[Vector2i((segment.global_position - tile_offset) / tile_size)] = true
+	for fruit in get_tree().get_nodes_in_group("fruits"):
+		blocked[Vector2i((fruit.position - tile_offset) / tile_size)] = true
+	for pos in extra_unsafe:
+		blocked[Vector2i((pos - tile_offset) / tile_size)] = true
+	for obstacle in spawned_obstacles:
+		if is_instance_valid(obstacle):
+			var rp := Vector2i((obstacle.position - tile_offset) / tile_size)
+			blocked[rp] = true
+			rock_coords[rp] = true
+
+	# Pass 1 (Strict): Interior only + no 8-way adjacent rocks -> zero pockets or dead ends
+	var strict_candidates: Array[Vector2i] = []
+	for x in range(1, grid_width - 1):
+		for y in range(1, grid_height - 1):
+			var gp := Vector2i(x, y)
+			if blocked.has(gp):
+				continue
+			var touches_rock := false
+			for dx in range(-1, 2):
+				for dy in range(-1, 2):
+					if rock_coords.has(gp + Vector2i(dx, dy)):
+						touches_rock = true
+						break
+				if touches_rock:
+					break
+			if not touches_rock:
+				strict_candidates.append(gp)
+
+	if not strict_candidates.is_empty():
+		return (Vector2(strict_candidates.pick_random()) * tile_size) + tile_offset
+
+	# Pass 2 (Fallback for extreme late-game Rockslide): allow closer rocks only if no neighbor drops below 2 exits
+	var relaxed_candidates: Array[Vector2i] = []
+	for x in range(1, grid_width - 1):
+		for y in range(1, grid_height - 1):
+			var gp := Vector2i(x, y)
+			if blocked.has(gp):
+				continue
+			var creates_dead_end := false
+			rock_coords[gp] = true
+			for dir: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var n := gp + dir
+				if not rock_coords.has(n) and _count_open_neighbors(n, rock_coords) < 2:
+					creates_dead_end = true
+					break
+			rock_coords.erase(gp)
+			if not creates_dead_end:
+				relaxed_candidates.append(gp)
+
+	if not relaxed_candidates.is_empty():
+		return (Vector2(relaxed_candidates.pick_random()) * tile_size) + tile_offset
+
+	return Vector2(-100, -100)
+
 
 func update_combo_meter(_is_golden: bool = false) -> void:
-	GameManager.current_combo += GameManager.get_combo_step()
+	GameManager.current_combo = mini(GameManager.get_combo_cap(), GameManager.current_combo + GameManager.get_combo_step())
 	if GameManager.current_combo > GameManager.highest_combo_this_garden:
 		GameManager.highest_combo_this_garden = GameManager.current_combo
 	combo_timer.start(GameManager.get_combo_window())
+
+
+
+func freeze_combo_timer(duration: float) -> void:
+	if duration <= 0.0:
+		return
+	combo_freeze_time_left = maxf(combo_freeze_time_left, duration)
+	if not combo_timer.is_stopped():
+		combo_timer.paused = true
+
 
 func check_for_garden_completion():
 	if room_phase != RoomPhase.PLAYING or is_game_over: 
@@ -358,43 +490,17 @@ func check_for_garden_completion():
 		head.head_area.set_deferred("monitoring", false)
 		$ComboTimer.stop()
 
+		if is_instance_valid(_clear_exclamation):
+			_clear_exclamation.queue_free()
 		var exclamation = exclamation_scene.instantiate()
 		exclamation.global_position = head.global_position
 		add_child(exclamation)
+		_clear_exclamation = exclamation
 		
 		room_phase = RoomPhase.SEVERING
 		call_deferred("_start_end_of_garden_sequence")
 
-func _calculate_garden_bonuses() -> Dictionary:
-	var bonuses := {"bonus_list": [], "total_juice": 0}
 
-
-		
-	# 2. Bankroll Interest (skipped on Doubles or Tycoon tax)
-	var threshold: int = maxi(1, 5 - GameManager.bundle_interest_threshold_reduction)
-	var cap: int = 5
-	if not GameManager.no_interest and GameManager.juice >= threshold and GameManager.juice_tax_rate <= 0.0:
-		var interest: int = mini(cap, floori(float(GameManager.juice) / float(threshold)))
-		bonuses.total_juice += interest
-		bonuses.bonus_list.append("Bankroll Interest: +%d L" % interest)
-	#--------------------------------------------------------------------------#
-	# 3. Harvest Haul
-	if GameManager.bundle_harvest_juice_per_fruit > 0.0 and GameManager.fruits_eaten_this_garden > 0:
-		var harvest_mult: float = GameManager.bundle_harvest_juice_mult
-		var harvest_juice: int = floori(GameManager.fruits_eaten_this_garden * GameManager.bundle_harvest_juice_per_fruit * harvest_mult)
-		if harvest_juice > 0:
-			bonuses.total_juice += harvest_juice
-			bonuses.bonus_list.append("Harvest Haul (%d Fruits): +%d L" % [GameManager.fruits_eaten_this_garden, harvest_juice])
-	
-	
-	# 4. The Needle (stackable +3 L for winning in < 5 fruits)
-	if GameManager.bundle_clean_clear_bonus > 0 and GameManager.fruits_eaten_this_garden < 5:
-		bonuses.total_juice += GameManager.bundle_clean_clear_bonus
-		bonuses.bonus_list.append("The Needle (%d Fruits): +%d L" % [GameManager.fruits_eaten_this_garden, GameManager.bundle_clean_clear_bonus])
-	
-
-	
-	return bonuses
 
 func show_ghost_fruit():
 	pass
@@ -405,59 +511,20 @@ func show_ghost_fruit():
 
 
 
-func update_boundary_visuals():
-	
+func update_boundary_visuals(immediate: bool = false) -> void:
 	$BoundaryIndicator.visible = true
-	
-	# This function now resizes BOTH the boundary and the background.
-	var world_size_pixels = Vector2(grid_width * tile_size, grid_height * tile_size)
-	boundary_indicator.set_deferred("size", world_size_pixels)
-	background_rect.set_deferred("size", world_size_pixels)
-	
-	# Ensure they are positioned at the top-left corner.
+	var world_size_pixels := Vector2(grid_width * tile_size, grid_height * tile_size)
+	if immediate:
+		boundary_indicator.size = world_size_pixels
+		background_rect.size = world_size_pixels
+	else:
+		boundary_indicator.set_deferred("size", world_size_pixels)
+		background_rect.set_deferred("size", world_size_pixels)
 	boundary_indicator.position = Vector2.ZERO
 	background_rect.position = Vector2.ZERO
 	
-func update_hud():
-	# --- 1. GATHER ALL DATA ---
-	var data = {} # Create an empty dictionary to hold all our info
+
 	
-	# Player Stats
-	data["juice"] = GameManager.juice
-	data["extra_lives"] = GameManager.extra_lives
-	data["is_last_stand"] = GameManager.extra_lives == 0
-	# Timers & Performance --- Run Time String
-	var minutes = int(GameManager.run_time / 60)
-	var seconds = int(GameManager.run_time) % 60
-	var tenths = int(fmod(GameManager.run_time, 1.0) * 10)
-	data["run_time_string"] = "%d:%02d.%d" % [minutes, seconds, tenths] if minutes > 0 else "%02d.%d" % [seconds, tenths]
-	# Frenzy Stats --- Sugar Rush, Combo is active, Combo Window Time, Combo Count, Active Recipe, Recipe Progress
-	data["sugar_rush_unlocked"] = true
-	data["combo_is_active"] = not combo_timer.is_stopped()
-	data["combo_window_time"] = $ComboTimer.time_left
-	data["combo_count"] = GameManager.current_combo
-	# Garden Info --- Garden Name, Garden Number, Current Score, Garden Goal
-	data["garden_name"] = "Garden %d" % GameManager.current_garden
-	data["garden_number"] = GameManager.current_garden
-	data["current_score"] = roundi(displayed_score)
-	data["garden_goal"] = GameManager.get_effective_garden_goal(GameManager.current_garden)
-	# --- Calculate GPS ---
-	var five_seconds_ago = GameManager.run_time - 5.0
-	var growth_in_last_5s = 0.0
-	# Prune old data from our history array
-	for i in range(growth_history.size() - 1, -1, -1):
-		if growth_history[i].time < five_seconds_ago:
-			growth_history.remove_at(i)
-		else:
-			growth_in_last_5s += growth_history[i].growth
-	# Add the final calculated GPS to our data dictionary
-	data["current_gps"] = growth_in_last_5s / 5.0
-	var gps_color: Color = get_gps_pace_color(data["current_gps"])
-	data["gps_color"] = gps_color
-	# --- 2. SEND DATA TO UI ---
-	# Now, we pass this big dictionary to our UI scenes.
-	information_panel.update_display(data)
-	update_ability_hotbar()
 
 func get_equipped_abilities() -> Array:
 	var equipped = []
@@ -492,22 +559,72 @@ func on_snake_head_moved(head_previous_position: Vector2):
 		segment.global_position = target_position
 		target_position = old_position
 
+	moves_since_wall_wrap += 1
+
 
 	_update_snake_visuals()
-
-
 	if fruit_spawn_is_pending:
 		_respawn_missing_fruits()
+	check_forked_tongue()
+	_update_tail_skim()
 
-func spawn_fruit(spawn_position: Vector2):
-	var fruit_key = "" # This will be the final decision
 
-	if randf() < GameManager.get_golden_fruit_chance():
-		fruit_key = "GoldenFruit"
+func _update_tail_skim() -> void:
+	var corn_oc: int = GameManager.get_drink_oc_level(&"ear_of_corn")
+	if room_phase != RoomPhase.PLAYING or corn_oc < 1 or snake_body_segments.size() < 3:
+		if is_skimming_tail:
+			is_skimming_tail = false
+			if combo_freeze_time_left <= 0.0:
+				combo_timer.paused = false
+		return
 
-	# 3. Instantiate the correct fruit.
+	var hg := Vector2i((head.global_position - tile_offset) / tile_size)
+	var touching := false
+	# Start at index 2 so your own neck behind your head never false-triggers
+	for i in range(2, snake_body_segments.size()):
+		if not is_segment_solid(i):
+			continue
+		var sg := Vector2i((snake_body_segments[i].global_position - tile_offset) / tile_size)
+		if absi(hg.x - sg.x) + absi(hg.y - sg.y) == 1:
+			touching = true
+			break
+
+	is_skimming_tail = touching
+	if not combo_timer.is_stopped():
+		combo_timer.paused = is_skimming_tail or (combo_freeze_time_left > 0.0)
+
+	if not is_skimming_tail:
+		return
+
+	# OC2: Shed 1 tail segment every 3 skimmed tiles + 3x3 reach
+	if corn_oc >= 2:
+		skim_steps_counter += 1
+		if skim_steps_counter % 3 == 0 and not snake_body_segments.is_empty():
+			destroy_body_segment(snake_body_segments.back())
+			GameManager.raw_tail_length = int(round(float(snake_body_segments.size()) * GameManager.get_oj_divisor()))
+		for f in get_tree().get_nodes_in_group("fruits"):
+			if is_instance_valid(f) and not f.is_queued_for_deletion():
+				var fg := Vector2i((f.position - tile_offset) / tile_size)
+				if maxi(absi(fg.x - hg.x), absi(fg.y - hg.y)) <= 1:
+					on_snake_ate_food(f, false, false)
+
+	# OC3: Skim sparks magnetically pull fruits within 8 tiles 1 step closer
+	if corn_oc >= 3:
+		for f in get_tree().get_nodes_in_group("fruits"):
+			if is_instance_valid(f) and not f.is_queued_for_deletion():
+				var fg := Vector2i((f.position - tile_offset) / tile_size)
+				if maxi(absi(fg.x - hg.x), absi(fg.y - hg.y)) <= 8:
+					var step := Vector2i(signi(hg.x - fg.x), signi(hg.y - fg.y))
+					var target_g := fg + (Vector2i(step.x, 0) if absi(hg.x - fg.x) >= absi(hg.y - fg.y) else Vector2i(0, step.y))
+					f.position = (Vector2(target_g) * tile_size) + tile_offset
+					if target_g == hg:
+						on_snake_ate_food(f, false, false)
+
+
+
+func spawn_fruit(spawn_position: Vector2, force_golden: bool = false, gold_chance_mult: float = 1.0):
+	var fruit_key = "GoldenFruit" if (force_golden or randf() < GameManager.get_golden_fruit_chance(gold_chance_mult)) else ""
 	var fruit = instantiate_fruit_from_key(fruit_key)
-	
 	fruit.add_to_group("fruits")
 	fruit.position = spawn_position
 	apply_fruit_pickup_area(fruit)
@@ -519,33 +636,21 @@ func instantiate_fruit_from_key(key: String) -> Node2D:
 		"GoldenFruit": return preload("res://Scenes/Fruits/golden_fruit.tscn").instantiate()
 		_: return fruit_scene.instantiate()
 
-func destroy_obstacle(obstacle_node):
+func destroy_obstacle(obstacle_node, from_armor_smash: bool = false):
 	if not is_instance_valid(obstacle_node) or not (obstacle_node in spawned_obstacles):
 		return
 
 	var queue: Array = [obstacle_node]
-	var quarry_blast_count: int = 0
-	var neighbor_offsets: Array[Vector2] = [
-		Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1),
-		Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)
-	]
-
-	# Claim the starting rock immediately so nothing can re-queue it
+	var destroyed_count: int = 0
 	spawned_obstacles.erase(obstacle_node)
 
 	while not queue.is_empty():
 		var rock = queue.pop_front()
 		if not is_instance_valid(rock):
 			continue
-
-		var rock_pos: Vector2 = rock.position
-
-
+		destroyed_count += 1
 		GameManager.rocks_destroyed_this_run += 1
 
-
-
-		# Disable collisions right away so the shrinking rock can't re-trigger
 		if rock is Area2D:
 			rock.set_deferred("monitoring", false)
 			rock.set_deferred("monitorable", false)
@@ -554,20 +659,14 @@ func destroy_obstacle(obstacle_node):
 		tween.tween_property(rock, "scale", Vector2.ZERO, 0.2)
 		tween.tween_callback(rock.queue_free)
 
-		if GameManager.pop_rocks_unlocked:
-			for offset in neighbor_offsets:
-				var neighbor_pos: Vector2 = rock_pos + (offset * tile_size)
-				for i in range(spawned_obstacles.size() - 1, -1, -1):
-					var candidate = spawned_obstacles[i]
-					if is_instance_valid(candidate) and positions_are_equal(candidate.position, neighbor_pos):
-						spawned_obstacles.remove_at(i)
-						queue.append(candidate)
 
 
-	if quarry_blast_count > 0:
-		GameManager.current_combo = mini(maxi(2, GameManager.current_combo * 2), get_max_combo())
-		GameManager.geode_rocks_eaten_this_run += quarry_blast_count
-		push_scaling_feed("QUARRY x%d  +%.2fx ALL" % [quarry_blast_count, quarry_blast_count * 0.20], Color.ORANGE)
+	var oj_oc: int = GameManager.get_drink_oc_level(&"frozen_oj")
+	if from_armor_smash and destroyed_count > 0 and oj_oc >= 2 and room_phase == RoomPhase.PLAYING:
+		var steps: int = 2 if oj_oc >= 3 else 1
+		award_combo_steps(steps, false, true)
+		push_scaling_feed("CONCENTRATE SMASH! +%d COMBO" % steps, Color.GOLD)
+
 
 func update_grid_dimensions() -> void:
 	var dims: Vector2i = GameManager.get_grid_dimensions()
@@ -606,21 +705,6 @@ func _spawn_rocks_bottom_brick(rock_count: int) -> void:
 
 
 
-func spawn_rock():
-	var safe_position = calculate_safe_spawn_position()
-	
-	# If no safe spot was found, do nothing.
-	if safe_position == Vector2(-100, -100):
-		return
-
-	# Once a valid spot is found, spawn the rock there.
-	var rock = rock_scene.instantiate()
-	var gray_value = randf_range(0.4, 0.7)
-	rock.get_node("FillSprite").modulate = Color(gray_value, gray_value, gray_value)
-	rock.position = safe_position
-	spawned_obstacles.append(rock)
-	add_child(rock)
-
 func spawn_trail_piece(pos: Vector2):
 	var trail_piece = ColorRect.new()
 	trail_piece.color = Color("LIGHT_CYAN", 0.3)
@@ -636,12 +720,15 @@ func grow_snake(segments_to_add: int):
 	if segments_to_add <= 0:
 		return
 
-	var physical_cap := mini(grid_width * grid_height, MAX_PHYSICAL_SEGMENTS)
-	var physical_room := maxi(0, physical_cap - snake_body_segments.size())
-	var physical_to_add := mini(segments_to_add, physical_room)
-	var virtual_to_add := segments_to_add - physical_to_add
 
-	virtual_bonus_length += virtual_to_add
+	var compressed_physical: int = segments_to_add
+
+
+
+	var physical_cap := mini(grid_width * grid_height, GameManager.get_max_physical_segments())
+	var physical_room := maxi(0, physical_cap - snake_body_segments.size())
+	var physical_to_add := mini(compressed_physical, physical_room)
+
 
 	if physical_to_add > 0:
 		var ghost_segment_count := get_ghost_segment_count()
@@ -684,7 +771,7 @@ func grow_snake(segments_to_add: int):
 		if was_empty:
 			head.on_first_segment_spawned()
 
-	growth_history.append({"growth": segments_to_add, "time": GameManager.run_time})
+
 	update_progression()
 
 
@@ -705,39 +792,6 @@ func update_progression():
 	check_for_garden_completion()
 
 
-
-
-
-func _play_garden_clear_beat(final_score: int) -> void:
-	_clear_beat_active = true
-	var lbl: RichTextLabel = information_panel.score_label
-	lbl.pivot_offset = lbl.size / 2.0
-
-	# 1. Rapidly roll the remaining score across the goal threshold (0.25s)
-	var roll_tween := create_tween()
-	roll_tween.tween_property(self, "displayed_score", float(final_score), 0.25).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	await roll_tween.finished
-	displayed_score = float(final_score)
-
-	# 2. Pop the score label green + flash border & feed so the clear registers
-	lbl.modulate = Color.LIME_GREEN
-	if is_instance_valid(boundary_indicator):
-		boundary_indicator.modulate = Color.LIME_GREEN
-	push_scaling_feed("GARDEN %d CLEARED!" % GameManager.current_garden, Color.LIME_GREEN)
-
-	var pop_tween := create_tween()
-	pop_tween.tween_property(lbl, "scale", Vector2(1.25, 1.25), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	pop_tween.tween_property(lbl, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_SINE)
-	await pop_tween.finished
-
-	# 3. Brief beat to read the green passing score before flakes cover the screen
-	await get_tree().create_timer(0.15).timeout
-	_clear_beat_active = false
-
-
-
-
-
 func _transition_to_shop():
 	var garden_id = GameManager.current_garden
 	if garden_id >= GameManager.CAMPAIGN_LENGTH:
@@ -747,7 +801,7 @@ func _transition_to_shop():
 	await SceneTransition.play_cover_animation("drip")
 	await get_tree().process_frame
 	$UI/GardenCompleteScreen.visible = false
-	$UI/UpgradeMenu.open_shop()
+
 	await SceneTransition.uncover_screen("drip")
 
 
@@ -803,84 +857,133 @@ func _on_upgrade_menu_upgrade_selected(upgrade_name: String) -> void:
 
 
 func _on_combo_timer_timeout():
-	print("Combo Dropped!")
+	GameManager.dropped_combo_this_garden = true
+	GameManager.unbroken_bites_this_garden = 0
 	GameManager.current_combo = 0
 	update_hud()
 
-func _on_zenith_timer_timeout():
-	# When the timer is up, the effect ends.
-	print("Zenith has ended.")
-	GameManager.is_zenith_active = false
-	GameManager.current_combo = 0 # Reset the combo
-	head.reset_head_color() # A helper to safely reset the head's color
-	update_hud()
-
-func get_max_combo() -> int:
-	return GameManager.get_base_max_combo()
 
 
-func on_snake_ate_food(fruit, is_lasso_grab: bool = false):
+
+func award_combo_steps(steps: int, add_tail: bool, refresh_timer: bool = true) -> void:
+	if room_phase != RoomPhase.PLAYING or is_game_over:
+		return
+
+	if GameManager.is_garden_zero():
+		GameManager.garden_score += 1
+		update_progression()
+		return
+
+	GameManager.current_combo += steps
+	if GameManager.current_combo > GameManager.highest_combo_this_garden:
+		GameManager.highest_combo_this_garden = GameManager.current_combo
+
+	if add_tail:
+		var raw: int = GameManager.get_raw_growth_per_bite(GameManager.current_garden)
+		GameManager.raw_tail_length += raw
+		var compressed: float = (float(raw) / GameManager.get_oj_divisor()) + growth_remainder
+		var phys_add: int = floori(compressed)
+		growth_remainder = compressed - float(phys_add)
+		if phys_add > 0:
+			call_deferred("grow_snake", phys_add)
+
+	if refresh_timer:
+		combo_timer.start(GameManager.get_combo_window())
+
+	update_progression()
+
+
+func on_snake_ate_food(fruit, is_lasso_grab: bool = false, from_bonus_effect: bool = false, force_no_tail: bool = false) -> void:
 	if not is_instance_valid(fruit) or fruit.is_queued_for_deletion():
 		return
-	
-	var is_golden: bool = fruit is GoldenFruit
-	update_combo_meter(is_golden)
 
-	var rewards = calculate_fruit_rewards(fruit, is_lasso_grab)
+	if combo_timer.paused and combo_freeze_time_left <= 0.0:
+		combo_timer.paused = false
 	
+	var fruit_pos: Vector2 = fruit.position
+	var is_golden: bool = fruit is GoldenFruit
+	var is_mini: bool = fruit.has_meta("is_mini_fruit")
+	var add_tail: bool = (not force_no_tail) and (not from_bonus_effect) and (not is_mini) and (not GameManager.is_garden_zero())
+
 	if is_golden:
-		GameManager.golden_fruits_eaten_this_garden += 1
 		GameManager.golden_fruits_eaten_this_run += 1
-		push_scaling_feed("GOLD FRUIT  +%d L" % rewards.juice_reward, Color.GOLD)
+		if GameManager.active_boss_rule == "shakedown":
+			var loss: int = floori(float(GameManager.juice) * 0.5)
+			GameManager.juice -= loss
+			GameManager.juice_changed.emit(GameManager.juice)
+			play_screen_flash(Color.CRIMSON)
+			if loss > 0:
+				push_scaling_feed("SHAKEDOWN! -$%d (50%% TAX)" % loss, Color.CRIMSON)
+			else:
+				push_scaling_feed("SHAKEDOWN! ($0 LOST)", Color.ORANGE_RED)
+		else:
+			var pay: int = GameManager.get_golden_fruit_payout()
+			if GameManager.fruits_eaten_this_garden == 0 and GameManager.get_drink_oc_level(&"bacon") >= 1 and not GameManager.is_garden_zero():
+				pay *= 2
+				push_scaling_feed("FIRST GOLD BACON 2x!  +$%d" % pay, Color.GOLD)
+			else:
+				push_scaling_feed("GOLD FRUIT  +$%d" % pay, Color.GOLD)
+			GameManager.add_juice(pay)
+
+		if not GameManager.is_garden_zero():
+			GameManager.mid_garden_golds_eaten += 1
 
 		
-	# 3. Apply rewards
-	GameManager.juice += rewards.juice_reward
-	GameManager.total_juice_earned_this_run += rewards.juice_reward
-	call_deferred("grow_snake", rewards.segments_to_add)
+		
 
-	
-	# 4. Handle run-specific stats.
+	# Award the bite itself
+	award_combo_steps(1, add_tail, true)
 	GameManager.fruits_eaten_this_run += 1
 	GameManager.fruits_eaten_this_garden += 1
-	
-	if rewards.was_bounty_target:
-		GameManager.bounties_collected_this_run += 1
-		if GameManager.bundle_x_all_per_bounty > 0.0:
-			push_scaling_feed("BOUNTY  +%.2fx ALL" % GameManager.bundle_x_all_per_bounty, Color.ORANGE)
 
-	
+	# Manual / non-bonus bite triggers
+	if not from_bonus_effect and not GameManager.is_garden_zero():
+		if is_submerged:
+			is_submerged = false
+			subspace_dive_cd = 2
+			clear_rock_at_pos(head.global_position)
+			catdog_phase_steps_left = maxi(catdog_phase_steps_left, 2) # Safe breach grace
+			play_screen_flash(Color.CYAN)
+			push_scaling_feed("SUBSPACE BREACH!", Color.CYAN)
+			_update_snake_visuals()
+		elif subspace_dive_cd > 0:
+			subspace_dive_cd -= 1
+			if subspace_dive_cd == 0 and GameManager.has_subspace_dive():
+				push_scaling_feed("SUBSPACE DIVE READY!", Color.DEEP_SKY_BLUE)
+		
+		manual_bites_this_garden += 1
+		GameManager.unbroken_bites_this_garden += 1
+		if catdog_flip_cooldown_bites > 0:
+			catdog_flip_cooldown_bites -= 1
+
+		# Larry's Lasso OC: recharge +1 every 5/10 unbroken bites
+		var sauce_oc: int = GameManager.get_drink_oc_level(&"spaghetti_sauce")
+		if sauce_oc >= 1 and not GameManager.is_garden_zero():
+			var req: int = 5 if sauce_oc >= 2 else 10
+			if GameManager.fruits_eaten_this_garden % req == 0 and GameManager.ability_charges.has("Lasso Larry"):
+				GameManager.ability_charges["Lasso Larry"].current += 1
+				push_scaling_feed("LASSO RECHARGED (+1)", Color.CYAN)
+
+		# Popcorn OC1/OC2 (Multiball): OC1 = every 3rd bite, OC2 = every 2nd bite + minis can roll Gold
+		var pop_oc: int = GameManager.get_drink_oc_level(&"popcorn")
+		if pop_oc >= 1:
+			var cadence: int = 2 if pop_oc >= 2 else 3
+			if manual_bites_this_garden % cadence == 0:
+				_spawn_multiball_minis(fruit_pos, 2, pop_oc >= 2)
+
+		# Cherry Pie OC1/OC2/OC3 (guarded by from_bonus_effect so no recursion)
+		if GameManager.get_drink_oc_level(&"cherry_pie") >= 1:
+			_trigger_rook_cross(fruit_pos)
+
 	time_since_last_fruit = 0.0
-	head.check_for_afterburner()
-	
-	# 5. Handle cleanup and respawning.
-	cleanup_and_respawn_fruit(fruit, rewards.was_bounty_target)
-	if is_lasso_grab:
+	cleanup_and_respawn_fruit(fruit, false)
+	if is_lasso_grab or from_bonus_effect:
 		_respawn_missing_fruits()
-	
-	# 6. Final UI updates.
-	update_progression()
 	update_hud()
 
-	
-func calculate_fruit_rewards(fruit, is_lasso_grab: bool = false) -> Dictionary:
-	var is_golden: bool = fruit is GoldenFruit
-	var juice_reward: int = 1
-	if is_golden:
-		var gold_base: float = 4.0 + (2.0 if GameManager.has_voucher("eye_beholder") else 0.0)
-		if GameManager.has_voucher("midas_touch"):
-			gold_base *= 2.0
-		juice_reward = roundi(gold_base)
 
-	var growth_mult: float = 2.0 if (is_lasso_grab and GameManager.has_tag(&"lasso_double")) else 1.0
-	if is_lasso_grab and GameManager.has_tag(&"lasso_double"):
-		juice_reward *= 2
 
-	if burrowed_this_garden and GameManager.is_set_awakened(PulpBundleData.BundleSet.FOLD_SPACE):
-		fold_space_bites_this_garden += 1
 
-	var segments: int = roundi(float(get_effective_fruit_reward()) * growth_mult * float(maxi(1, GameManager.current_combo)))
-	return {"segments_to_add": segments, "juice_reward": juice_reward, "was_bounty_target": false}
 
 
 
@@ -918,7 +1021,8 @@ func cleanup_and_respawn_fruit(eaten_fruit, was_bounty: bool):
 		eaten_fruit.remove_from_group("fruits")
 		eaten_fruit.queue_free()
 		# Set the flag to respawn just one fruit.
-		fruit_spawn_is_pending = true
+		if not GameManager.is_garden_zero():
+			fruit_spawn_is_pending = true
 
 
 
@@ -928,7 +1032,7 @@ func calculate_safe_spawn_position(additional_unsafe_world_positions: Array = []
 	
 	# Add the snake's head and body
 	var head_grid_pos = Vector2i((head.global_position - tile_offset) / tile_size)
-	var pickup_buffer = GameManager.extended_reach_level
+	var pickup_buffer = GameManager.get_effective_pickup_reach()
 	for dx in range(-pickup_buffer, pickup_buffer + 1):
 		for dy in range(-pickup_buffer, pickup_buffer + 1):
 			occupied_coords[head_grid_pos + Vector2i(dx, dy)] = true
@@ -939,8 +1043,12 @@ func calculate_safe_spawn_position(additional_unsafe_world_positions: Array = []
 		occupied_coords[seg_grid_pos] = true
 
 	# Add all obstacles and existing fruits
+	var rock_coords := {}
 	for obstacle in spawned_obstacles:
-		occupied_coords[Vector2i((obstacle.position - tile_offset) / tile_size)] = true
+		if is_instance_valid(obstacle):
+			var rp := Vector2i((obstacle.position - tile_offset) / tile_size)
+			occupied_coords[rp] = true
+			rock_coords[rp] = true
 	for fruit in get_tree().get_nodes_in_group("fruits"):
 		occupied_coords[Vector2i((fruit.position - tile_offset) / tile_size)] = true
 
@@ -967,14 +1075,10 @@ func calculate_safe_spawn_position(additional_unsafe_world_positions: Array = []
 		
 		# Instead of the old, buggy safety check, we now use our new HashSet.
 		if not occupied_coords.has(candidate_grid_pos):
-			# We also need to check the trail repulsion logic for Sovereign Trail Lvl 1
-			var is_on_trail = false
-			
-			
-			if not is_on_trail:
-				# If it's not in the set AND it's not on a repellent trail, it's safe!
-				safe_grid_pos = candidate_grid_pos
-				is_safe = true
+			if attempts < 1500 and _count_open_neighbors(candidate_grid_pos, rock_coords) < 2:
+				continue
+			safe_grid_pos = candidate_grid_pos
+			is_safe = true
 			
 	# --- Step 3: Convert the safe grid coordinate back to a world position ---
 	return (Vector2(safe_grid_pos) * tile_size) + tile_offset
@@ -1090,31 +1194,7 @@ func _animate_lighthouse():
 	# Then, animate it back.
 	tween.tween_property(lighthouse_pivot, "rotation_degrees", -45, 10.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
-func update_gps_graph():
-	# --- Calculate GPS ---
-	var five_seconds_ago = GameManager.run_time - 5.0
-	var growth_in_last_5s = 0
-	# Prune old data and calculate growth in the window
-	for i in range(growth_history.size() - 1, -1, -1):
-		if growth_history[i].time < five_seconds_ago:
-			growth_history.remove_at(i)
-		else:
-			growth_in_last_5s += growth_history[i].growth
 
-	var current_gps = growth_in_last_5s / 5.0
-
-	# --- Update Visuals ---
-	var graph = information_panel.gps_graph
-	
-	# Add a new point to the end of the line graph
-	graph.add_point(Vector2(graph.get_point_count() * 2, -current_gps * 10)) # We multiply to make the graph visible
-	# If the graph is too long, remove the oldest point
-	if graph.get_point_count() > 100:
-		graph.remove_point(0)
-
-	# We could add the color-changing shader logic here later!
-	if head.move_timer.is_stopped():
-		graph.visible = false
 
 
 func update_all_objects_to_blueprint_color():
@@ -1157,94 +1237,38 @@ func add_body_segment_at(spawn_pos: Vector2):
 
 func _start_game_over_sequence():
 	var final_score = get_current_score()
-	print("Game Over!")
+	var show_fangs = GameManager.fruits_eaten_this_run
+	print("Game Over! +%d Fangs" % show_fangs)
 	
 	await SceneTransition.play_cover_animation("spiral")
 	game_is_over.emit(final_score)
 
-	# --- NEW: Update and Save Persistent Stats ---
-	# We now call our master function in the SaveManager.
-	var summary = SaveManager.record_end_of_run(
-		false,
-		final_score,
-		GameManager.total_juice_earned_this_run,
-		GameManager.upgrades_purchased_this_run,
-	)
-	
-	
-	await end_of_run_screen.show_results(summary)
-	await SceneTransition.uncover_screen("spiral")
+	SaveManager.record_end_of_run(false, get_current_score(), 0, GameManager.upgrades_purchased_this_run)
+	GameManager.reset_run_state()
+	await SceneTransition.transition_to("res://Scenes/Menus/main_menu.tscn", "drip")
+
 
 func game_over():
 	if garden_complete_is_pending or is_game_over or _is_respawning:
 		return
 
-	if GameManager.extra_lives > 0:
-		use_extra_life()
-		GameManager.has_died_this_garden = true
-		return
 
 	is_game_over = true
 	head.move_timer.stop()
-	update_gps_graph()
 	call_deferred("_start_game_over_sequence")
 
-func get_effective_fruit_reward() -> int:
-	var base: float = float(GameManager.get_base_fruit_reward())
-	var mult: float = GameManager.get_awakening_base_multiplier(fold_space_bites_this_garden, severed_segments_this_garden)
-	return maxi(1, roundi(base * mult))
+func get_live_fruit_count() -> int:
+	return get_tree().get_nodes_in_group("fruits").filter(
+		func(f): return is_instance_valid(f) and not f.is_queued_for_deletion()
+	).size()
+
 
 
 
 func get_effective_max_fruits() -> int:
 	return GameManager.get_effective_max_fruits()
 
-func use_extra_life():
-	if _is_respawning:
-		return
-	_is_respawning = true
-	GameManager.extra_lives -= 1
-	GameManager.times_died_this_run += 1
 
-	GameManager.has_died_this_garden = true
-	print("Used an extra life!")
-
-	# 1. Stop the snake and cover the screen
-	head.move_timer.stop()
-	await SceneTransition.cover_screen("diagonal")
-
-	head.clear_input_queue()
-	head.current_direction = Vector2.RIGHT
-	var start_grid_pos := Vector2i(floori(grid_width / 4.0), floori(grid_height / 4.0))
-	head.position = (Vector2(start_grid_pos) * tile_size) + tile_offset
-
-
-
-	while not snake_body_segments.is_empty():
-		snake_body_segments.pop_back().queue_free()
-	virtual_bonus_length = 0
-	displayed_score = float(get_current_score())
-
-	_update_snake_visuals()
-
-	# Respawn any missing fruits cleanly at distinct safe tiles
-	var current_fruit_count := get_tree().get_nodes_in_group("fruits").size()
-	var fruits_to_spawn := get_effective_max_fruits() - current_fruit_count
-	if fruits_to_spawn > 0:
-		var pending: Array = []
-		for i in range(fruits_to_spawn):
-			var pos := calculate_safe_spawn_position(pending)
-			spawn_fruit(pos)
-			pending.append(pos)
-		update_fruit_prediction(pending)
-
-	# 3. Grant invincibility while unfurling, then uncover
-	head.activate_phase_shift(3.0)
-	await SceneTransition.uncover_screen("diagonal")
-	
-	_is_respawning = false
-	update_hud()
-	start_countdown()
 
 func create_colored_segment(next_pos: Vector2) -> Node2D:
 	var segment = body_scene.instantiate()
@@ -1256,7 +1280,9 @@ func is_segment_solid(index: int) -> bool:
 	var total_segments := snake_body_segments.size()
 	if index < 0 or index >= total_segments:
 		return false
-
+	var ghost_cape: int = GameManager.get_ghost_cape_length()
+	if ghost_cape > 0 and index < ghost_cape:
+		return false
 	var ghost_segment_count := get_ghost_segment_count()
 	if index >= total_segments - ghost_segment_count:
 		return false
@@ -1322,6 +1348,7 @@ func apply_chroma_scales_visuals():
 	# --- 1. Get Data for Normal Rendering ---
 	var total_segments = snake_body_segments.size()
 	var ghost_segment_count = get_ghost_segment_count()
+	var ghost_cape: int = GameManager.get_ghost_cape_length()
 	var ghost_color = Color("AFEEEE60")
 	var loadout = SaveManager.save_data.equipped_cosmetics
 	var pattern_data = GameManager.cosmetic_data.Patterns.get(loadout.pattern)
@@ -1354,7 +1381,7 @@ func apply_chroma_scales_visuals():
 			segment.visible = true
 
 		# Check 2: Ghost Tail vs Solid
-		var is_ghost = i >= total_segments - ghost_segment_count
+		var is_ghost = (ghost_cape > 0 and i < ghost_cape) or (i >= total_segments - ghost_segment_count)
 		if collision_shape.disabled != is_ghost:
 			collision_shape.disabled = is_ghost
 
@@ -1372,50 +1399,11 @@ func apply_chroma_scales_visuals():
 							fill_sprite.modulate = Color(color_data.hex_code)
 			else:
 				fill_sprite.modulate = Color.PURPLE
+		
+		if is_submerged:
+			fill_sprite.modulate.a = 0.45
 
 
-
-
-func activate_banana_bounty():
-	var all_fruits = get_tree().get_nodes_in_group("fruits")
-	if all_fruits.is_empty(): return
-
-	print("BANANA BOUNTY ACTIVATED!")
-	GameManager.is_bounty_active = true
-	
-	update_hud()
-
-	var target_fruit = all_fruits.pick_random()
-	
-	if not target_fruit is GoldenFruit:
-		var pos: Vector2 = target_fruit.position
-		if is_instance_valid(target_fruit.active_tween):
-			target_fruit.active_tween.kill()
-		target_fruit.remove_from_group("fruits")
-		target_fruit.queue_free()
-		target_fruit = instantiate_fruit_from_key("GoldenFruit")
-		target_fruit.add_to_group("fruits")
-		target_fruit.position = pos
-		apply_fruit_pickup_area(target_fruit)
-		target_fruit.set_meta("spawn_time", GameManager.run_time)
-		add_child(target_fruit)
-	
-	
-	target_fruit.is_bounty_target = true
-	target_fruit.set_meta("bounty_marked_time", GameManager.run_time)
-	
-	
-	# Before creating a new tween, kill any old one (like a ripen tween).
-	if is_instance_valid(target_fruit.active_tween):
-		target_fruit.active_tween.kill()
-
-	var tween = create_tween().set_loops()
-	tween.tween_property(target_fruit, "scale", Vector2(1.5, 1.5), 0.3)
-	tween.tween_property(target_fruit, "scale", Vector2(1.0, 1.0), 0.3)
-	target_fruit.get_node("FillSprite").modulate = Color.GOLD
-	
-	# Store a reference to new tween
-	target_fruit.active_tween = tween
 
 
 func activate_burrow():
@@ -1466,14 +1454,174 @@ func destroy_body_segment(segment_node):
 		# 4. Update the score to reflect the shorter snake.
 		update_hud()
 
+func sever_tail_at_position(hit_pos: Vector2) -> void:
+	var cut_idx: int = -1
+	for i in range(snake_body_segments.size()):
+		if not is_segment_solid(i + 1):
+			continue
+		if positions_are_equal(snake_body_segments[i].global_position, hit_pos):
+			cut_idx = i
+			break
+	if cut_idx == -1:
+		return
 
+	var severed_grids: Array[Vector2i] = []
+	while snake_body_segments.size() > cut_idx:
+		var seg: Node2D = snake_body_segments.pop_back()
+		if is_instance_valid(seg):
+			severed_grids.append(Vector2i((seg.global_position - tile_offset) / tile_size))
+			var col := seg.get_node_or_null("CollisionShape2D")
+			if col:
+				col.set_deferred("disabled", true)
+			var t := create_tween()
+			t.tween_property(seg, "scale", Vector2.ZERO, 0.14)
+			t.tween_callback(seg.queue_free)
+
+	var severed_count: int = severed_grids.size()
+	if severed_count <= 0:
+		return
+
+	GameManager.raw_tail_length = int(round(float(snake_body_segments.size()) * GameManager.get_oj_divisor()))
+	GameManager.severed_segments_this_garden += severed_count
+
+	var bb_oc: int = GameManager.get_drink_oc_level(&"broken_bottle")
+	if bb_oc >= 2:
+		var sweep_radius: int = 3 if bb_oc >= 3 else 2
+		var live_fruits := get_tree().get_nodes_in_group("fruits").filter(
+			func(f): return is_instance_valid(f) and not f.is_queued_for_deletion()
+		)
+		for f in live_fruits:
+			if not is_instance_valid(f) or f.is_queued_for_deletion():
+				continue
+			var fg := Vector2i((f.position - tile_offset) / tile_size)
+			for sg: Vector2i in severed_grids:
+				if maxi(absi(fg.x - sg.x), absi(fg.y - sg.y)) <= sweep_radius:
+					on_snake_ate_food(f, false, true)
+					break
+		if bb_oc >= 3 and severed_count >= 15 and GameManager.restore_armor(1):
+			push_scaling_feed("HARVEST COMB (-%d)  +1 ARMOR REFUND!" % severed_count, Color.GOLD)
+		else:
+			push_scaling_feed("HARVEST COMB  -%d TAIL!" % severed_count, Color.MEDIUM_VIOLET_RED)
+	else:
+		push_scaling_feed("BROKEN BOTTLE  -%d TAIL" % severed_count, Color.MEDIUM_VIOLET_RED)
+
+	_update_snake_visuals()
+	update_hud()
+
+
+
+func try_catdog_flip() -> bool:
+	var tf_oc: int = GameManager.get_drink_oc_level(&"tail_feather")
+	if room_phase != RoomPhase.PLAYING or tf_oc < 1 or snake_body_segments.is_empty():
+		return false
+	if not GameManager.consume_armor():
+		return false
+
+	# Reverse head + body positions in place
+	var all_pos: Array[Vector2] = [head.global_position]
+	for seg in snake_body_segments:
+		all_pos.append(seg.global_position)
+	all_pos.reverse()
+
+	head.global_position = all_pos[0]
+	for i in range(snake_body_segments.size()):
+		snake_body_segments[i].global_position = all_pos[i + 1]
+
+	# Wrap-safe new travel direction from neck -> new head
+	var head_g := Vector2i((all_pos[0] - tile_offset) / tile_size)
+	var neck_g := Vector2i((all_pos[1] - tile_offset) / tile_size)
+	var diff := head_g - neck_g
+	if absi(diff.x) > 1: diff.x = -signi(diff.x)
+	if absi(diff.y) > 1: diff.y = -signi(diff.y)
+	var new_dir := Vector2(clampi(diff.x, -1, 1), clampi(diff.y, -1, 1))
+	if new_dir != Vector2.ZERO:
+		head.current_direction = new_dir
+
+	# OC3: Cut physical body in half off the back of the tail
+	if tf_oc >= 3 and snake_body_segments.size() >= 2:
+		var cut_count: int = floori(float(snake_body_segments.size()) * 0.5)
+		for _i in range(cut_count):
+			var seg: Node2D = snake_body_segments.pop_back()
+			if is_instance_valid(seg):
+				var col := seg.get_node_or_null("CollisionShape2D")
+				if col: col.set_deferred("disabled", true)
+				var t := create_tween()
+				t.tween_property(seg, "scale", Vector2.ZERO, 0.14)
+				t.tween_callback(seg.queue_free)
+		GameManager.raw_tail_length = int(round(float(snake_body_segments.size()) * GameManager.get_oj_divisor()))
+
+	# OC2: Reroll all regular fruits on board with 2x Gold odds
+	if tf_oc >= 2:
+		for f in get_tree().get_nodes_in_group("fruits"):
+			if is_instance_valid(f) and not f.has_meta("is_mini_fruit"):
+				if is_instance_valid(f.active_tween): f.active_tween.kill()
+				f.remove_from_group("fruits")
+				f.queue_free()
+		var pending: Array = []
+		for _i in range(get_effective_max_fruits()):
+			var pos := calculate_safe_spawn_position(pending)
+			spawn_fruit(pos, false, 2.0)
+			pending.append(pos)
+		update_fruit_prediction(pending)
+
+	head.clear_input_queue()
+	play_screen_flash(Color.CYAN if tf_oc >= 2 else Color.ORANGE)
+	push_scaling_feed("TAIL FEATHER FLIP!" + (" (1/2 BODY)" if tf_oc >= 3 else (" (2x GOLD REROLL)" if tf_oc >= 2 else "")), Color.CYAN)
+	_update_snake_visuals()
+	update_hud()
+	return true
 
 
 func on_burrow_or_phase_used(ability_name: String) -> void:
-	if GameManager.burrow_phase_scaler_unlocked:
-		GameManager.burrow_phase_uses_this_run += 1
-		push_scaling_feed("%s  +0.15x ALL" % ability_name.to_upper(), Color.DEEP_SKY_BLUE)
+	if ability_name == "Burrow":
+		burrowed_this_garden = true
+	update_hud()
 
+
+func on_wall_wrapped(is_free: bool, wrapped_x: bool = false, wrapped_y: bool = false, landing_grid: Vector2i = Vector2i.ZERO, landing_world: Vector2 = Vector2.ZERO) -> void:
+	burrowed_this_garden = true
+	moves_since_wall_wrap = 0
+
+	if GameManager.has_subspace_dive():
+		if wrapped_y and not is_submerged:
+			if subspace_dive_cd <= 0:
+				is_submerged = true
+				play_screen_flash(Color.DEEP_SKY_BLUE)
+				push_scaling_feed("SUBSPACE DIVE!", Color.DEEP_SKY_BLUE)
+			else:
+				play_screen_flash(Color.DEEP_SKY_BLUE)
+				push_scaling_feed("DIVE RECHARGING (%d BITES)" % subspace_dive_cd, Color("#9aa3b2"))
+		elif wrapped_x and is_submerged:
+			is_submerged = false
+			subspace_dive_cd = 2 # Must eat 2 surface fruits before diving again
+			is_skimming_tail = false
+			skim_steps_counter = 0
+			clear_rock_at_pos(landing_world)
+			if GameManager.has_subspace_erupt():
+				sweep_row_fruits(landing_grid.y)
+				play_screen_flash(Color.CYAN)
+				push_scaling_feed("SUBSPACE ERUPT! ROW SWEPT", Color.CYAN)
+			else:
+				play_screen_flash(Color.DEEP_SKY_BLUE)
+				push_scaling_feed("SUBSPACE SURFACE!", Color.DEEP_SKY_BLUE)
+		else:
+			play_screen_flash(Color.DEEP_SKY_BLUE)
+		_update_snake_visuals()
+		update_hud()
+		return
+	if is_free:
+		play_screen_flash(Color.DEEP_SKY_BLUE)
+		push_scaling_feed("WAFFLE WRAP!", Color.DEEP_SKY_BLUE)
+		update_hud()
+	else:
+		on_armor_spent("WALL WRAP", head.position)
+
+
+
+func on_armor_spent(source: String, _hit_pos: Vector2) -> void:
+	play_screen_flash(Color.SKY_BLUE)
+	push_scaling_feed("ARMOR: %s (%d LEFT)" % [source, GameManager.current_armor], Color.SKY_BLUE)
+	update_hud()
 
 
 func perform_lasso_larry(is_free_pulse: bool = false):
@@ -1493,19 +1641,8 @@ func perform_lasso_larry(is_free_pulse: bool = false):
 	play_screen_flash(Color.CYAN if is_free_pulse else Color.SANDY_BROWN)
 
 
-func _calculate_passive_gps():
-	GameManager.passive_gps = 0.0
 
 
-# 1. Goal-relative GPS color helper
-func get_gps_pace_color(current_gps: float) -> Color:
-	var goal: float = maxf(1.0, float(GameManager.get_effective_garden_goal(GameManager.current_garden)))
-	var pct_per_sec: float = current_gps / goal
-	if pct_per_sec >= 0.30: return Color.GOLD
-	if pct_per_sec >= 0.12: return Color.LIME_GREEN
-	if pct_per_sec >= 0.05: return Color.YELLOW
-	if pct_per_sec >= 0.02: return Color.WHITE
-	return Color(0.65, 0.65, 0.65)
 
 # 2. Dedicated side-rail scaling feed (zero clutter over the snake)
 func push_scaling_feed(text: String, tint: Color = Color.GOLD) -> void:
@@ -1572,46 +1709,47 @@ func _on_feed_line_finished(holder: Control) -> void:
 		_feed_panel_tween.tween_callback($UI/ScalingPanel.hide)
 
 # 3. Smooth score display & non-popping combo readout (call inside _process)
-func _update_smooth_hud_widgets(delta: float) -> void:
-	if not _clear_beat_active:
-		var actual := float(get_current_score())
-		var speed := 22.0 if garden_complete_is_pending else 14.0
-		displayed_score = lerpf(displayed_score, actual, clampf(delta * speed, 0.0, 1.0))
-		if absf(actual - displayed_score) < 0.6:
-			displayed_score = actual
-
-	if is_instance_valid(information_panel) and is_instance_valid(information_panel.score_label):
-		var goal: int = GameManager.get_effective_garden_goal(GameManager.current_garden)
-		var shown: int = roundi(displayed_score)
-		information_panel.score_label.text = "%d / %d" % [shown, goal]
-		if shown >= goal:
-			information_panel.score_label.modulate = Color.LIME_GREEN
-
-	# Keep ComboWindowLabel permanently visible; just dim when idle
-	last_fruit_label.visible = true
-	if $ComboTimer.paused:
-		last_fruit_label.modulate = Color.MAGENTA
-		last_fruit_label.text = "x%d  FROZEN" % GameManager.current_combo
-	elif not combo_timer.is_stopped() and GameManager.current_combo > 0:
-		var urgent: bool = GameManager.current_combo >= 2 and combo_timer.time_left <= 1.0
-		last_fruit_label.modulate = Color.ORANGE_RED if urgent else Color.YELLOW
-		last_fruit_label.text = "x%d  (%.1fs)" % [GameManager.current_combo, combo_timer.time_left]
-	else:
-		last_fruit_label.modulate = Color(1.0, 1.0, 1.0, 0.25)
-		last_fruit_label.text = "x0  (--)"
+func update_hud() -> void:
+	var data := {
+		"juice": GameManager.juice,
+		"armor": GameManager.current_armor,
+		"max_armor": GameManager.get_max_armor(),
+		"garden_number": GameManager.current_garden,
+		"garden_goal": GameManager.get_effective_garden_goal(GameManager.current_garden),
+	}
 
 
 
+	information_panel.update_display(data)
+	update_ability_hotbar()
 
 
-func _spawn_ripening_fruit():
-	# use the robust safe spawn function to find a spot.
-	var spawn_pos = calculate_safe_spawn_position()
-	if spawn_pos == Vector2(-100, -100): return # No safe space found
-	
-	var ripening_fruit = preload("res://Scenes/Fruits/ripening_fruit.tscn").instantiate()
-	ripening_fruit.position = spawn_pos
-	add_child(ripening_fruit)
+func _update_smooth_hud_widgets(_delta: float) -> void:
+	if is_instance_valid(information_panel):
+		information_panel.update_combo_live(
+			GameManager.current_combo,
+			combo_timer.time_left,
+			not combo_timer.is_stopped(),
+			combo_timer.paused,
+			is_skimming_tail,
+			_clear_beat_active
+		)
+
+
+func _play_garden_clear_beat(final_score: int) -> void:
+	_clear_beat_active = true
+	if is_instance_valid(boundary_indicator):
+		boundary_indicator.modulate = Color.LIME_GREEN
+	push_scaling_feed("GARDEN %d CLEARED!" % GameManager.current_garden, Color.LIME_GREEN)
+	await information_panel.play_clear_pop(final_score)
+	await get_tree().create_timer(0.15).timeout
+	_clear_beat_active = false
+
+
+
+
+
+
 
 func report_juke_and_jive_success():
 	jukes_this_garden += 1
@@ -1699,7 +1837,7 @@ func _play_victory_snake_ritual() -> void:
 
 
 func get_current_score() -> int:
-	return snake_body_segments.size() + virtual_bonus_length + 1
+	return GameManager.garden_score if GameManager.is_garden_zero() else GameManager.current_combo
 	
 func get_ghost_segment_count() -> int:
 	return GameManager.get_ghost_tail_length()
@@ -1708,7 +1846,7 @@ func get_ghost_segment_count() -> int:
 func _is_gameplay_active() -> bool:
 	if get_tree().paused or is_game_over:
 		return false
-	if room_phase in [RoomPhase.SEVERING, RoomPhase.DRIVE_THRU_SHOP, RoomPhase.BACK_COUNTER_SHOP, RoomPhase.STRAW_BLAST]:
+	if room_phase in [RoomPhase.SEVERING, RoomPhase.DRIVE_THRU_SHOP, RoomPhase.BACK_COUNTER_SHOP, RoomPhase.STRAW_BLAST, RoomPhase.BOSS_PICK]:
 		return false
 	if drive_thru_overlay.visible or back_counter_overlay.visible:
 		return false
@@ -1719,9 +1857,9 @@ func _is_gameplay_active() -> bool:
 func _respawn_missing_fruits() -> void:
 	fruit_spawn_is_pending = false
 	var live_fruits := get_tree().get_nodes_in_group("fruits").filter(
-		func(f): return is_instance_valid(f) and not f.is_queued_for_deletion()
+		func(f): return is_instance_valid(f) and not f.is_queued_for_deletion() and not f.has_meta("is_mini_fruit")
 	)
-	var fruits_to_spawn := get_effective_max_fruits() - live_fruits.size() + multiball_clones_this_garden
+	var fruits_to_spawn := get_effective_max_fruits() - live_fruits.size()
 	var pending_positions: Array = []
 	if fruits_to_spawn > 0:
 		for i in range(fruits_to_spawn):
@@ -1743,7 +1881,7 @@ func spawn_fruit_rock():
 	var danger_zone: Array = []
 	for step in range(1, 4):
 		danger_zone.append(head.global_position + (head.current_direction * tile_size * step))
-	var safe_pos = calculate_safe_spawn_position(danger_zone)
+	var safe_pos = _calculate_safe_rock_position(danger_zone)
 	if safe_pos == Vector2(-100, -100):
 		return
 	var rock = rock_scene.instantiate()
@@ -1758,12 +1896,25 @@ func spawn_fruit_rock():
 
 func _start_end_of_garden_sequence() -> void:
 	head.move_timer.stop()
+	GameManager.last_garden_ending_combo = GameManager.current_combo
 	combo_timer.stop()
 	head.head_area.set_deferred("monitoring", false)
 
 	var score: int = get_current_score()
 	await _play_garden_clear_beat(score)
-
+	
+	for ev: Dictionary in GameManager.on_garden_cleared():
+		push_scaling_feed(ev.text, ev.color)
+	
+	
+	var boss_res: Dictionary = GameManager.finalize_boss_victory()
+	if boss_res.get("was_boss", false):
+		play_screen_flash(Color.GOLD)
+		push_scaling_feed("☠ BOSS SLAIN! CHOOSE YOUR SPOIL", Color.GOLD)
+		_open_boss_spoil_pick()
+		await _boss_spoil_picked
+	
+	
 	# 1. Clear remaining fruits & rocks
 	for fruit in get_tree().get_nodes_in_group("fruits"):
 		fruit.queue_free()
@@ -1774,21 +1925,29 @@ func _start_end_of_garden_sequence() -> void:
 
 	# 2. Quick back-to-front tail sever (~0.35s total regardless of snake length)
 	await _sever_tail_to_head()
+	_clear_exclamation_mark()
 
 	# 3. Build the exits
 	_build_exit_hallway_visuals()
-
+	if GameManager.is_garden_zero():
+		push_scaling_feed("UP: STRAW (+$%d)\nLEFT: LARRY?  |  RIGHT: DRIVE-THRU ($%d)" % [GameManager.GOLD_VALUE * 2, GameManager.BOX_COST], Color.GOLD)
+	elif GameManager.is_boss_door_locked_garden():
+		var b_info: Dictionary = GameManager.get_boss_info(GameManager.upcoming_boss_rule)
+		push_scaling_feed("☠ DOORS SEALED — DROP DOWN FOR %s!\n(%s)" % [b_info.name, b_info.desc], Color("#ff5c5c"))
+	elif GameManager.has_valve:
+		push_scaling_feed("UP: STRAW (+$%d)\nLEFT: LARRY?  |  RIGHT: DRIVE-THRU ($%d)" % [GameManager.GOLD_VALUE * 2, GameManager.BOX_COST], Color.GOLD)
+	else:
+		push_scaling_feed("UP: STRAW (+$%d)  |\nLEFT: LARRY?  RIGHT: DRIVE-THRU ($%d)" % [GameManager.GOLD_VALUE * 2, GameManager.BOX_COST], Color.GOLD)
 	# 4. Hand control back to player as a 1-block head at chill speed
 	head.clear_input_queue()
 	head.move_timer.wait_time = CRUISE_TICK_SPEED
 	room_phase = RoomPhase.EXIT_SELECT
-	push_scaling_feed("UP: STRAW\nRIGHT: DRIVE-THRU\nLEFT: BACK COUNTER", Color.CYAN)
+	_locked_door_bonked = false
 	head.current_direction = Vector2.DOWN
 	head.move_timer.start()
 
 
 func _sever_tail_to_head() -> void:
-	virtual_bonus_length = 0
 	var total: int = snake_body_segments.size()
 	if total == 0:
 		return
@@ -1807,6 +1966,8 @@ func _build_exit_hallway_visuals() -> void:
 	if is_instance_valid(_transition_visuals):
 		_transition_visuals.queue_free()
 	_straw_fruits.clear()
+	_victory_apples.clear()
+	_preview_shells.clear()
 
 	_transition_visuals = Node2D.new()
 	_transition_visuals.z_index = -1
@@ -1816,85 +1977,294 @@ func _build_exit_hallway_visuals() -> void:
 	var mid_y: int = floori(grid_height / 2.0)
 	var lane_top_px: float = float(mid_y - 1) * tile_size
 	var lane_h_px: float = 3.0 * tile_size
+	
+	if not GameManager.is_boss_door_locked_garden():
+		
+		# === RIGHT: SMOOTHIE DRIVE-THRU ===
+		var right_root := Node2D.new()
+		_transition_visuals.add_child(right_root)
 
-	# === RIGHT: SMOOTHIE DRIVE-THRU (Orange/Green) ===
-	var right_lane := ColorRect.new()
-	right_lane.color = Color("#1b1f2a")
-	right_lane.position = Vector2(grid_width * tile_size, lane_top_px)
-	right_lane.size = Vector2((HALLWAY_EXIT_OFFSET + 1) * tile_size, lane_h_px)
-	_transition_visuals.add_child(right_lane)
+		var right_lane := ColorRect.new()
+		right_lane.color = Color("#1b1f2a")
+		right_lane.position = Vector2(grid_width * tile_size, lane_top_px)
+		right_lane.size = Vector2(HALLWAY_LEN * tile_size, lane_h_px)
+		right_root.add_child(right_lane)
 
-	var right_door := ColorRect.new()
-	right_door.color = Color(0.2, 1.0, 0.6, 0.45)
-	right_door.position = Vector2((grid_width - 1) * tile_size, lane_top_px)
-	right_door.size = Vector2(tile_size, lane_h_px)
-	_transition_visuals.add_child(right_door)
+		var right_door := ColorRect.new()
+		right_door.color = Color(0.2, 1.0, 0.6, 0.45)
+		right_door.position = Vector2((grid_width - 1) * tile_size, lane_top_px)
+		right_door.size = Vector2(tile_size, lane_h_px)
+		right_root.add_child(right_door)
 
-	var booth := ColorRect.new()
-	booth.color = Color("#ff9472")
-	booth.position = Vector2((grid_width + HALLWAY_STOP_OFFSET - 1) * tile_size, lane_top_px - tile_size)
-	booth.size = Vector2(3 * tile_size, tile_size)
-	_transition_visuals.add_child(booth)
+		var booth := ColorRect.new()
+		booth.color = Color("#ff9472")
+		booth.position = Vector2((grid_width + HALLWAY_STOP_OFFSET - 1) * tile_size, lane_top_px - tile_size)
+		booth.size = Vector2(3 * tile_size, tile_size)
+		right_root.add_child(booth)
 
-	_toll_bar_rect = ColorRect.new()
-	_toll_bar_rect.color = Color.GOLD
-	_toll_bar_rect.position = Vector2((grid_width + HALLWAY_STOP_OFFSET) * tile_size, lane_top_px)
-	_toll_bar_rect.size = Vector2(8, lane_h_px)
-	_transition_visuals.add_child(_toll_bar_rect)
+		_toll_bar_rect = ColorRect.new()
+		_toll_bar_rect.color = Color.GOLD
+		_toll_bar_rect.position = Vector2((grid_width + HALLWAY_STOP_OFFSET) * tile_size, lane_top_px)
+		_toll_bar_rect.size = Vector2(8, lane_h_px)
+		right_root.add_child(_toll_bar_rect)
 
-	# === LEFT: THE BACK COUNTER (Purple/Crimson Speakeasy) ===
-	var left_lane := ColorRect.new()
-	left_lane.color = Color("#1f1429")
-	left_lane.position = Vector2(-(HALLWAY_EXIT_OFFSET + 1) * tile_size, lane_top_px)
-	left_lane.size = Vector2((HALLWAY_EXIT_OFFSET + 1) * tile_size, lane_h_px)
-	_transition_visuals.add_child(left_lane)
+		var right_gate := ColorRect.new()
+		right_gate.color = Color("#6b7280")
+		right_gate.position = Vector2((grid_width + HALLWAY_LEN) * tile_size - 6, lane_top_px)
+		right_gate.size = Vector2(10, lane_h_px)
+		right_root.add_child(right_gate)
 
-	var left_door := ColorRect.new()
-	left_door.color = Color(0.72, 0.42, 1.0, 0.45)
-	left_door.position = Vector2(0, lane_top_px)
-	left_door.size = Vector2(tile_size, lane_h_px)
-	_transition_visuals.add_child(left_door)
+		_create_preview_shell(right_root, Vector2.RIGHT, right_gate)
+		_animate_hallway_deploy(right_root, Vector2(-28.0, 0.0))
+		
+		
+		# === UP: THE STRAW ===
+		var up_root := Node2D.new()
+		_transition_visuals.add_child(up_root)
 
-	var counter := ColorRect.new()
-	counter.color = Color("#b86bff")
-	counter.position = Vector2((-HALLWAY_STOP_OFFSET - 2) * tile_size, lane_top_px - tile_size)
-	counter.size = Vector2(3 * tile_size, tile_size)
-	_transition_visuals.add_child(counter)
+		var gold_count: int = GameManager.get_straw_gold_count()
+		_straw_len = maxi(16, (gold_count * 2) + 3)
+		_straw_exit_y = -_straw_len
 
-	_back_bar_rect = ColorRect.new()
-	_back_bar_rect.color = Color("#ff5ca3") # Velvet rope stop bar
-	_back_bar_rect.position = Vector2((-HALLWAY_STOP_OFFSET) * tile_size - 8, lane_top_px)
-	_back_bar_rect.size = Vector2(8, lane_h_px)
-	_transition_visuals.add_child(_back_bar_rect)
+		# Fixed 3-tile yellow entrance strip on the top perimeter
+		var straw_door := ColorRect.new()
+		straw_door.color = Color(1.0, 0.85, 0.2, 0.45)
+		straw_door.position = Vector2((mid_x - 1) * tile_size, 0)
+		straw_door.size = Vector2(3 * tile_size, tile_size)
+		up_root.add_child(straw_door)
 
-	# === UP: THE STRAW (Gold Slingshot Tube) ===
-	# Formula: floor(garden / 5) min 1 (swap to 1 + floori(...) if you want G5 to jump to 2)
-	var gold_count: int = maxi(1, floori(float(GameManager.current_garden) / 5.0))
-	_straw_exit_y = -maxi(8, (gold_count * 2) + 3)
+		var straw_tube := ColorRect.new()
+		straw_tube.color = Color("#2b2618")
+		straw_tube.position = Vector2(mid_x * tile_size, -_straw_len * tile_size)
+		straw_tube.size = Vector2(tile_size, _straw_len * tile_size)
+		up_root.add_child(straw_tube)
 
-	var straw_door := ColorRect.new()
-	straw_door.color = Color(1.0, 0.85, 0.2, 0.45)
-	straw_door.position = Vector2((mid_x - 1) * tile_size, 0)
-	straw_door.size = Vector2(3 * tile_size, tile_size)
-	_transition_visuals.add_child(straw_door)
+		for i in range(gold_count):
+			var fy: int = -2 - (i * 2)
+			var gpos := Vector2i(mid_x, fy)
+			var gfruit := instantiate_fruit_from_key("GoldenFruit")
+			gfruit.position = (Vector2(gpos) * tile_size) + tile_offset
+			if gfruit is Area2D:
+				gfruit.monitoring = false
+				gfruit.monitorable = false
+			up_root.add_child(gfruit)
+			_straw_fruits[gpos] = gfruit
 
-	var straw_tube := ColorRect.new()
-	straw_tube.color = Color("#2b2618")
-	straw_tube.position = Vector2(mid_x * tile_size, _straw_exit_y * tile_size)
-	straw_tube.size = Vector2(tile_size, abs(_straw_exit_y) * tile_size)
-	_transition_visuals.add_child(straw_tube)
+		_create_preview_shell(up_root, Vector2.UP, null)
+		_animate_hallway_deploy(up_root, Vector2(0.0, 28.0))
+		
+			# === LEFT: THE BACK COUNTER ===
+		var left_root := Node2D.new()
+		_transition_visuals.add_child(left_root)
 
-	# Space Golden Fruits evenly down the Straw shaft (visuals only; collected on grid step)
-	for i in range(gold_count):
-		var fy: int = -2 - (i * 2)
-		var gpos := Vector2i(mid_x, fy)
-		var gfruit := instantiate_fruit_from_key("GoldenFruit")
-		gfruit.position = (Vector2(gpos) * tile_size) + tile_offset
-		if gfruit is Area2D:
-			gfruit.monitoring = false
-			gfruit.monitorable = false
-		_transition_visuals.add_child(gfruit)
-		_straw_fruits[gpos] = gfruit
+		var left_lane := ColorRect.new()
+		left_lane.color = Color("#1f1429")
+		left_lane.position = Vector2(-HALLWAY_LEN * tile_size, lane_top_px)
+		left_lane.size = Vector2(HALLWAY_LEN * tile_size, lane_h_px)
+		left_root.add_child(left_lane)
+
+		var left_door := ColorRect.new()
+		left_door.color = Color(0.72, 0.42, 1.0, 0.45)
+		left_door.position = Vector2(0, lane_top_px)
+		left_door.size = Vector2(tile_size, lane_h_px)
+		left_root.add_child(left_door)
+
+		var counter := ColorRect.new()
+		counter.color = Color("#b86bff")
+		counter.position = Vector2((-HALLWAY_STOP_OFFSET - 2) * tile_size, lane_top_px - tile_size)
+		counter.size = Vector2(3 * tile_size, tile_size)
+		left_root.add_child(counter)
+
+		_back_bar_rect = ColorRect.new()
+		_back_bar_rect.color = Color("#ff5ca3")
+		_back_bar_rect.position = Vector2((-HALLWAY_STOP_OFFSET) * tile_size - 8, lane_top_px)
+		_back_bar_rect.size = Vector2(8, lane_h_px)
+		left_root.add_child(_back_bar_rect)
+
+		var left_gate := ColorRect.new()
+		left_gate.color = Color("#6b7280")
+		left_gate.position = Vector2(-HALLWAY_LEN * tile_size - 4, lane_top_px)
+		left_gate.size = Vector2(10, lane_h_px)
+		left_root.add_child(left_gate)
+
+		_create_preview_shell(left_root, Vector2.LEFT, left_gate)
+		_animate_hallway_deploy(left_root, Vector2(28.0, 0.0))
+
+
+		
+
+	
+
+	if not GameManager.is_garden_zero():
+		_spawn_victory_golden_apple()
+	
+	# === DOWN (GARDEN 0 ONLY): STARTER VAULT ===
+
+	if GameManager.is_boss_door_locked_garden():
+		var boss_down_root := Node2D.new()
+		_transition_visuals.add_child(boss_down_root)
+		var lane_left_px: float = float(mid_x - 1) * tile_size
+		var lane_w_px: float = 3.0 * tile_size
+
+		var b_lane := ColorRect.new()
+		b_lane.color = Color("#2a0e14")
+		b_lane.position = Vector2(lane_left_px, grid_height * tile_size)
+		b_lane.size = Vector2(lane_w_px, HALLWAY_LEN * tile_size)
+		boss_down_root.add_child(b_lane)
+
+		var b_door := ColorRect.new()
+		b_door.color = Color(1.0, 0.2, 0.25, 0.65)
+		b_door.position = Vector2(lane_left_px, (grid_height - 1) * tile_size)
+		b_door.size = Vector2(lane_w_px, tile_size)
+		boss_down_root.add_child(b_door)
+
+		_create_preview_shell(boss_down_root, Vector2.DOWN, null)
+		_animate_hallway_deploy(boss_down_root, Vector2(0.0, -28.0))
+
+
+
+
+
+func _spawn_victory_golden_apple() -> void:
+	var mid_x: int = floori(grid_width / 2.0)
+	var mid_y: int = floori(grid_height / 2.0)
+	var head_grid := Vector2i((head.position - tile_offset) / tile_size)
+	var target_spots: Array[Vector2i] = []
+	var apple_count: int = GameManager.get_victory_lap_gold_count()
+	if apple_count <= 4:
+		var start_x: int = mid_x - (apple_count - 1)
+		for i in range(apple_count):
+			target_spots.append(Vector2i(clampi(start_x + (i * 2), 1, grid_width - 2), mid_y))
+	else:
+		var top_n: int = ceili(float(apple_count) / 2.0)
+		var bot_n: int = apple_count - top_n
+		for i in range(top_n):
+			target_spots.append(Vector2i(clampi(mid_x - (top_n - 1) + (i * 2), 1, grid_width - 2), clampi(mid_y - 1, 1, grid_height - 2)))
+		for i in range(bot_n):
+			target_spots.append(Vector2i(clampi(mid_x - (bot_n - 1) + (i * 2), 1, grid_width - 2), clampi(mid_y + 1, 1, grid_height - 2)))
+
+
+	for spot: Vector2i in target_spots:
+		var spawn_grid := spot
+		if spawn_grid == head_grid or _victory_apples.has(spawn_grid):
+			spawn_grid.y = clampi(mid_y + (2 if head_grid.y <= mid_y else -2), 1, grid_height - 2)
+
+		var apple := instantiate_fruit_from_key("GoldenFruit")
+		apple.position = (Vector2(spawn_grid) * tile_size) + tile_offset
+		if apple is Area2D:
+			apple.monitoring = false
+			apple.monitorable = false
+		_transition_visuals.add_child(apple)
+
+		var t := apple.create_tween().set_loops()
+		apple.set_meta("pulse_tween", t)
+		t.tween_property(apple, "scale", Vector2(1.2, 1.2), 0.35).set_trans(Tween.TRANS_SINE)
+		t.tween_property(apple, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_SINE)
+
+		_victory_apples[spawn_grid] = apple
+
+
+func _collect_victory_apple(grid_pos: Vector2i) -> void:
+	if not _victory_apples.has(grid_pos):
+		return
+	var apple: Node2D = _victory_apples[grid_pos]
+	_victory_apples.erase(grid_pos)
+	if is_instance_valid(apple):
+		if apple.has_meta("pulse_tween"):
+			var pt: Tween = apple.get_meta("pulse_tween")
+			if is_instance_valid(pt):
+				pt.kill()
+		apple.queue_free()
+
+	var payout: int = _get_golden_fruit_payout()
+	GameManager.add_juice(payout)
+	GameManager.fruits_eaten_this_run += 1
+	GameManager.golden_fruits_eaten_this_run += 1
+	push_scaling_feed("GARDEN APPLE  +$%d" % payout, Color.GOLD)
+	update_hud()
+
+
+
+
+func _animate_hallway_deploy(root: Node2D, start_offset: Vector2) -> void:
+	root.position = start_offset
+	root.modulate.a = 0.0
+	var t := root.create_tween()
+	t.tween_property(root, "position", Vector2.ZERO, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(root, "modulate:a", 1.0, 0.16)
+
+func _calc_preview_origin_grid(exit_dir: Vector2, next_dims: Vector2i) -> Vector2i:
+	var mid_x: int = floori(grid_width / 2.0)
+	var mid_y: int = floori(grid_height / 2.0)
+	var n_mid_x: int = floori(next_dims.x / 2.0)
+	var n_mid_y: int = floori(next_dims.y / 2.0)
+
+	if exit_dir == Vector2.RIGHT:
+		return Vector2i(grid_width + HALLWAY_LEN, mid_y - n_mid_y)
+	elif exit_dir == Vector2.LEFT:
+		return Vector2i(-HALLWAY_LEN - next_dims.x, mid_y - n_mid_y)
+	elif exit_dir == Vector2.UP:
+		return Vector2i(mid_x - n_mid_x, -_straw_len - next_dims.y)
+	return Vector2i(mid_x - n_mid_x, grid_height + HALLWAY_LEN)
+
+
+func _create_preview_shell(parent: Node2D, exit_dir: Vector2, gate: ColorRect) -> void:
+	var next_dims := GameManager.get_next_grid_dimensions()
+	var origin_grid := _calc_preview_origin_grid(exit_dir, next_dims)
+	var origin_px := Vector2(origin_grid) * float(tile_size)
+	var size_px := Vector2(next_dims) * float(tile_size)
+
+	var bg := ColorRect.new()
+	bg.color = background_rect.color
+	bg.position = origin_px
+	bg.size = size_px
+	parent.add_child(bg)
+
+	var border := ReferenceRect.new()
+	# Match your real boundary color so rebase is invisible
+	border.border_color = boundary_indicator.border_color if ("border_color" in boundary_indicator) else Color(1.0, 1.0, 1.0, 0.35)
+	border.border_width = boundary_indicator.border_width if ("border_width" in boundary_indicator) else 2.0
+	border.editor_only = false
+	border.position = origin_px
+	border.size = size_px
+	parent.add_child(border)
+
+	_preview_shells[exit_dir] = {
+		"bg": bg,
+		"border": border,
+		"gate": gate,
+		"origin_grid": origin_grid,
+	}
+
+func _refresh_preview_shell(exit_dir: Vector2) -> void:
+	if not _preview_shells.has(exit_dir):
+		return
+	var shell: Dictionary = _preview_shells[exit_dir]
+	var next_dims := GameManager.get_next_grid_dimensions()
+	var origin_grid := _calc_preview_origin_grid(exit_dir, next_dims)
+	var origin_px := Vector2(origin_grid) * float(tile_size)
+	var size_px := Vector2(next_dims) * float(tile_size)
+
+	shell.origin_grid = origin_grid
+	if is_instance_valid(shell.bg):
+		shell.bg.position = origin_px
+		shell.bg.size = size_px
+	if is_instance_valid(shell.border):
+		shell.border.position = origin_px
+		shell.border.size = size_px
+
+
+func _open_hallway_gate(exit_dir: Vector2) -> void:
+	if not _preview_shells.has(exit_dir):
+		return
+	var gate: ColorRect = _preview_shells[exit_dir].get("gate")
+	if is_instance_valid(gate):
+		var t := gate.create_tween()
+		t.tween_property(gate, "scale:y", 0.0, 0.18).set_trans(Tween.TRANS_SINE)
+		t.tween_callback(gate.hide)
+
+
+
 
 func step_transition_head(dir: Vector2) -> void:
 	var cur_grid := Vector2i((head.position - tile_offset) / tile_size)
@@ -1906,32 +2276,51 @@ func step_transition_head(dir: Vector2) -> void:
 
 	match room_phase:
 		RoomPhase.EXIT_SELECT:
-			# 1. Right -> Drive-Thru
-			if next_grid.x == grid_width and in_lane_y:
-				room_phase = RoomPhase.DRIVE_THRU_IN
-				head.move_timer.wait_time = CRUISE_TICK_SPEED
-				head.position = (Vector2(next_grid) * tile_size) + tile_offset
-				_pan_camera(Vector2(grid_width + 4.5, grid_height / 2.0) * tile_size)
-				return
-			# 2. Left -> Back Counter
-			if next_grid.x == -1 and in_lane_y:
-				room_phase = RoomPhase.BACK_COUNTER_IN
-				head.move_timer.wait_time = BACKROOM_TICK_SPEED
-				head.position = (Vector2(next_grid) * tile_size) + tile_offset
-				_pan_camera(Vector2(-4.5, grid_height / 2.0) * tile_size)
-				return
-			# 3. Up -> The Straw (Instant Slingshot!)
-			if next_grid.y == -1 and in_straw_x:
-				room_phase = RoomPhase.STRAW_BLAST
-				head.clear_input_queue()
-				head.current_direction = Vector2.UP
-				head.move_timer.wait_time = STRAW_BLAST_TICK_SPEED
-				head.position = (Vector2(mid_x, -1) * tile_size) + tile_offset
-				_pan_camera(Vector2(mid_x + 0.5, float(_straw_exit_y) * 0.5) * tile_size)
-				return
-			# Free movement inside cleared arena; safe bonk on closed walls
+			if not GameManager.is_boss_door_locked_garden():
+				# 1. Right -> Drive-Thru
+				if next_grid.x == grid_width and in_lane_y:
+					room_phase = RoomPhase.DRIVE_THRU_IN
+					head.move_timer.wait_time = CRUISE_TICK_SPEED
+					head.position = (Vector2(next_grid) * tile_size) + tile_offset
+					_pan_camera(Vector2(grid_width + 4.5, grid_height / 2.0) * tile_size)
+					return
+				# 2. Left -> Back Counter
+				if next_grid.x == -1 and in_lane_y:
+					room_phase = RoomPhase.BACK_COUNTER_IN
+					head.move_timer.wait_time = BACKROOM_TICK_SPEED
+					head.position = (Vector2(next_grid) * tile_size) + tile_offset
+					_pan_camera(Vector2(-4.5, grid_height / 2.0) * tile_size)
+					return
+				# 3. Up -> The Straw (Instant Slingshot!)
+				if next_grid.y == -1 and in_straw_x:
+					room_phase = RoomPhase.STRAW_BLAST
+					head.clear_input_queue()
+					head.current_direction = Vector2.UP
+					head.move_timer.wait_time = STRAW_BLAST_TICK_SPEED
+					head.position = (Vector2(mid_x, -1) * tile_size) + tile_offset
+					_pan_camera(Vector2(mid_x + 0.5, float(_straw_exit_y) * 0.5) * tile_size)
+					return
+
+			# 4. Down -> Boss Drop (Boss Eve) or G0 Starter Vault
+			if next_grid.y == grid_height and in_straw_x:
+				if GameManager.is_boss_door_locked_garden():
+					room_phase = RoomPhase.BOSS_DOWN_IN
+					head.move_timer.wait_time = CRUISE_TICK_SPEED
+					head.position = (Vector2(next_grid) * tile_size) + tile_offset
+					_pan_camera(Vector2(grid_width / 2.0, grid_height + 4.5) * tile_size)
+					return
+
+
+			# 5. Free movement inside cleared arena; safe bonk on closed walls
 			if next_grid.x >= 0 and next_grid.x < grid_width and next_grid.y >= 0 and next_grid.y < grid_height:
+				_locked_door_bonked = false
 				head.position = (Vector2(next_grid) * tile_size) + tile_offset
+				if not _victory_apples.is_empty():
+					var reach: int = GameManager.get_effective_pickup_reach()
+					for gpos: Vector2i in _victory_apples.keys():
+						if absi(next_grid.x - gpos.x) <= reach and absi(next_grid.y - gpos.y) <= reach:
+							_collect_victory_apple(gpos)
+
 
 		RoomPhase.DRIVE_THRU_IN:
 			if next_grid.x == grid_width - 1 and in_lane_y:
@@ -1951,9 +2340,9 @@ func step_transition_head(dir: Vector2) -> void:
 			if not in_lane_y or next_grid.x < grid_width + HALLWAY_STOP_OFFSET:
 				return
 			head.position = (Vector2(next_grid) * tile_size) + tile_offset
-			if next_grid.x >= grid_width + HALLWAY_EXIT_OFFSET:
+			if next_grid.x >= grid_width + HALLWAY_LEN:
 				head.move_timer.stop()
-				_finish_hallway_to_garden(1)
+				_handoff_to_next_garden(Vector2.RIGHT, 1)
 
 		RoomPhase.BACK_COUNTER_IN:
 			if next_grid.x == 0 and in_lane_y:
@@ -1974,12 +2363,27 @@ func step_transition_head(dir: Vector2) -> void:
 			if not in_lane_y or next_grid.x > -HALLWAY_STOP_OFFSET:
 				return
 			head.position = (Vector2(next_grid) * tile_size) + tile_offset
-			if next_grid.x <= -HALLWAY_EXIT_OFFSET:
+			if next_grid.x <= -HALLWAY_LEN - 1:
 				head.move_timer.stop()
-				_finish_hallway_to_garden(1)
+				_handoff_to_next_garden(Vector2.LEFT, 1)
+		
+		
 
+		
+		RoomPhase.BOSS_DOWN_IN:
+			if next_grid.y == grid_height - 1 and in_straw_x:
+				room_phase = RoomPhase.EXIT_SELECT
+				head.position = (Vector2(next_grid) * tile_size) + tile_offset
+				_pan_camera(Vector2(grid_width / 2.0, grid_height / 2.0) * tile_size)
+				return
+			if not in_straw_x or next_grid.y < grid_height:
+				return
+			head.position = (Vector2(next_grid) * tile_size) + tile_offset
+			if next_grid.y >= grid_height + HALLWAY_LEN:
+				head.move_timer.stop()
+				_handoff_to_next_garden(Vector2.DOWN, 1)
+		
 		RoomPhase.STRAW_BLAST:
-			# On-rails high-speed blast straight up the Straw
 			var blast_grid := Vector2i(mid_x, cur_grid.y - 1)
 			head.position = (Vector2(blast_grid) * tile_size) + tile_offset
 			if _straw_fruits.has(blast_grid):
@@ -1990,10 +2394,11 @@ func step_transition_head(dir: Vector2) -> void:
 				var payout: int = _get_golden_fruit_payout()
 				GameManager.add_juice(payout)
 				push_scaling_feed("STRAW GOLD  +$%d" % payout, Color.GOLD)
+				GameManager.fruits_eaten_this_run += 1
 				update_hud()
-			if blast_grid.y <= _straw_exit_y:
+			if blast_grid.y <= -_straw_len - 1:
 				head.move_timer.stop()
-				_finish_hallway_to_garden(1)
+				_handoff_to_next_garden(Vector2.UP, 1)
 
 
 func _pan_camera(target_world_pos: Vector2) -> void:
@@ -2015,31 +2420,30 @@ func _get_hud_vertical_shift(target_zoom: float) -> float:
 	# Shifts the camera slightly up so the arena centers in the space BELOW the top HUD
 	return (hud_bottom_margin * 0.5) / maxf(0.1, target_zoom)
 
-func center_camera_on_arena(instant: bool = true) -> void:
-	var arena_px := Vector2(grid_width, grid_height) * float(tile_size)
+func _get_arena_camera_frame(dims: Vector2i, origin_px: Vector2 = Vector2.ZERO) -> Dictionary:
+	var arena_px := Vector2(dims) * float(tile_size)
 	var vp := get_viewport_rect().size
 	var usable_w := maxf(200.0, vp.x - (arena_padding * 2.0))
 	var usable_h := maxf(200.0, vp.y - hud_bottom_margin - (arena_padding * 1.5))
-
 	var fit_zoom := clampf(minf(usable_w / arena_px.x, usable_h / arena_px.y), min_camera_zoom, max_camera_zoom)
-	var target_zoom := Vector2(fit_zoom, fit_zoom)
-	var target_pos := (arena_px * 0.5) + Vector2(0.0, _get_hud_vertical_shift(fit_zoom))
+	var target_pos := origin_px + (arena_px * 0.5) + Vector2(0.0, _get_hud_vertical_shift(fit_zoom))
+	return {"pos": target_pos, "zoom": Vector2(fit_zoom, fit_zoom)}
 
+
+func center_camera_on_arena(instant: bool = true) -> void:
+	var frame := _get_arena_camera_frame(Vector2i(grid_width, grid_height), Vector2.ZERO)
 	if instant:
-		camera.zoom = target_zoom
-		camera.global_position = target_pos
+		camera.zoom = frame.zoom
+		camera.global_position = frame.pos
 		camera.reset_smoothing()
 	else:
 		var t := create_tween()
-		t.tween_property(camera, "zoom", target_zoom, 0.25).set_trans(Tween.TRANS_SINE)
-		t.parallel().tween_property(camera, "global_position", target_pos, 0.25).set_trans(Tween.TRANS_SINE)
+		t.tween_property(camera, "zoom", frame.zoom, 0.25).set_trans(Tween.TRANS_SINE)
+		t.parallel().tween_property(camera, "global_position", frame.pos, 0.25).set_trans(Tween.TRANS_SINE)
 
 
 func _get_golden_fruit_payout() -> int:
-	var gold_base: float = 4.0 + (2.0 if GameManager.has_voucher("eye_beholder") else 0.0)
-	if GameManager.has_voucher("midas_touch"):
-		gold_base *= 2.0
-	return roundi(gold_base)
+	return GameManager.get_golden_fruit_payout()
 
 
 func _open_back_counter_stop() -> void:
@@ -2049,11 +2453,13 @@ func _open_back_counter_stop() -> void:
 
 
 func _on_back_counter_closed() -> void:
+	_refresh_preview_shell(Vector2.LEFT)
+	_open_hallway_gate(Vector2.LEFT)
 	if is_instance_valid(_back_bar_rect):
 		_back_bar_rect.visible = false
 	head.clear_input_queue()
 	head.current_direction = Vector2.LEFT
-	head.move_timer.wait_time = CRUISE_TICK_SPEED
+	head.move_timer.wait_time = BACKROOM_TICK_SPEED
 	room_phase = RoomPhase.BACK_COUNTER_OUT
 	head.move_timer.start()
 
@@ -2065,6 +2471,8 @@ func _open_drive_thru_stop() -> void:
 
 
 func _on_drive_thru_closed() -> void:
+	_refresh_preview_shell(Vector2.RIGHT)
+	_open_hallway_gate(Vector2.RIGHT)
 	if is_instance_valid(_toll_bar_rect):
 		_toll_bar_rect.visible = false
 	head.clear_input_queue()
@@ -2073,12 +2481,322 @@ func _on_drive_thru_closed() -> void:
 	head.move_timer.start()
 
 
-func _finish_hallway_to_garden(garden_delta: int) -> void:
-	var interest: int = GameManager.collect_interest()
-	if interest > 0:
-		push_scaling_feed("INTEREST  +%d L" % interest, Color.GOLD)
-		await get_tree().create_timer(0.45).timeout
+func _handoff_to_next_garden(entry_dir: Vector2, garden_delta: int) -> void:
+	
+	# Lock steering briefly while sliding through the doorway
+	room_phase = RoomPhase.SEVERING
+	combo_freeze_time_left = 0.0
+	combo_timer.paused = false
+	if not _victory_apples.is_empty():
+		var left_count: int = _victory_apples.size()
+		push_scaling_feed("WHOOPS — LEFT %d APPLE(S) ($%d)" % [left_count, left_count * _get_golden_fruit_payout()], Color("#9aa3b2"))
+	_victory_apples.clear()
+	_victory_apple_grid = Vector2i(-1, -1)
+	_clear_exclamation_mark()
+
+	
+	var next_dims := GameManager.get_next_grid_dimensions()
+	var origin_grid: Vector2i = _preview_shells[entry_dir].origin_grid if _preview_shells.has(entry_dir) else _calc_preview_origin_grid(entry_dir, next_dims)
+	var origin_px := Vector2(origin_grid) * float(tile_size)
+	var frame := _get_arena_camera_frame(next_dims, origin_px)
+
+	# 2. Slide 1 extra tile into the new room while camera smoothly frames it
+	var slide_time: float = 0.16 if entry_dir == Vector2.UP else (0.38 if entry_dir == Vector2.DOWN else 0.26)
+	var target_head_world := head.position + (entry_dir * float(tile_size))
+	var t := create_tween()
+	t.tween_property(camera, "global_position", frame.pos, slide_time).set_trans(Tween.TRANS_SINE)
+	t.parallel().tween_property(camera, "zoom", frame.zoom, slide_time).set_trans(Tween.TRANS_SINE)
+	t.parallel().tween_property(head, "position", target_head_world, slide_time).set_trans(Tween.TRANS_SINE)
+	await t.finished
+
+	# 3. INVISIBLE 1-FRAME ORIGIN REBASE BACK TO (0, 0)
+	if is_instance_valid(_transition_visuals):
+		_transition_visuals.queue_free()
+		_transition_visuals = null
+	_preview_shells.clear()
+
+	GameManager.current_garden = maxi(1, GameManager.current_garden + garden_delta)
+	var entered_boss: bool = GameManager.activate_boss_if_due()
 	GameManager.reset_for_new_garden()
 	_recharge_all_abilities()
-	GameManager.current_garden = maxi(1, GameManager.current_garden + garden_delta)
-	SceneTransition.transition_to("res://Scenes/main.tscn", "random", true)
+
+	# Reset per-garden state & visuals (since we no longer reload main.tscn)
+	garden_complete_is_pending = false
+	growth_progress = 0.0
+	garden_elapsed_time = 0.0
+	time_since_last_fruit = 0.0
+	burrowed_this_garden = false
+	moves_since_wall_wrap = 999
+	severed_segments_this_garden = 0
+	subspace_dive_cd = 0
+	is_submerged = false
+	is_skimming_tail = false
+	skim_steps_counter = 0
+	_locked_door_bonked = false
+	manual_bites_this_garden = 0
+	catdog_flip_cooldown_bites = 0
+	catdog_phase_steps_left = 0
+	growth_remainder = 0.0
+
+	for piece in trail_pieces:
+		if is_instance_valid(piece.node):
+			piece.node.queue_free()
+	trail_pieces.clear()
+
+	update_grid_dimensions()
+	update_boundary_visuals(true)
+	boundary_indicator.modulate = Color("#ff4444") if entered_boss else Color.WHITE
+	information_panel.reset_clear_visuals()
+
+	# Shift head & camera by -origin_px on the exact same frame -> zero pop!
+	head.position = target_head_world - origin_px
+	head.current_direction = entry_dir
+	head.clear_input_queue()
+	camera.global_position = frame.pos - origin_px
+	camera.zoom = frame.zoom
+	camera.reset_smoothing()
+
+	# 4. Protect a 4-tile runway directly in front of the snake's nose
+	var entry_safe_zone: Array = []
+	for step in range(1, 5):
+		entry_safe_zone.append(head.position + (entry_dir * float(tile_size) * step))
+	for dx in range(-1, 2):
+		for dy in range(-1, 2):
+			entry_safe_zone.append(head.position + (Vector2(dx, dy) * float(tile_size)))
+
+	setup_initial_obstacles(entry_safe_zone)
+
+	var pending_fruits: Array = entry_safe_zone.duplicate()
+	for i in range(get_effective_max_fruits()):
+		var pos := calculate_safe_spawn_position(pending_fruits)
+		spawn_fruit(pos)
+		pending_fruits.append(pos)
+	update_fruit_prediction(pending_fruits)
+
+	apply_persistent_upgrades()
+	update_hud()
+
+	# 5. Route-specific launch cadence (announce BEFORE settle_delay so you can read the Boss rule!)
+	var settle_delay: float = 0.12 if entry_dir == Vector2.UP else (0.70 if entry_dir == Vector2.DOWN else 0.35)
+	if entered_boss:
+		var b_info: Dictionary = GameManager.get_boss_info(GameManager.active_boss_rule)
+		push_scaling_feed("☠ BOSS: %s — %s" % [b_info.name, b_info.desc], Color("#ff5c5c"))
+	elif GameManager.is_boss_door_locked_garden():
+		var s_info: Dictionary = GameManager.get_boss_info(GameManager.upcoming_boss_rule)
+		push_scaling_feed("⚠ BOSS NEXT! %s (%s)" % [s_info.name, s_info.desc], Color.ORANGE_RED)
+	elif entry_dir != Vector2.UP:
+		push_scaling_feed("GARDEN %d" % GameManager.current_garden, Color.WHITE)
+
+
+	await get_tree().create_timer(settle_delay).timeout
+
+	head.head_area.set_deferred("monitoring", true)
+	room_phase = RoomPhase.PLAYING
+	head.move_timer.start()
+
+
+
+
+
+
+
+
+func _clear_exclamation_mark() -> void:
+	if not is_instance_valid(_clear_exclamation):
+		return
+	var ex = _clear_exclamation
+	_clear_exclamation = null
+	var t = ex.create_tween()
+	t.tween_property(ex, "scale", Vector2.ZERO, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(ex, "modulate:a", 0.0, 0.15)
+	t.tween_callback(ex.queue_free)
+	
+	
+func _open_boss_spoil_pick() -> void:
+	room_phase = RoomPhase.BOSS_PICK
+	head.move_timer.stop()
+
+	if is_instance_valid(_boss_pick_overlay):
+		_boss_pick_overlay.queue_free()
+
+	_boss_pick_overlay = CanvasLayer.new()
+	_boss_pick_overlay.layer = 20
+	add_child(_boss_pick_overlay)
+
+	var bg := ColorRect.new()
+	bg.color = Color(0.08, 0.03, 0.04, 0.85)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_boss_pick_overlay.add_child(bg)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_boss_pick_overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(760, 270)
+	center.add_child(panel)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	panel.add_child(vb)
+
+	var title := Label.new()
+	title.text = "☠ BOSS SLAIN — CLAIM ONE REWARD"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", Color.GOLD)
+	vb.add_child(title)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_child(row)
+
+	var macro_buff: Dictionary = GameManager.pick_random_boss_macro_buff()
+	var mid_choice: Dictionary = {"id": "valve", "label": "MISSING VALVE\n\nUnlock Larry's Back Counter\n(OC1 / OC2 / OC3 Forge)"} if not GameManager.has_valve else {"id": "cash", "label": "+$30 CASH STASH\n\nFuel for OC2 / OC3\nat Larry's Back Counter"}
+	var choices := [
+		{"id": "armor", "label": "+2 MAX ARMOR\n\nPermanent Armor"},
+		mid_choice,
+		{"id": "macro", "label": "LARRY'S BLESSING:\n%s\n\n%s" % [macro_buff.name.to_upper(), macro_buff.desc]},
+	]
+	for ch in choices:
+		var b := Button.new()
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 155)
+		b.text = ch.label
+		b.pressed.connect(_on_boss_spoil_chosen.bind(ch.id, macro_buff))
+		row.add_child(b)
+
+
+func _on_boss_spoil_chosen(choice_id: String, macro_buff: Dictionary) -> void:
+	match choice_id:
+		"armor":
+			GameManager.bonus_max_armor += 2
+			GameManager.current_armor = GameManager.get_max_armor()
+			push_scaling_feed("BOSS SPOIL: +2 MAX ARMOR!", Color.SKY_BLUE)
+		"valve":
+			GameManager.has_valve = true
+			push_scaling_feed("★ MISSING VALVE INSTALLED — LARRY'S OPEN!", Color.GOLD)
+		"cash":
+			GameManager.add_juice(30)
+			push_scaling_feed("★ BOSS CASH STASH: +$30!", Color.GOLD)
+		"macro":
+			GameManager.apply_larry_starter_favor(macro_buff.id)
+			push_scaling_feed("BLESSING: %s!" % macro_buff.name.to_upper(), Color("#d39cff"))
+
+	if is_instance_valid(_boss_pick_overlay):
+		_boss_pick_overlay.queue_free()
+		_boss_pick_overlay = null
+	update_hud()
+	room_phase = RoomPhase.SEVERING
+	_boss_spoil_picked.emit()
+
+func _spawn_multiball_minis(origin_pos: Vector2, count: int, can_roll_gold: bool = false) -> void:
+	var origin_grid := Vector2i((origin_pos - tile_offset) / tile_size)
+	var spawned := 0
+	for r in range(1, 5):
+		for dx in range(-r, r + 1):
+			for dy in range(-r, r + 1):
+				if spawned >= count:
+					return
+				var gp := origin_grid + Vector2i(dx, dy)
+				if gp.x < 0 or gp.x >= grid_width or gp.y < 0 or gp.y >= grid_height:
+					continue
+				var wp := (Vector2(gp) * tile_size) + tile_offset
+				if is_any_body_part_at(wp) or positions_are_equal(head.global_position, wp):
+					continue
+				var blocked := false
+				for rk in spawned_obstacles:
+					if is_instance_valid(rk) and positions_are_equal(rk.position, wp):
+						blocked = true
+						break
+				for fr in get_tree().get_nodes_in_group("fruits"):
+					if is_instance_valid(fr) and positions_are_equal(fr.position, wp):
+						blocked = true
+						break
+				if not blocked:
+					var is_gold: bool = can_roll_gold and (randf() < GameManager.get_golden_fruit_chance())
+					var mf := instantiate_fruit_from_key("GoldenFruit" if is_gold else "")
+					mf.set_meta("is_mini_fruit", true)
+					mf.scale = Vector2(0.75, 0.75)
+					mf.add_to_group("fruits")
+					mf.position = wp
+					apply_fruit_pickup_area(mf)
+					call_deferred("add_child", mf)
+					spawned += 1
+
+
+func _trigger_rook_cross(origin_pos: Vector2) -> void:
+	var cp_oc: int = GameManager.get_drink_oc_level(&"cherry_pie")
+	if cp_oc < 1:
+		return
+	var origin_grid := Vector2i((origin_pos - tile_offset) / tile_size)
+	var max_dist: int = maxi(grid_width, grid_height) if cp_oc >= 2 else 4
+	var dirs: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+	if cp_oc >= 3:
+		dirs.append_array([Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)])
+
+	var live_fruits := get_tree().get_nodes_in_group("fruits").filter(
+		func(f): return is_instance_valid(f) and not f.is_queued_for_deletion()
+	)
+	for d: Vector2i in dirs:
+		var smashed_rock_on_ray: bool = false
+		for step in range(1, max_dist + 1):
+			var gp := origin_grid + (d * step)
+			if gp.x < 0 or gp.x >= grid_width or gp.y < 0 or gp.y >= grid_height:
+				break
+			var wp := (Vector2(gp) * tile_size) + tile_offset
+			if cp_oc >= 3 and not smashed_rock_on_ray:
+				for rk in spawned_obstacles:
+					if is_instance_valid(rk) and positions_are_equal(rk.position, wp):
+						destroy_obstacle(rk, false)
+						smashed_rock_on_ray = true
+						break
+			for f in live_fruits:
+				if is_instance_valid(f) and not f.is_queued_for_deletion() and positions_are_equal(f.position, wp):
+					on_snake_ate_food(f, false, true)
+
+
+func check_forked_tongue() -> void:
+	var fp_oc: int = GameManager.get_drink_oc_level(&"fruit_punch")
+	if room_phase != RoomPhase.PLAYING or fp_oc < 1:
+		return
+	var pierce: bool = fp_oc >= 2
+	var reach: int = maxi(grid_width, grid_height) if fp_oc >= 3 else (8 if fp_oc == 2 else 4)
+	var head_grid := Vector2i((head.global_position - tile_offset) / tile_size)
+	var dir := Vector2i(head.current_direction)
+	var live_fruits := get_tree().get_nodes_in_group("fruits").filter(
+		func(f): return is_instance_valid(f) and not f.is_queued_for_deletion()
+	)
+	for step in range(1, reach + 1):
+		var gp := head_grid + (dir * step)
+		if gp.x < 0 or gp.x >= grid_width or gp.y < 0 or gp.y >= grid_height:
+			break
+		var wp := (Vector2(gp) * tile_size) + tile_offset
+		if not pierce:
+			for rk in spawned_obstacles:
+				if is_instance_valid(rk) and positions_are_equal(rk.position, wp):
+					return
+		for f in live_fruits:
+			if is_instance_valid(f) and not f.is_queued_for_deletion() and positions_are_equal(f.position, wp):
+				var free_tail: bool = (fp_oc >= 3 and step > 4)
+				push_scaling_feed("FULL FLICK (+0 TAIL)!" if free_tail else ("HARPOON!" if pierce else "TONGUE SNIPE!"), Color.LIME_GREEN)
+				on_snake_ate_food(f, true, false, free_tail)
+				return
+
+
+func sweep_row_fruits(row_y: int) -> void:
+	var live_fruits := get_tree().get_nodes_in_group("fruits").filter(
+		func(f): return is_instance_valid(f) and not f.is_queued_for_deletion()
+	)
+	for f in live_fruits:
+		var fg := Vector2i((f.position - tile_offset) / tile_size)
+		if fg.y == row_y:
+			on_snake_ate_food(f, false, true)
+
+
+func clear_rock_at_pos(world_pos: Vector2) -> void:
+	for rk in spawned_obstacles:
+		if is_instance_valid(rk) and positions_are_equal(rk.position, world_pos):
+			destroy_obstacle(rk)
+			return

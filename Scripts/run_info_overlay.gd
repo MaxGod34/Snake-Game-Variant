@@ -53,7 +53,7 @@ func refresh() -> void:
 	var rock_count: int = main_game.spawned_obstacles.size() if is_instance_valid(main_game) else 0
 	var tiles_per_sec: float = (1.0 / maxf(0.05, main_game.head.move_timer.wait_time)) if (is_instance_valid(main_game) and is_instance_valid(main_game.head)) else 4.0
 	var elapsed: float = main_game.garden_elapsed_time if is_instance_valid(main_game) else 0.0
-	var quads: int = main_game.visited_quadrants_this_garden.size() if is_instance_valid(main_game) else 1
+	var quads: int = 1
 
 	var bd: Dictionary = GameManager.get_score_breakdown(active_fruits, rock_count, tiles_per_sec, elapsed, quads)
 

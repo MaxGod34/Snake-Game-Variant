@@ -9,7 +9,9 @@ enum BundleSet {
 	PHASE_SLICE,
 	FOLD_SPACE,
 	EXTENDED_REACH,
-	# Add new sets here as you test
+	POP_ROCKS,
+	MIDAS_TAP,
+	VIP_PASS
 }
 
 @export_group("Identity")
