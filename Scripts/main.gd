@@ -2114,7 +2114,8 @@ func _build_exit_hallway_visuals() -> void:
 		straw_tube.size = Vector2(tile_size, _straw_len * tile_size)
 		up_root.add_child(straw_tube)
 
-		for ry: int in [-5, -9]:
+		for i in range(straw_rock_count):
+			var ry: int = -(i + 1) * straw_rock_spacing
 			var r_grid := Vector2i(mid_x, ry)
 			var rk := rock_scene.instantiate()
 			rk.position = (Vector2(r_grid) * tile_size) + tile_offset
