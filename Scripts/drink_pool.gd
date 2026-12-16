@@ -16,120 +16,123 @@ func get_drink(id: StringName) -> DrinkData:
 	return all_drinks.get(id, null)
 
 
-func roll_drive_thru_single(gm: Node, seen_ids: Array[StringName] = []) -> DrinkData:
+func roll_boss_toy_pair(gm: Node, count: int = 2) -> Array[DrinkData]:
 	var unowned: Array[DrinkData] = []
 	for drink: DrinkData in all_drinks.values():
 		if drink.enabled and drink.rarity == DrinkData.Rarity.COMMON and not gm.has_drink(drink.id):
 			unowned.append(drink)
-	if unowned.is_empty():
-		return null
-
-	var fresh: Array[DrinkData] = unowned.filter(func(d): return not (d.id in seen_ids))
-	return fresh.pick_random() if not fresh.is_empty() else unowned.pick_random()
-
-
-func roll_valve_appearance(gm: Node) -> bool:
-	if gm.has_valve or gm.is_garden_zero():
-		return false
-	var pity_chance: float = clampf(0.25 + (float(gm.valve_pity_rolls) * 0.25), 0.25, 1.0)
-	if randf() < pity_chance:
-		gm.valve_pity_rolls = 0
-		return true
-	gm.valve_pity_rolls += 1
-	return false
+	unowned.shuffle()
+	return unowned.slice(0, mini(count, unowned.size()))
 
 
 func _make(
 	id: StringName,
 	display_name: String,
-	rarity: DrinkData.Rarity,
-	base_cost: int,
 	base_desc: String,
-	oc1: String = "",
-	oc2: String = "",
-	icon_path: String = ""
+	evo1_desc: String,
+	evo2_desc: String,
+	b1_target: float,
+	b1_desc: String,
+	b2_target: float,
+	b2_desc: String,
+	icon_path: String
 ) -> void:
 	var d := DrinkData.new()
 	d.id = id
 	d.display_name = display_name
-	d.rarity = rarity
+	d.rarity = DrinkData.Rarity.COMMON
 	d.generation = 1
 	d.enabled = true
 	d.max_stacks = 1
-	d.base_cost = base_cost
-	d.fangshi_cost = 50
 	d.base_desc = base_desc
-	d.fangshi_desc = oc1
-	d.oc_descs = [oc1, oc2]
-	all_drinks[id] = d
+	d.fangshi_desc = evo1_desc
+	d.oc_descs = [evo1_desc, evo2_desc]
+	d.badge_targets = [b1_target, b2_target]
+	d.badge_descs = [b1_desc, b2_desc]
 	d.icon_path = icon_path
+	all_drinks[id] = d
 
 
 func _build_gen1_defaults() -> void:
-	_make(&"missing_valve", "Missing Valve", DrinkData.Rarity.KEY_ITEM, 5,
-		"Fixes Larry's Pack-a-Punch machine for OC1 ($50) & OC2 ($100).", "", "",
-		"res://Assets/PNGs/UpgradeIcons/PulpReactorIcon.png")
-
-	# --- THE 10 SUPED-UP MYSTERY BOX TOYS ($25 BOX -> $50 OC1 -> $100 OC2) ---
-	_make(&"popcorn", "Popcorn", DrinkData.Rarity.COMMON, 25,
+	_make(&"popcorn", "Popcorn",
 		"Multiball: Every 3rd bite splits 2 mini-fruits (+0 tail).",
-		"Every 2nd bite splits 2 mini-fruits that can roll Gold.",
-		"Double your total Max Fruits on the board.",
+		"Kettle Corn: Every 2nd bite splits 3 mini-fruits (+0 tail).",
+		"Double Harvest: Doubles your total Max Fruits on the board.",
+		10.0, "Eat 10 mini-fruits",
+		3.0, "Eat 3 mini-fruits in a row",
 		"res://Assets/PNGs/UpgradeIcons/PopRocksIcon.png")
 
-	_make(&"fruit_punch", "Fruit Punch", DrinkData.Rarity.COMMON, 25,
+	_make(&"fruit_punch", "Fruit Punch",
 		"Forked Tongue: Auto-snipe aligned fruits up to 4 tiles ahead.",
 		"Harpoon: 8-tile snipe that pierces straight through rocks.",
-		"Full row/col piercing flick; snipes past 4 tiles add +0 tail.",
+		"Full Flick: Full row/col piercing snipe (+0 tail past 4 tiles).",
+		10.0, "Land 10 Tongue Snipes",
+		6.0, "Land 6 Harpoons through rocks",
 		"res://Assets/PNGs/UpgradeIcons/JuicePressIcon.png")
 
-	_make(&"cherry_pie", "Cherry Pie", DrinkData.Rarity.COMMON, 25,
+	_make(&"cherry_pie", "Cherry Pie",
 		"Short Cross: Manual bites fire a 4-tile 4-way pulse (+0 tail).",
 		"Rook Sweep: Full-board 4-way lanes (+0 tail).",
 		"Queen Sweep: Full-board 8-way lanes; shatters 1st rock per lane.",
+		6.0, "Catch 6 bonus fruits with Cross",
+		3.0, "Hit 3 multi-fruit Rook Sweeps",
 		"res://Assets/PNGs/UpgradeIcons/DazzlePieIcon.png")
 
-	_make(&"broken_bottle", "Broken Bottle", DrinkData.Rarity.COMMON, 25,
-		"Tail Sever: Armor self-collision cleanly slices off your trailing tail.",
-		"Severed segments sweep all fruits within 2 tiles (+0 tail).",
-		"3-tile sweep; severing 15+ segments refunds +1 Armor.",
+	_make(&"broken_bottle", "Broken Bottle",
+		"Tail Sever: Armor self-collision slices off your trailing tail.",
+		"Comb: Severed segments sweep all fruits within 2 tiles (+0 tail).",
+		"Harvest Comb: 3-tile sweep; severing 15+ segments grants +1 Armor.",
+		35.0, "Sever 35 total tail tiles",
+		5.0, "Sweep 5 fruits with severed tail",
 		"res://Assets/PNGs/UpgradeIcons/FracturedSelfIcon.png")
 
-	_make(&"tail_feather", "Tail Feather", DrinkData.Rarity.COMMON, 25,
-		"CatDog Flip: Tap opposite direction (1 Armor) to flip head-to-tail.",
-		"Flipping rerolls the entire fruit board with 2x Gold odds.",
-		"Flipping cuts your physical body length in half.",
+	_make(&"tail_feather", "Tail Feather",
+		"CatDog Flip: Opposite tap (1 Armor) flips head-to-tail.",
+		"Snap Flip: Flipping pulls all fruits 2 tiles toward you + 3-step phase.",
+		"Molting Flip: Flipping cuts your physical body length in half.",
+		5.0, "Eat 5 fruits within 1.5s of flipping",
+		3.0, "Flip 3 times in a single garden",
 		"res://Assets/PNGs/UpgradeIcons/PhoenixDawnIcon.png")
 
-	_make(&"waffle", "Waffle", DrinkData.Rarity.COMMON, 25,
+	_make(&"waffle", "Waffle",
 		"Free Wrap: 0-Armor wall-wrapping on all 4 edges.",
-		"Subspace Dive: Top/Bottom wraps dive under the board; Left/Right exit.",
-		"Subspace Erupt: Surfacing clears the landing rock & sweeps that entire row.",
+		"Subspace Dive: Top/Bottom wraps dive under (2-bite surface recharge).",
+		"Subspace Erupt: Left/Right surfacing clears rock & sweeps entire row.",
+		5.0, "Grab 5 fruits right after wrapping",
+		5.0, "Breach onto 5 fruits from Subspace",
 		"res://Assets/PNGs/UpgradeIcons/WormholeIcon.png")
 
-	_make(&"ear_of_corn", "Ear of Corn", DrinkData.Rarity.COMMON, 25,
-		"Tail Skim: Moving alongside your solid tail pauses the Combo Timer.",
-		"Skimming shaves 1 tail segment every 3 steps & grants 3x3 reach.",
-		"Skim sparks magnetically pull fruits from up to 8 tiles away.",
+	_make(&"ear_of_corn", "Ear of Corn",
+		"Tail Skim: Moving alongside your solid tail pauses Combo Timer.",
+		"Belt Sander: Skimming shaves 1 tile every 3 steps + 3x3 reach.",
+		"Live Rail: Skim sparks magnetically pull fruits from 8 tiles away.",
+		4.0, "Hold 4.0s total Tail-Skim pause",
+		15.0, "Shed 15 tail tiles via skimming",
 		"res://Assets/PNGs/UpgradeIcons/SovereignTrailIcon.png")
 
-	_make(&"spaghetti_sauce", "Spaghetti Sauce", DrinkData.Rarity.COMMON, 25,
+	_make(&"spaghetti_sauce", "Spaghetti Sauce",
 		"Larry's Lasso: 1 active grab (Space); recharges every 10 fruits.",
-		"Halves recharge to 5 fruits & +1.0s Combo Timer.",
-		"Auto-Lasso: Automatically snatches a fruit right before Combo drops.",
+		"Quickdraw: Recharges every 5 fruits & +1.0s Combo Timer.",
+		"Auto-Lasso: Auto-snatches a fruit right before Cranked explodes.",
+		3.0, "Save a dying timer (<1.2s) 3 times",
+		8.0, "Fire Lasso 8 times total",
 		"res://Assets/PNGs/UpgradeIcons/LassoLarryIcon.png")
 
-	_make(&"frozen_oj", "Frozen OJ Concentrate", DrinkData.Rarity.COMMON, 25,
-		"1:2 Tail Compression (half the physical tail growth).",
+	_make(&"frozen_oj", "Frozen OJ Concentrate",
+		"1:2 Tail Compression (half physical tail growth).",
 		"1:3 Tail Compression & Armor rock smashes count as +1 combo.",
-		"Hard cap of 150 physical segments & Armor rock smashes count as +2.",
+		"Hard cap of 150 physical segments & rock smashes count as +2.",
+		4.0, "Smash 4 rocks with Armor",
+		6.0, "Smash 6 rocks for combo steps",
 		"res://Assets/PNGs/UpgradeIcons/DietSlithIcon.png")
 
-	_make(&"bacon", "Bacon", DrinkData.Rarity.COMMON, 25,
-		"+15% Gold odds & 1st fruit eaten in a garden pays 2x if Gold.",
-		"Double Interest Cap & +25% Gold odds.",
-		"All Gold Fruits pay $10 & +40% Gold odds.",
-		"res://Assets/PNGs/UpgradeIcons/GoldenGlazeIcon.png")
+	_make(&"hot_sauce", "Hot Sauce",
+		"Speed-Bite: Eating with >70% timer left adds +1 bonus combo step.",
+		"Burn Off: Speed-Bites also shave 2 physical tail segments.",
+		"Afterburner: Every 4th Speed-Bite restores +1 persistent Armor.",
+		8.0, "Land 8 Speed-Bites (>70% timer)",
+		12.0, "Land 12 Burn-Off Speed-Bites",
+		"res://Assets/PNGs/UpgradeIcons/AfterburnerIcon.png")
 
 
 func _load_resource_overrides() -> void:

@@ -7,6 +7,7 @@ var oc_level: int = 0 # 0 = Base, 1 = OC1 ($25), 2 = OC2 ($50), 3 = OC3 ($100)
 var is_overclocked: bool:
 	get: return oc_level > 0
 var tracked_value: float = 0.0 # Drives live HUD badges (+29 Base, X2.5, etc.)
+var badge_progress: float = 0.0
 
 func get_sell_value() -> int:
 	if is_overclocked:

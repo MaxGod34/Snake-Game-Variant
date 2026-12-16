@@ -274,14 +274,14 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -24.0
-offset_bottom = -156.0
+offset_right = -200.0
+offset_bottom = -160.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_g6miv")
 
 [node name="ScalingFeed" type="VBoxContainer" parent="UI/ScalingPanel" unique_id=1921507468]
-custom_minimum_size = Vector2(352, 0)
+custom_minimum_size = Vector2(496, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8

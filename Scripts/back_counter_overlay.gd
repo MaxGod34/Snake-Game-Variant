@@ -3,195 +3,78 @@ extends CanvasLayer
 signal back_counter_closed
 
 var main_game: Node2D
-var favor_offers: Array[Dictionary] = []
-var favor_claimed_this_visit: bool = false
+var _trade: Dictionary = {}
 
-var cash_label: Label
-var favor_header_lbl: Label
-var favor_row: HBoxContainer
-var pap_header_lbl: Label
-var pap_row: HBoxContainer
-var slip_out_btn: Button
-var overclock_banner: Label
+var give_icon: TextureRect
+var give_name_lbl: Label
+var give_badge_lbl: Label
+var give_desc_lbl: Label
+
+var get_icon: TextureRect
+var get_name_lbl: Label
+var get_badge_lbl: Label
+var get_desc_lbl: Label
+
+var accept_btn: Button
+var decline_btn: Button
 
 
 func _ready() -> void:
 	visible = false
 	_build_ui()
-	if not GameManager.drink_overclocked.is_connected(_on_drink_overclocked):
-		GameManager.drink_overclocked.connect(_on_drink_overclocked)
 
 
 func open_back_counter(p_main_game: Node2D) -> void:
 	main_game = p_main_game
-	favor_claimed_this_visit = false
-	favor_offers = GameManager.roll_larry_favors(3)
+	_trade = GameManager.roll_larry_trade()
+	if _trade.is_empty():
+		back_counter_closed.emit()
+		return
+
+	var give_slot: DrinkSlot = _trade.give_slot
+	var get_toy: DrinkData = _trade.get_toy
+
+	give_icon.texture = _load_icon(give_slot.data)
+	give_name_lbl.text = give_slot.data.display_name
+	give_badge_lbl.text = GameManager.get_slot_badge_text(give_slot)
+	give_desc_lbl.text = give_slot.data.base_desc
+
+	get_icon.texture = _load_icon(get_toy)
+	get_name_lbl.text = get_toy.display_name
+	get_badge_lbl.text = "BASE"
+	get_desc_lbl.text = "OC1: %s" % get_toy.oc_descs[0]
+
+	accept_btn.text = "TRADE FOR %s" % get_toy.display_name.to_upper()
+	decline_btn.text = "NO DEAL (KEEP %s)" % give_slot.data.display_name.to_upper()
 	visible = true
-	_refresh_ui()
 
 
-func _close_back_counter() -> void:
-	visible = false
-	back_counter_closed.emit()
-
-
-func _on_favor_pressed(favor_id: String) -> void:
-	if favor_claimed_this_visit:
-		return
-	var res: Dictionary = GameManager.buy_larry_favor(favor_id)
-	if not res.ok:
-		return
-	favor_claimed_this_visit = true
+func _on_accept_pressed() -> void:
+	var res: Dictionary = GameManager.execute_larry_trade(_trade.give_idx, _trade.get_toy)
 	if is_instance_valid(main_game):
 		main_game.push_scaling_feed(res.msg, res.color)
 		main_game.apply_persistent_upgrades()
 		main_game.update_hud()
-	_refresh_ui()
+	visible = false
+	back_counter_closed.emit()
 
 
-func _on_fangshot_pressed(slot: DrinkSlot) -> void:
-	if not GameManager.fangshi_shot_drink(slot):
-		return
+func _on_decline_pressed() -> void:
 	if is_instance_valid(main_game):
-		main_game.push_scaling_feed("★ %s -> OC%d! ★" % [slot.data.display_name.to_upper(), slot.oc_level], Color.GOLD)
-		main_game.apply_persistent_upgrades()
-		main_game.update_hud()
-	_refresh_ui()
+		main_game.push_scaling_feed("NO DEAL — KEPT %s" % _trade.give_slot.data.display_name.to_upper(), Color("#9aa3b2"))
+	visible = false
+	back_counter_closed.emit()
 
 
-func _refresh_ui() -> void:
-	cash_label.text = "$%d" % GameManager.juice
-	var fav_cost: int = GameManager.get_larry_favor_cost()
-	favor_header_lbl.text = "LARRY'S FAVORS  —  PICK 1 THIS VISIT  ($%d | NEXT +$5)" % fav_cost
-
-	# 1. Top Row: 3 Rotating Vital Favors
-	for child in favor_row.get_children():
-		child.queue_free()
-
-	for fav: Dictionary in favor_offers:
-		var card := PanelContainer.new()
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.add_theme_stylebox_override("panel", _make_box(Color("#1f172b"), Color("#3a3245") if favor_claimed_this_visit else Color("#d39cff"), 2, 12))
-		favor_row.add_child(card)
-
-		var cv := VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 6)
-		card.add_child(cv)
-
-		var n_lbl := Label.new()
-		n_lbl.text = fav.name
-		n_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		n_lbl.add_theme_font_size_override("font_size", 18)
-		n_lbl.add_theme_color_override("font_color", Color.LIME_GREEN)
-		cv.add_child(n_lbl)
-
-		var d_lbl := Label.new()
-		d_lbl.text = fav.desc
-		d_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		d_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		d_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		d_lbl.add_theme_font_size_override("font_size", 12)
-		cv.add_child(d_lbl)
-
-		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(0, 36)
-		btn.text = "CLAIMED" if favor_claimed_this_visit else "TAKE FAVOR  ($%d)" % fav_cost
-		btn.disabled = favor_claimed_this_visit or GameManager.juice < fav_cost
-		btn.pressed.connect(_on_favor_pressed.bind(fav.id))
-		cv.add_child(btn)
-
-	# 2. Bottom Row: Pack-a-Punch Machine (Broken until Valve, else all 3 held Toys)
-	for child in pap_row.get_children():
-		child.queue_free()
-
-	if not GameManager.has_valve:
-		pap_header_lbl.text = "FANGSHOT MACHINE  —  OUT OF ORDER"
-		var lock_p := PanelContainer.new()
-		lock_p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lock_p.add_theme_stylebox_override("panel", _make_box(Color("#24121b"), Color("#ff5ca3"), 2, 16))
-		pap_row.add_child(lock_p)
-
-		var ll := Label.new()
-		ll.text = "BROKEN VALVE  —  MACHINE OFFLINE\nFind the Missing Valve ($5) at the Drive-Thru (or Boss 1) to unlock OC1 ($50) & OC2 ($100)."
-		ll.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		ll.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		ll.add_theme_font_size_override("font_size", 15)
-		ll.add_theme_color_override("font_color", Color("#ff8cb8"))
-		lock_p.add_child(ll)
-	else:
-		pap_header_lbl.text = "FANG-SHOT  —  OC1 ($50)  ->  OC2 ($100)"
-		if GameManager.tray.is_empty():
-			var empty_lbl := Label.new()
-			empty_lbl.text = "NO TOYS OWNED YET — Roll the $15 Box at the Drive-Thru!"
-			empty_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			empty_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			pap_row.add_child(empty_lbl)
-		else:
-			for slot: DrinkSlot in GameManager.tray:
-				var maxed: bool = slot.oc_level >= 2
-				var next_tier: int = slot.oc_level + 1
-				var cost: int = GameManager.get_next_fangshot_cost(slot)
-				var border_col: Color = Color.GOLD if maxed else (Color("#ff5ca3") if next_tier == 2 else Color("#4da6ff"))
-
-				var card := PanelContainer.new()
-				card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				card.add_theme_stylebox_override("panel", _make_box(Color("#1f172b"), border_col, 2, 12))
-				pap_row.add_child(card)
-
-				var cv := VBoxContainer.new()
-				cv.add_theme_constant_override("separation", 6)
-				card.add_child(cv)
-
-				var t_lbl := Label.new()
-				t_lbl.text = "★ MAXED (OC2)" if maxed else ("BASE -> OC1" if next_tier == 1 else "OC1 -> OC2")
-				t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				t_lbl.add_theme_font_size_override("font_size", 11)
-				t_lbl.modulate = border_col
-				cv.add_child(t_lbl)
-
-				var name_lbl := Label.new()
-				name_lbl.text = slot.data.display_name
-				name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				name_lbl.add_theme_font_size_override("font_size", 19)
-				cv.add_child(name_lbl)
-
-				var desc_lbl := Label.new()
-				desc_lbl.text = slot.data.oc_descs[1] if maxed else GameManager.get_next_oc_desc(slot)
-				desc_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-				desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				desc_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-				desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				desc_lbl.add_theme_font_size_override("font_size", 13)
-				cv.add_child(desc_lbl)
-
-				var btn := Button.new()
-				btn.custom_minimum_size = Vector2(0, 38)
-				if maxed:
-					btn.text = "★ MAXED"
-					btn.disabled = true
-				else:
-					btn.text = "FANG-SHOT OC%d  ($%d)" % [next_tier, cost]
-					btn.disabled = GameManager.juice < cost
-					btn.pressed.connect(_on_fangshot_pressed.bind(slot))
-				cv.add_child(btn)
-
-
-func _on_drink_overclocked(slot: DrinkSlot) -> void:
-	if not visible or slot == null or slot.data == null:
-		return
-	overclock_banner.text = "★ %s -> OC%d ★" % [slot.data.display_name.to_upper(), slot.oc_level]
-	overclock_banner.visible = true
-	overclock_banner.modulate = Color.WHITE
-	var t := create_tween()
-	t.tween_property(overclock_banner, "modulate:a", 0.0, 0.45).set_delay(1.4)
-	t.tween_callback(overclock_banner.hide)
+func _load_icon(drink: DrinkData) -> Texture2D:
+	if drink != null and drink.icon_path != "" and ResourceLoader.exists(drink.icon_path):
+		return load(drink.icon_path)
+	return null
 
 
 func _build_ui() -> void:
 	var backdrop := ColorRect.new()
-	backdrop.color = Color(0.06, 0.03, 0.09, 0.82)
+	backdrop.color = Color(0.06, 0.03, 0.09, 0.84)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(backdrop)
@@ -201,64 +84,117 @@ func _build_ui() -> void:
 	add_child(center)
 
 	var root_panel := PanelContainer.new()
-	root_panel.custom_minimum_size = Vector2(900, 580)
-	root_panel.add_theme_stylebox_override("panel", _make_box(Color("#17111f"), Color("#b86bff"), 3, 18))
+	root_panel.custom_minimum_size = Vector2(780, 420)
+	root_panel.add_theme_stylebox_override("panel", _make_box(Color("#17111f"), Color("#b86bff"), 3, 20))
 	center.add_child(root_panel)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 12)
+	vbox.add_theme_constant_override("separation", 14)
 	root_panel.add_child(vbox)
 
-	var header := HBoxContainer.new()
-	vbox.add_child(header)
-
 	var title := Label.new()
-	title.text = "LARRY'S BACK COUNTER"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.text = "LARRY'S BACK-ALLEY TRADE"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 26)
 	title.add_theme_color_override("font_color", Color("#d39cff"))
-	header.add_child(title)
+	vbox.add_child(title)
 
-	cash_label = Label.new()
-	cash_label.add_theme_font_size_override("font_size", 32)
-	cash_label.add_theme_color_override("font_color", Color.GOLD)
-	header.add_child(cash_label)
+	var sub := Label.new()
+	sub.text = "\"I've been eyeing that one... wanna swap?\""
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_size_override("font_size", 14)
+	sub.modulate = Color("#b8a8cc")
+	vbox.add_child(sub)
 
-	favor_header_lbl = Label.new()
-	favor_header_lbl.add_theme_font_size_override("font_size", 14)
-	favor_header_lbl.add_theme_color_override("font_color", Color("#d39cff"))
-	vbox.add_child(favor_header_lbl)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(row)
 
-	favor_row = HBoxContainer.new()
-	favor_row.add_theme_constant_override("separation", 12)
-	favor_row.custom_minimum_size = Vector2(0, 150)
-	vbox.add_child(favor_row)
+	# Left Card: Larry Wants
+	var give_refs := _make_toy_card(row, "LARRY WANTS", Color("#ff8c8c"))
+	give_icon = give_refs.icon
+	give_name_lbl = give_refs.name
+	give_badge_lbl = give_refs.badge
+	give_desc_lbl = give_refs.desc
 
-	pap_header_lbl = Label.new()
-	pap_header_lbl.add_theme_font_size_override("font_size", 14)
-	pap_header_lbl.add_theme_color_override("font_color", Color.GOLD)
-	vbox.add_child(pap_header_lbl)
+	var arrow := Label.new()
+	arrow.text = "⇄"
+	arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	arrow.add_theme_font_size_override("font_size", 36)
+	arrow.modulate = Color.GOLD
+	row.add_child(arrow)
 
-	pap_row = HBoxContainer.new()
-	pap_row.add_theme_constant_override("separation", 12)
-	pap_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vbox.add_child(pap_row)
+	# Right Card: Larry Offers
+	var get_refs := _make_toy_card(row, "LARRY OFFERS", Color.LIME_GREEN)
+	get_icon = get_refs.icon
+	get_name_lbl = get_refs.name
+	get_badge_lbl = get_refs.badge
+	get_desc_lbl = get_refs.desc
 
-	slip_out_btn = Button.new()
-	slip_out_btn.text = "<-  SLIP OUT TO NEXT GARDEN"
-	slip_out_btn.custom_minimum_size = Vector2(0, 44)
-	slip_out_btn.pressed.connect(_close_back_counter)
-	vbox.add_child(slip_out_btn)
+	var btn_row := HBoxContainer.new()
+	btn_row.add_theme_constant_override("separation", 14)
+	vbox.add_child(btn_row)
 
-	overclock_banner = Label.new()
-	overclock_banner.visible = false
-	overclock_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overclock_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	overclock_banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	overclock_banner.offset_top = 24
-	overclock_banner.add_theme_font_size_override("font_size", 24)
-	overclock_banner.add_theme_color_override("font_color", Color.GOLD)
-	add_child(overclock_banner)
+	accept_btn = Button.new()
+	accept_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	accept_btn.custom_minimum_size = Vector2(0, 46)
+	accept_btn.pressed.connect(_on_accept_pressed)
+	btn_row.add_child(accept_btn)
+
+	decline_btn = Button.new()
+	decline_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	decline_btn.custom_minimum_size = Vector2(0, 46)
+	decline_btn.pressed.connect(_on_decline_pressed)
+	btn_row.add_child(decline_btn)
+
+
+func _make_toy_card(parent: HBoxContainer, header_text: String, border_col: Color) -> Dictionary:
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", _make_box(Color("#20182d"), border_col, 2, 14))
+	parent.add_child(card)
+
+	var cv := VBoxContainer.new()
+	cv.alignment = BoxContainer.ALIGNMENT_CENTER
+	cv.add_theme_constant_override("separation", 6)
+	card.add_child(cv)
+
+	var h := Label.new()
+	h.text = header_text
+	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	h.add_theme_font_size_override("font_size", 12)
+	h.modulate = border_col
+	cv.add_child(h)
+
+	var ic := TextureRect.new()
+	ic.custom_minimum_size = Vector2(56, 56)
+	ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	cv.add_child(ic)
+
+	var n := Label.new()
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	n.add_theme_font_size_override("font_size", 20)
+	n.add_theme_color_override("font_color", Color.GOLD)
+	cv.add_child(n)
+
+	var b := Label.new()
+	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.add_theme_font_size_override("font_size", 12)
+	b.modulate = Color("#9aa3b2")
+	cv.add_child(b)
+
+	var d := Label.new()
+	d.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.add_theme_font_size_override("font_size", 13)
+	cv.add_child(d)
+
+	return {"icon": ic, "name": n, "badge": b, "desc": d}
 
 
 func _make_box(bg: Color, border: Color, border_w: int, pad: int) -> StyleBoxFlat:
