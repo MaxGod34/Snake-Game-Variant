@@ -42,6 +42,7 @@ border_blend = true
 content_margin_bottom = 4.0
 bg_color = Color(0, 0, 0, 0.39215687)
 expand_margin_left = 8.0
+expand_margin_top = 12.0
 expand_margin_right = 8.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b3802"]
@@ -234,6 +235,12 @@ scroll_active = false
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="AbilityHotbar" type="VBoxContainer" parent="UI" unique_id=1456772851]
+size_flags_horizontal = 4
+size_flags_vertical = 4
+layout_direction = 2
+theme_override_constants/separation = 10
+
 [node name="BannerHUD" type="MarginContainer" parent="UI" unique_id=511128943]
 custom_minimum_size = Vector2(1280, 0)
 anchors_preset = 12
@@ -256,32 +263,25 @@ size_flags_vertical = 8
 theme_override_constants/separation = 0
 alignment = 2
 
-[node name="AbilityHotbar" type="HBoxContainer" parent="UI/BannerHUD/HBox/VBox" unique_id=459391457]
-custom_minimum_size = Vector2(640, 0)
-layout_mode = 2
-size_flags_horizontal = 0
-layout_direction = 2
-theme_override_constants/separation = 10
-alignment = 1
-
 [node name="InformationPanel" parent="UI/BannerHUD/HBox/VBox" unique_id=783177589 instance=ExtResource("12_jkdf5")]
 layout_mode = 2
 size_flags_vertical = 1
 
 [node name="ScalingPanel" type="PanelContainer" parent="UI" unique_id=1933763922]
 anchors_preset = -1
-anchor_left = 1.0
+anchor_left = 0.5
 anchor_top = 1.0
-anchor_right = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_right = -200.0
+offset_left = -248.0
+offset_right = 248.0
 offset_bottom = -160.0
-grow_horizontal = 0
+grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_g6miv")
 
 [node name="ScalingFeed" type="VBoxContainer" parent="UI/ScalingPanel" unique_id=1921507468]
-custom_minimum_size = Vector2(496, 0)
+custom_minimum_size = Vector2(880, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
@@ -555,13 +555,17 @@ Thanks for being the other half of this thing.
 
 [node name="CountdownLabel" type="Label" parent="UI" unique_id=1038555535]
 visible = false
-anchors_preset = -1
-anchor_left = 0.33
-anchor_top = 0.33
-anchor_right = 0.33
-anchor_bottom = 0.33
-offset_right = 64.0
-offset_bottom = 67.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = -33.5
+offset_right = 32.0
+offset_bottom = 33.5
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_color = Color(1, 1, 0, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8

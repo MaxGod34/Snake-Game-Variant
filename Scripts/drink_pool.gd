@@ -10,6 +10,8 @@ func load_all_drinks() -> void:
 	all_drinks.clear()
 	_build_gen1_defaults()
 	_load_resource_overrides()
+	if all_drinks.has(&"hot_sauce"):
+		all_drinks[&"hot_sauce"].enabled = false # Iced for now
 
 
 func get_drink(id: StringName) -> DrinkData:
@@ -55,9 +57,9 @@ func _make(
 
 func _build_gen1_defaults() -> void:
 	_make(&"popcorn", "Popcorn",
-		"Multiball: Every 3rd bite splits 2 mini-fruits (+0 tail).",
-		"Kettle Corn: Every 2nd bite splits 3 mini-fruits (+0 tail).",
-		"Double Harvest: Doubles your total Max Fruits on the board.",
+		"Multiball: Every 5th bite splits 2 mini-fruits (+0 tail).",
+		"Kettle Corn: Every 3rd bite splits 2 mini-fruits (+0 tail).",
+		"Double Harvest: Doubles Max Fruits & splits every 2nd bite.",
 		10.0, "Eat 10 mini-fruits",
 		3.0, "Eat 3 mini-fruits in a row",
 		"res://Assets/PNGs/UpgradeIcons/PopRocksIcon.png")
@@ -73,7 +75,7 @@ func _build_gen1_defaults() -> void:
 	_make(&"cherry_pie", "Cherry Pie",
 		"Short Cross: Manual bites fire a 4-tile 4-way pulse (+0 tail).",
 		"Rook Sweep: Full-board 4-way lanes (+0 tail).",
-		"Queen Sweep: Full-board 8-way lanes; shatters 1st rock per lane.",
+		"Queen Sweep: Full-board 8-way fruit sweep.",
 		6.0, "Catch 6 bonus fruits with Cross",
 		3.0, "Hit 3 multi-fruit Rook Sweeps",
 		"res://Assets/PNGs/UpgradeIcons/DazzlePieIcon.png")
@@ -100,7 +102,7 @@ func _build_gen1_defaults() -> void:
 		"Subspace Erupt: Left/Right surfacing clears rock & sweeps entire row.",
 		5.0, "Grab 5 fruits right after wrapping",
 		5.0, "Breach onto 5 fruits from Subspace",
-		"res://Assets/PNGs/UpgradeIcons/WormholeIcon.png")
+		"res://Assets/Icons/waffleiconv1.0.png")
 
 	_make(&"ear_of_corn", "Ear of Corn",
 		"Tail Skim: Moving alongside your solid tail pauses Combo Timer.",
@@ -108,23 +110,23 @@ func _build_gen1_defaults() -> void:
 		"Live Rail: Skim sparks magnetically pull fruits from 8 tiles away.",
 		4.0, "Hold 4.0s total Tail-Skim pause",
 		15.0, "Shed 15 tail tiles via skimming",
-		"res://Assets/PNGs/UpgradeIcons/SovereignTrailIcon.png")
+		"res://Assets/Icons/earofcorniconv1.png")
 
 	_make(&"spaghetti_sauce", "Spaghetti Sauce",
-		"Larry's Lasso: 1 active grab (Space); recharges every 10 fruits.",
-		"Quickdraw: Recharges every 5 fruits & +1.0s Combo Timer.",
-		"Auto-Lasso: Auto-snatches a fruit right before Cranked explodes.",
+		"Auto-Lasso: Holds 1 charge (manual Space or clutch auto-save). Recharges every 10 bites.",
+		"Quickdraw: Recharges every 5 bites & destroys the nearest rock on pull.",
+		"Armor Rope: When empty, Auto-Lasso spends 1 Armor to save your combo.",
 		3.0, "Save a dying timer (<1.2s) 3 times",
 		8.0, "Fire Lasso 8 times total",
 		"res://Assets/PNGs/UpgradeIcons/LassoLarryIcon.png")
 
 	_make(&"frozen_oj", "Frozen OJ Concentrate",
-		"1:2 Tail Compression (half physical tail growth).",
-		"1:3 Tail Compression & Armor rock smashes count as +1 combo.",
-		"Hard cap of 150 physical segments & rock smashes count as +2.",
+		"Light Pour: -1 tail growth per bite (4/bite, 8 on Glutton).",
+		"Heavy Pour: -2 tail growth per bite (3/bite) & Armor rock smashes add +1 combo.",
+		"Deep Freeze: Hard cap of 60 physical segments (maxes at 20 bites) & rock smashes add +2.",
 		4.0, "Smash 4 rocks with Armor",
 		6.0, "Smash 6 rocks for combo steps",
-		"res://Assets/PNGs/UpgradeIcons/DietSlithIcon.png")
+		"res://Assets/Icons/PulpIconv2.png")
 
 	_make(&"hot_sauce", "Hot Sauce",
 		"Speed-Bite: Eating with >70% timer left adds +1 bonus combo step.",

@@ -74,57 +74,31 @@ layout_mode = 2
 theme_override_constants/separation = 16
 theme_override_styles/separator = SubResource("StyleBoxFlat_g6miv")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=854085977]
-custom_minimum_size = Vector2(160, 0)
+[node name="VBoxContainer3" type="VBoxContainer" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=1406169294]
 layout_mode = 2
-theme_override_constants/separation = 24
 alignment = 1
 
-[node name="GardenLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer" unique_id=1261642811]
-visible = false
-custom_minimum_size = Vector2(160, 32)
+[node name="GardenLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer3" unique_id=174980571]
+custom_minimum_size = Vector2(160, 80)
 layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_colors/default_color = Color(1, 1, 0, 1)
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(1, 1, 0.9411765, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_shadow_color = Color(1, 1, 0, 1)
-theme_override_constants/shadow_outline_size = 4
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 1
-theme_override_constants/outline_size = 4
+theme_override_colors/font_shadow_color = Color(1, 1, 0.9411765, 0.3254902)
+theme_override_constants/line_separation = 16
+theme_override_constants/shadow_outline_size = 2
+theme_override_constants/shadow_offset_x = -1
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 1
 theme_override_fonts/normal_font = ExtResource("2_40xf2")
-theme_override_font_sizes/normal_font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_ksswb")
+theme_override_font_sizes/normal_font_size = 42
+theme_override_font_sizes/bold_font_size = 36
 bbcode_enabled = true
-text = "Garden 1
-"
+text = "G-1"
 fit_content = true
 scroll_active = false
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="SettingsButton" type="Button" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer" unique_id=1485296160]
-custom_minimum_size = Vector2(48, 48)
-custom_maximum_size = Vector2(48, 48)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme = ExtResource("3_flvwp")
-icon = ExtResource("4_82a5d")
-icon_alignment = 1
-expand_icon = true
-
-[node name="InformationButton" type="Button" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer" unique_id=1940156422]
-custom_minimum_size = Vector2(48, 48)
-custom_maximum_size = Vector2(48, 48)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme = ExtResource("3_flvwp")
-icon = ExtResource("5_tf8vj")
-icon_alignment = 1
-expand_icon = true
 
 [node name="VSeparator5" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=1589658503]
 layout_mode = 2
@@ -132,7 +106,7 @@ theme_override_constants/separation = 16
 theme_override_styles/separator = SubResource("StyleBoxFlat_g6miv")
 
 [node name="BossNameLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=459799323]
-custom_minimum_size = Vector2(192, 0)
+custom_minimum_size = Vector2(176, 0)
 layout_mode = 2
 theme_override_colors/default_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -153,49 +127,6 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="VSeparator9" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=1092222936]
-layout_mode = 2
-theme_override_constants/separation = 16
-theme_override_styles/separator = SubResource("StyleBoxFlat_g6miv")
-
-[node name="VBoxContainer4" type="VBoxContainer" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=846559076]
-custom_minimum_size = Vector2(160, 160)
-layout_mode = 2
-alignment = 1
-
-[node name="ArmorLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer4" unique_id=1722220398]
-z_index = 1
-custom_minimum_size = Vector2(128, 128)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/default_color = Color(0.6905285, 0.6905282, 0.6905282, 1)
-theme_override_colors/font_outline_color = Color(0.15686275, 0.15686275, 0.15686275, 1)
-theme_override_constants/shadow_outline_size = 0
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/outline_size = 8
-theme_override_fonts/normal_font = ExtResource("2_40xf2")
-theme_override_font_sizes/normal_font_size = 42
-theme_override_font_sizes/bold_font_size = 36
-bbcode_enabled = true
-text = "0"
-fit_content = true
-scroll_active = false
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ArmorIcon" type="TextureRect" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer4/ArmorLabel" unique_id=28505670]
-z_as_relative = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("6_eqxy1")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="VSeparator7" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=1384733818]
 layout_mode = 2
 theme_override_constants/separation = 16
 theme_override_styles/separator = SubResource("StyleBoxFlat_g6miv")
@@ -286,36 +217,79 @@ fit_content = true
 scroll_active = false
 horizontal_alignment = 1
 
+[node name="VSeparator7" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=1384733818]
+layout_mode = 2
+theme_override_constants/separation = 16
+theme_override_styles/separator = SubResource("StyleBoxFlat_g6miv")
+
+[node name="VBoxContainer4" type="VBoxContainer" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=846559076]
+custom_minimum_size = Vector2(176, 160)
+layout_mode = 2
+alignment = 1
+
+[node name="ArmorLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer4" unique_id=1722220398]
+z_index = 1
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/default_color = Color(0.6905285, 0.6905282, 0.6905282, 1)
+theme_override_colors/font_outline_color = Color(0.15686275, 0.15686275, 0.15686275, 1)
+theme_override_constants/shadow_outline_size = 0
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/outline_size = 8
+theme_override_fonts/normal_font = ExtResource("2_40xf2")
+theme_override_font_sizes/normal_font_size = 42
+theme_override_font_sizes/bold_font_size = 36
+bbcode_enabled = true
+text = "0"
+fit_content = true
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ArmorIcon" type="TextureRect" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer4/ArmorLabel" unique_id=28505670]
+z_as_relative = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_eqxy1")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="VSeparator10" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=1228745664]
 layout_mode = 2
 theme_override_constants/separation = 16
 theme_override_styles/separator = SubResource("StyleBoxFlat_g6miv")
 
-[node name="VBoxContainer3" type="VBoxContainer" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=1406169294]
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=854085977]
+custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
+theme_override_constants/separation = 32
 alignment = 1
 
-[node name="GardenLabel" type="RichTextLabel" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer3" unique_id=174980571]
-custom_minimum_size = Vector2(160, 80)
+[node name="InformationButton" type="Button" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer" unique_id=1940156422]
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_colors/default_color = Color(0.3137255, 0.3137255, 0.3137255, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_colors/font_shadow_color = Color(0.3137255, 0.3137255, 0.3137255, 1)
-theme_override_constants/line_separation = 16
-theme_override_constants/shadow_outline_size = 2
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_constants/outline_size = 1
-theme_override_fonts/normal_font = ExtResource("2_40xf2")
-theme_override_font_sizes/normal_font_size = 42
-theme_override_font_sizes/bold_font_size = 36
-bbcode_enabled = true
-text = "G-1"
-fit_content = true
-scroll_active = false
-horizontal_alignment = 1
-vertical_alignment = 1
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme = ExtResource("3_flvwp")
+icon = ExtResource("5_tf8vj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="SettingsButton" type="Button" parent="HBoxMAIN/VBoxMain/TopRow/VBoxContainer" unique_id=1485296160]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme = ExtResource("3_flvwp")
+icon = ExtResource("4_82a5d")
+icon_alignment = 1
+expand_icon = true
 
 [node name="VSeparator3" type="VSeparator" parent="HBoxMAIN/VBoxMain/TopRow" unique_id=470379075]
 layout_mode = 2

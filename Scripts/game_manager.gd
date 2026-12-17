@@ -7,9 +7,11 @@ signal go_back_garden_requested
 # --- CORE BASELINE CONSTANTS ---
 const BASE_COMBO_WINDOW: float = 5.0
 const GRID_SIZE := Vector2i(20, 15)
+const MAX_GRID_EXPANSIONS := 4 # Cap at 28x19 with +2W/+1H (or 6 for 26x21 with +1W/+1H)
 const BASE_TICK_SPEED: float = 0.145
 const MAX_TRAY_SLOTS := 4
-const STARTING_ARMOR := 1
+const STARTING_ARMOR := 0
+const BASE_GOLD_FRUIT_CHANCE: float = 0.04 ##0.05 felt too generous early
 const LARRY_BLESSINGS: Array[Dictionary] = [
 	{"id": "max_fruit",  "name": "+1 Max Fruit",    "desc": "+1 permanent fruit on the board."},
 	{"id": "combo_time", "name": "+1.0s Combo",     "desc": "+1.0s permanent Cranked Combo window."},
@@ -24,7 +26,7 @@ var exit_cooldowns = {
 		Vector2.UP: 0,
 		Vector2.LEFT: 0,
 		Vector2.RIGHT: 0,
-		Vector2.DOWN: 1, # Unlocks after G2 so G1 lets you pick any of the 3 starters
+		Vector2.DOWN: 1,
 	}
 var bonus_grid_expansions: int = 0
 var speed_boost_stacks: int = 0
@@ -37,6 +39,8 @@ var raw_tail_length: int = 0
 
 
 var boss_bag: Array[String] = []
+var boss_bag_tier: int = -1
+var last_boss_defeated: String = ""
 var bosses_defeated: int = 0
 var boss_time_remaining: float = 0.0
 
@@ -45,12 +49,14 @@ const BOSS_DEFS: Dictionary = {
 	"desert":    {"name": "THE DESERT",    "desc": "30x22 Arena + 1 Max Fruit"},
 	"rush":      {"name": "THE RUSH",      "desc": "+50% Speed + 60s Clock"},
 	"molasses":  {"name": "THE MOLASSES",  "desc": "-50% Speed"},
+	"wall":      {"name": "THE WALL",      "desc": "Double Combo Goal (2x Req)"},
 	"glutton":   {"name": "THE GLUTTON",   "desc": "2x Tail Growth per Bite"},
 	"pressure":  {"name": "THE PRESSURE",  "desc": "Half Combo Timer (min 2.5s)"},
 	"no_armor":  {"name": "THE BREAKER",   "desc": "Armor Disabled This Room"},
 }
-const ACTIVE_BOSS_IDS: Array[String] = ["vice", "desert", "rush", "molasses", "glutton", "pressure", "no_armor"]
-
+const BOSS_POOL_EARLY: Array[String]   = ["rush", "vice", "molasses", "wall"]                # Bosses 1 & 2
+const BOSS_POOL_MID: Array[String]     = ["glutton", "pressure", "no_armor", "desert"]       # Bosses 3 & 4
+const BOSS_POOL_ENDLESS: Array[String] = ["vice", "rush", "pressure", "no_armor", "wall"]    # Boss 5+
 const BOSS_MACRO_BUFFS: Array[Dictionary] = [
 	{"id": "iron_gut",       "name": "Iron Gut",       "desc": "+1 Max Armor permanently"},
 	{"id": "double_harvest", "name": "Double Harvest", "desc": "+1 Max Fruit on board"},
@@ -151,6 +157,8 @@ func reset_run_state() -> void:
 		Vector2.DOWN: 1,
 	}
 	boss_bag.clear()
+	boss_bag_tier = -1
+	last_boss_defeated = ""
 	bosses_defeated = 0
 	boss_time_remaining = 0.0
 	active_boss_rule = ""
@@ -171,6 +179,8 @@ func reset_run_state() -> void:
 	equipped_abilities.clear()
 	reset_for_new_garden()
 	tray_changed.emit()
+	bonus_rock_reduction = 0
+	golden_fruits_eaten_this_run = 0
 
 
 func reset_for_new_garden() -> void:
@@ -186,6 +196,7 @@ func reset_for_new_garden() -> void:
 	passive_gps = 0.0
 	burrow_is_active = false
 	is_phasing = false
+	golden_fruits_eaten_this_garden = 0
 
 
 
@@ -196,11 +207,20 @@ func is_garden_zero() -> bool:
 
 func get_effective_garden_goal(g: int) -> int:
 	var n: int = maxi(1, g)
-	return n*2
+	var goal: int = n * 2
+	if active_boss_rule == "wall":
+		goal *= 2
+	return goal
 
 
 func get_raw_growth_per_bite(_g: int) -> int:
-	return 10 if active_boss_rule == "glutton" else 5
+	var oj_oc: int = get_drink_oc_level(&"frozen_oj")
+	var base: int = 5
+	if oj_oc >= 2:
+		base -= 2 # 3/bite (6 on Glutton)
+	elif oj_oc == 1:
+		base -= 1 # 4/bite (8 on Glutton)
+	return base * 2 if active_boss_rule == "glutton" else base
 
 
 # --- PERSISTENT NON-REGEN ARMOR ---
@@ -280,6 +300,7 @@ func finalize_boss_victory() -> Dictionary:
 	if not is_boss_garden():
 		return {"was_boss": false}
 	var beaten_id: String = active_boss_rule
+	last_boss_defeated = beaten_id
 	bosses_defeated += 1
 	active_boss_rule = ""
 	boss_time_remaining = 0.0
@@ -287,6 +308,40 @@ func finalize_boss_victory() -> Dictionary:
 	ensure_upcoming_boss_rolled()
 	tray_changed.emit()
 	return {"was_boss": true, "boss_id": beaten_id}
+
+
+func _get_boss_pool_tier() -> int:
+	if bosses_defeated < 2:
+		return 0 # Bosses 1 & 2: Early gut checks
+	if bosses_defeated < 4:
+		return 1 # Bosses 3 & 4: Mid-game build checks
+	return 2     # Boss 5+: Endless deck
+
+
+func _get_boss_pool_for_tier(tier: int) -> Array[String]:
+	match tier:
+		0: return BOSS_POOL_EARLY
+		1: return BOSS_POOL_MID
+		_: return BOSS_POOL_ENDLESS
+
+
+func _draw_next_boss_id(_target_garden: int = 1) -> String:
+	var tier: int = _get_boss_pool_tier()
+	if boss_bag_tier != tier or boss_bag.is_empty():
+		boss_bag_tier = tier
+		boss_bag = _get_boss_pool_for_tier(tier).duplicate()
+		boss_bag.shuffle()
+		# Avoid back-to-back repeats across tier handoffs (e.g. Boss 4 -> Boss 5) or bag refills
+		if boss_bag.size() > 1 and boss_bag[0] == last_boss_defeated:
+			var first: String = boss_bag.pop_front()
+			boss_bag.append(first)
+	return boss_bag.pop_front()
+
+
+func ensure_upcoming_boss_rolled() -> void:
+	if upcoming_boss_rule == "":
+		upcoming_boss_rule = _draw_next_boss_id(maxi(1, current_garden))
+
 
 
 
@@ -414,21 +469,24 @@ func get_effective_max_fruits() -> int:
 
 func get_combo_window() -> float:
 	var win: float = BASE_COMBO_WINDOW + bonus_combo_timer
-	if get_drink_oc_level(&"spaghetti_sauce") >= 2:
-		win += 1.0
 	if active_boss_rule == "pressure":
 		win = maxf(2.5, win * 0.5)
 	return win
 
 
 
-func apply_left_rock_removal(amount: int = 4) -> void:
+func apply_left_rock_removal(amount: int = 3) -> bool:
 	bonus_rock_reduction += amount
+	var expanded := false
+	if bonus_grid_expansions < MAX_GRID_EXPANSIONS:
+		bonus_grid_expansions += 1
+		expanded = true
 	upgrades_purchased_this_run += 1
 	tray_changed.emit()
+	return expanded
 
 func get_standard_grid_dimensions() -> Vector2i:
-	return GRID_SIZE + Vector2i(bonus_grid_expansions * 2, bonus_grid_expansions * 2)
+	return GRID_SIZE + Vector2i(bonus_grid_expansions * 2, bonus_grid_expansions) # +2W, +1H per pick
 
 
 
@@ -442,8 +500,7 @@ func get_fc_target(g: int) -> int:
 func get_effective_growth_per_bite(g: int) -> float:
 	if g <= 0:
 		return 0.0
-	#return float(get_raw_growth_per_bite(g)) / get_oj_divisor()
-	return 5.0
+	return float(get_raw_growth_per_bite(g))
 
 
 func get_whole_milk_divisor() -> float:
@@ -536,13 +593,10 @@ func get_max_armor() -> int:
 
 
 func get_oj_divisor() -> float:
-	var oc: int = get_drink_oc_level(&"frozen_oj")
-	if oc >= 2: return 3.0 # 1:3 compression
-	if oc == 1: return 2.0 # 1:2 compression
-	return 1.0
+	return 1.0 # OJ now reduces flat growth directly in get_raw_growth_per_bite()
 
 func get_max_physical_segments() -> int:
-	return 150 if get_drink_oc_level(&"frozen_oj") >= 3 else 1500
+	return 60 if get_drink_oc_level(&"frozen_oj") >= 3 else 1500
 
 
 
@@ -655,24 +709,6 @@ func is_boss_siren_garden() -> bool:
 func get_boss_info(boss_id: String) -> Dictionary:
 	return BOSS_DEFS.get(boss_id, {"name": "BOSS", "desc": ""})
 
-func _draw_next_boss_id(target_garden: int) -> String:
-	if boss_bag.is_empty():
-		boss_bag = ACTIVE_BOSS_IDS.duplicate()
-		boss_bag.shuffle()
-	for i in range(boss_bag.size()):
-		var candidate: String = boss_bag[i]
-		if candidate == "no_armor" and target_garden < 8:
-			continue
-		if candidate == "pressure" and bosses_defeated < 1:
-			continue
-		boss_bag.remove_at(i)
-		return candidate
-	return boss_bag.pop_front()
-
-
-func ensure_upcoming_boss_rolled() -> void:
-	if upcoming_boss_rule == "":
-		upcoming_boss_rule = _draw_next_boss_id(maxi(1, current_garden))
 
 
 func activate_boss_if_due() -> bool:
@@ -715,7 +751,8 @@ func _sync_vital_caps_after_change() -> void:
 
 
 
-
+func get_golden_fruit_chance() -> float:
+	return BASE_GOLD_FRUIT_CHANCE
 # --- HOOK EVENTS ---
 func on_drive_thru_reroll() -> void:
 	total_rerolls_this_run += 1

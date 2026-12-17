@@ -65,6 +65,12 @@ axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 modulate_color = Color(0.133333, 0.133333, 0.133333, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g6miv"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3htvw"]
+bg_color = Color(0.21446273, 0.21446276, 0.21446264, 1)
+
 [node name="MainMenu" type="CanvasLayer" unique_id=2026172161]
 script = ExtResource("1_neey8")
 
@@ -347,6 +353,22 @@ theme_override_font_sizes/font_size = 60
 text = "25000"
 vertical_alignment = 1
 text_direction = 1
+
+[node name="DEBUGpanel" type="VBoxContainer" parent="." unique_id=1655768376]
+visible = false
+z_index = 2
+anchors_preset = -1
+offset_left = 128.0
+offset_top = 63.0
+offset_right = 439.0
+offset_bottom = 173.0
+
+[node name="ResetSaveBtn" type="Button" parent="DEBUGpanel" unique_id=1166552744]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_g6miv")
+theme_override_styles/hover = SubResource("StyleBoxFlat_3htvw")
+text = "Reset SaveManager"
 
 [connection signal="pressed" from="CenterContainer/VBoxContainer/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="CenterContainer/VBoxContainer/FangFundButton" to="." method="_on_fang_fund_button_pressed"]
