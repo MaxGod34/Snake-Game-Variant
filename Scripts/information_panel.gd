@@ -4,7 +4,13 @@ signal info_pressed
 signal settings_pressed
 
 const POP_FONT: Font = preload("res://Assets/Fonts/easvhs.ttf")
+const _DIGIT_CHARS := "0123456789"
+
 var _armor_pop_tween: Tween = null
+var _combo_char_row: HBoxContainer = null
+var _combo_char_cells: Array[Label] = []
+var _combo_digit_w: float = 0.0
+var _last_combo_text: String = ""
 # Assign these in the Inspector (Control accepts both Label and RichTextLabel)
 @export var garden_label: Control
 @export var boss_label: Control
@@ -72,25 +78,38 @@ func update_combo_live(combo: int, time_left: float, timer_running: bool, is_pau
 	var goal: int = GameManager.get_effective_garden_goal(GameManager.current_garden)
 	if is_paused and combo > 0:
 		combo_label.modulate = Color.CYAN if is_skimming else Color.MAGENTA
-		combo_label.text = "x%d / x%d (%s)" % [combo, goal, "SKIM" if is_skimming else "FROZEN"]
+		var special_str: String = "x%d / x%d (%s)" % [combo, goal, "SKIM" if is_skimming else "FROZEN"]
+		_set_combo_fixed_text(combo_label,special_str)
 	elif timer_running and combo > 0:
 		var urgent: bool = combo >= 2 and time_left <= 1.0
 		combo_label.modulate = Color.ORANGE_RED if urgent else Color.YELLOW
-		combo_label.text = "x%d / x%d (%.1fs)" % [combo, goal, time_left]
+		var std_str: String = "x%d / x%d (%.1fs)" % [combo, goal, time_left]
+		_set_combo_fixed_text(combo_label, std_str)
 	else:
 		combo_label.modulate = Color(1.0, 1.0, 1.0, 0.28)
-		combo_label.text = "x0 (--)"
+		_set_combo_fixed_text(combo_label, "x0 (--)")
 
 
 func play_clear_pop(final_combo: int) -> void:
 	if is_instance_valid(combo_label):
-		combo_label.text = "CLEAR!" if GameManager.is_garden_zero() else "x%d CLEAR!" % final_combo
+		var clear_str: String = "CLEAR!" if GameManager.is_garden_zero() else "x%d CLEAR!" % final_combo
+		_set_combo_fixed_text(combo_label, clear_str)
 		combo_label.modulate = Color.LIME_GREEN
 		combo_label.pivot_offset = combo_label.size * 0.5
 		var t := create_tween()
 		t.tween_property(combo_label, "scale", Vector2(1.22, 1.22), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		t.tween_property(combo_label, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_SINE)
 		await t.finished
+
+func _get_label_style(target: Control) -> Dictionary:
+	var is_rtl: bool = target is RichTextLabel
+	return {
+		"font": target.get_theme_font("normal_font" if is_rtl else "font"),
+		"font_size": target.get_theme_font_size("normal_font_size" if is_rtl else "font_size"),
+		"color": target.get_theme_color("default_color" if is_rtl else "font_color"),
+		"outline_size": target.get_theme_constant("outline_size"),
+		"outline_color": target.get_theme_color("font_outline_color"),
+	}
 
 
 func reset_clear_visuals() -> void:
@@ -149,3 +168,75 @@ func play_armor_gain_pop(amount: int = 1) -> void:
 	ft.tween_property(tick, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_SINE)
 	ft.parallel().tween_property(tick, "modulate:a", 0.0, 0.28).set_delay(0.18)
 	ft.tween_callback(tick.queue_free)
+
+
+func _ensure_combo_char_row(target_label: Control) -> void:
+	if is_instance_valid(_combo_char_row):
+		return
+
+	var style := _get_label_style(target_label)
+	var font: Font = style.font
+	var font_size: int = style.font_size
+
+	# Measure the widest digit once so every 0-9 shares the exact same box width
+	_combo_digit_w = 0.0
+	for i in range(_DIGIT_CHARS.length()):
+		var w: float = font.get_string_size(_DIGIT_CHARS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		_combo_digit_w = maxf(_combo_digit_w, w)
+	_combo_digit_w = ceilf(_combo_digit_w)
+
+	# Keep height from collapsing once raw text is cleared
+	target_label.custom_minimum_size.y = maxf(target_label.custom_minimum_size.y, ceilf(font.get_height(font_size)))
+	if target_label is RichTextLabel:
+		target_label.clear()
+		target_label.scroll_active = false
+	else:
+		target_label.text = ""
+
+	_combo_char_row = HBoxContainer.new()
+	_combo_char_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_combo_char_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_combo_char_row.add_theme_constant_override("separation", 0)
+	_combo_char_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	target_label.add_child(_combo_char_row)
+
+
+func _set_combo_fixed_text(target_label: Control, new_text: String) -> void:
+	_ensure_combo_char_row(target_label)
+
+	if new_text == _last_combo_text:
+		return
+	_last_combo_text = new_text
+
+	var style := _get_label_style(target_label)
+	var font: Font = style.font
+	var font_size: int = style.font_size
+
+	# Grow the pooled Label array only when needed (zero per-frame allocations)
+	while _combo_char_cells.size() < new_text.length():
+		var cell := Label.new()
+		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cell.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_theme_font_override("font", font)
+		cell.add_theme_font_size_override("font_size", font_size)
+		cell.add_theme_color_override("font_color", style.color)
+		if style.outline_size > 0:
+			cell.add_theme_constant_override("outline_size", style.outline_size)
+			cell.add_theme_color_override("font_outline_color", style.outline_color)
+		_combo_char_row.add_child(cell)
+		_combo_char_cells.append(cell)
+
+	for i in range(_combo_char_cells.size()):
+		var cell: Label = _combo_char_cells[i]
+		if i < new_text.length():
+			var ch: String = new_text[i]
+			cell.visible = true
+			cell.text = ch
+			if ch in _DIGIT_CHARS:
+				cell.custom_minimum_size.x = _combo_digit_w
+			else:
+				cell.custom_minimum_size.x = ceilf(font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+		else:
+			cell.visible = false

@@ -42,7 +42,7 @@ border_blend = true
 content_margin_bottom = 4.0
 bg_color = Color(0, 0, 0, 0.39215687)
 expand_margin_left = 8.0
-expand_margin_top = 12.0
+expand_margin_top = 8.0
 expand_margin_right = 8.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b3802"]
@@ -101,16 +101,9 @@ color = Color(0.639216, 0.835294, 1, 0.686275)
 [node name="Main" type="Node2D" unique_id=1313138391]
 process_mode = 3
 script = ExtResource("1_jjgbg")
-exit_select_tick_speed = 0.11
-right_hallway_len = 48
-left_hallway_len = 72
-boss_hallway_len = 4
-straw_hallway_len = 24
 right_tick_speed = 0.1
 left_tick_speed = 0.15
-boss_tick_speed = 0.235
-boss_elevator_pan = false
-boss_pan_start_tile = 1
+boss_tick_speed = 0.22
 
 [node name="TrailContainer" type="Node2D" parent="." unique_id=1973846561]
 z_index = -5

@@ -113,15 +113,15 @@ var _drive_thru_coin: Sprite2D = null
 var _drive_thru_coin_label: Label = null
 var _drive_thru_booth: ColorRect = null
 @export_group("Hallway Tuning")
-@export var exit_select_tick_speed: float = 0.135
-@export var right_hallway_len: int = 24
-@export var left_hallway_len: int = 16
-@export var boss_hallway_len: int = 20
-@export var straw_hallway_len: int = 20
+@export var exit_select_tick_speed: float = 0.11
+@export var right_hallway_len: int = 48
+@export var left_hallway_len: int = 72
+@export var straw_hallway_len: int = 24
 @export var hallway_stop_divisor: float = 12.0
 @export var right_tick_speed: float = 0.135
 @export var left_tick_speed: float = 0.225
 @export var straw_tick_speed: float = 0.035
+@export var boss_hallway_len: int = 12
 @export var boss_tick_speed: float = 0.16
 @export var boss_elevator_pan: bool = true   # Uncheck to hold camera on old room until handoff
 @export var boss_pan_start_tile: int = 2     # Tiles into the shaft before the elevator pan engages
@@ -1929,7 +1929,7 @@ func push_scaling_feed(text: String, tint: Color = Color.GOLD) -> void:
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.add_theme_font_override("font", FEED_FONT)
-	lbl.add_theme_font_size_override("font_size", 28)
+	lbl.add_theme_font_size_override("font_size", 24)
 	lbl.add_theme_color_override("font_color", tint)
 	lbl.add_theme_color_override("font_outline_color", Color.BLACK)
 	lbl.add_theme_constant_override("outline_size", 2)

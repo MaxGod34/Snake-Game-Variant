@@ -7,7 +7,7 @@ signal go_back_garden_requested
 # --- CORE BASELINE CONSTANTS ---
 const BASE_COMBO_WINDOW: float = 4.0
 const GRID_SIZE := Vector2i(20, 15)
-const MAX_GRID_EXPANSIONS := 6 # Cap at 32x21 with +2W/+1H (or 6 for 26x21 with +1W/+1H)
+const MAX_GRID_EXPANSIONS := 10 # Cap at 32x21 with +1W/+1H (or 6 for 26x21 with +1W/+1H)
 const LEFT_ROCK_AMOUNT := 5
 const BASE_TICK_SPEED: float = 0.133
 const MAX_TRAY_SLOTS := 4
@@ -487,7 +487,7 @@ func apply_left_rock_removal(amount: int = LEFT_ROCK_AMOUNT) -> bool:
 	return expanded
 
 func get_standard_grid_dimensions() -> Vector2i:
-	return GRID_SIZE + Vector2i(bonus_grid_expansions * 2, bonus_grid_expansions) # +2W, +1H per pick
+	return GRID_SIZE + Vector2i(bonus_grid_expansions, bonus_grid_expansions) # +1W, +1H per pick
 
 
 
