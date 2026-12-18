@@ -814,7 +814,7 @@ func spawn_fruit(spawn_position: Vector2, force_golden: bool = false, gold_chanc
 	fruit.position = spawn_position
 	apply_fruit_pickup_area(fruit)
 	fruit.set_meta("spawn_time", GameManager.run_time)
-	call_deferred("add_child", fruit)
+	add_child(fruit)
 
 func instantiate_fruit_from_key(key: String) -> Node2D:
 	match key:
@@ -1101,8 +1101,9 @@ func award_combo_steps(steps: int, add_tail: bool, refresh_timer: bool = true) -
 	update_progression()
 
 func on_snake_ate_food(fruit, is_lasso_grab: bool = false, from_bonus_effect: bool = false, force_no_tail: bool = false) -> void:
-	if not is_instance_valid(fruit) or fruit.is_queued_for_deletion():
+	if not is_instance_valid(fruit) or fruit.is_queued_for_deletion() or fruit.get_meta("_eaten", false):
 		return
+	fruit.set_meta("_eaten", true)
 
 	if combo_timer.paused and combo_freeze_time_left <= 0.0:
 		combo_timer.paused = false
@@ -1202,8 +1203,6 @@ func on_snake_ate_food(fruit, is_lasso_grab: bool = false, from_bonus_effect: bo
 
 	time_since_last_fruit = 0.0
 	cleanup_and_respawn_fruit(fruit, false)
-	if is_lasso_grab or from_bonus_effect:
-		_respawn_missing_fruits()
 	update_hud()
 
 
@@ -1236,8 +1235,8 @@ func cleanup_and_respawn_fruit(eaten_fruit, was_bounty: bool):
 				f.active_tween.kill()
 			f.remove_from_group("fruits")
 			f.queue_free()
-		# Set the flag to respawn the correct number of fruits later.
-		fruit_spawn_is_pending = true
+		
+		_queue_fruit_respawn()
 	else:
 		# Otherwise, just delete the one fruit that was eaten.
 		if is_instance_valid(eaten_fruit.active_tween): 
@@ -1246,7 +1245,7 @@ func cleanup_and_respawn_fruit(eaten_fruit, was_bounty: bool):
 		eaten_fruit.queue_free()
 		# Set the flag to respawn just one fruit.
 		if not GameManager.is_garden_zero():
-			fruit_spawn_is_pending = true
+			_queue_fruit_respawn()
 		if eaten_fruit is Area2D:
 			eaten_fruit.set_deferred("monitoring", false)
 			eaten_fruit.set_deferred("monitorable", false)
@@ -2122,8 +2121,17 @@ func _is_gameplay_active() -> bool:
 		return false
 	return true
 
+func _queue_fruit_respawn() -> void:
+	if fruit_spawn_is_pending or GameManager.is_garden_zero():
+		return
+	fruit_spawn_is_pending = true
+	call_deferred("_respawn_missing_fruits")
+
+
 func _respawn_missing_fruits() -> void:
 	fruit_spawn_is_pending = false
+	if room_phase != RoomPhase.PLAYING or is_game_over or garden_complete_is_pending:
+		return
 	var live_fruits := get_tree().get_nodes_in_group("fruits").filter(
 		func(f): return is_instance_valid(f) and not f.is_queued_for_deletion() and not f.has_meta("is_mini_fruit")
 	)

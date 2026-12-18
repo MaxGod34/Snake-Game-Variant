@@ -103,7 +103,8 @@ process_mode = 3
 script = ExtResource("1_jjgbg")
 right_tick_speed = 0.1
 left_tick_speed = 0.15
-boss_tick_speed = 0.22
+boss_hallway_len = 16
+boss_tick_speed = 0.21
 
 [node name="TrailContainer" type="Node2D" parent="." unique_id=1973846561]
 z_index = -5

@@ -8,7 +8,7 @@ signal go_back_garden_requested
 const BASE_COMBO_WINDOW: float = 4.0
 const GRID_SIZE := Vector2i(20, 15)
 const MAX_GRID_EXPANSIONS := 10 # Cap at 32x21 with +1W/+1H (or 6 for 26x21 with +1W/+1H)
-const LEFT_ROCK_AMOUNT := 5
+const LEFT_ROCK_AMOUNT := 4
 const BASE_TICK_SPEED: float = 0.133
 const MAX_TRAY_SLOTS := 4
 const STARTING_ARMOR := 0
@@ -55,9 +55,9 @@ const BOSS_DEFS: Dictionary = {
 	"pressure":  {"name": "THE PRESSURE",  "desc": "Half Combo Timer (min 2.5s)"},
 	"no_armor":  {"name": "THE BREAKER",   "desc": "Armor Disabled This Room"},
 }
-const BOSS_POOL_EARLY: Array[String]   = ["rush", "vice", "molasses", "wall"]                # Bosses 1 & 2
-const BOSS_POOL_MID: Array[String]     = ["glutton", "pressure", "no_armor", "desert"]       # Bosses 3 & 4
-const BOSS_POOL_ENDLESS: Array[String] = ["vice", "rush", "pressure", "no_armor", "wall"]    # Boss 5+
+const BOSS_POOL_EARLY: Array[String]   = ["molasses","rush", "vice", "wall"]               
+const BOSS_POOL_MID: Array[String]     = ["glutton", "pressure", "no_armor", "desert"]       
+const BOSS_POOL_ENDLESS: Array[String] = ["rush", "pressure", "no_armor", "wall"]    
 const BOSS_MACRO_BUFFS: Array[Dictionary] = [
 	{"id": "iron_gut",       "name": "Iron Gut",       "desc": "+1 Max Armor permanently"},
 	{"id": "double_harvest", "name": "Double Harvest", "desc": "+1 Max Fruit on board"},
@@ -312,11 +312,11 @@ func finalize_boss_victory() -> Dictionary:
 
 
 func _get_boss_pool_tier() -> int:
-	if bosses_defeated < 2:
-		return 0 # Bosses 1 & 2: Early gut checks
-	if bosses_defeated < 4:
-		return 1 # Bosses 3 & 4: Mid-game build checks
-	return 2     # Boss 5+: Endless deck
+	if bosses_defeated < 3:
+		return 0 # Bosses 1-3: Early gut checks
+	if bosses_defeated < 6:
+		return 1 # Bosses 4-6: Mid-game build checks
+	return 2     # Boss 6+: Endless deck
 
 
 func _get_boss_pool_for_tier(tier: int) -> Array[String]:
