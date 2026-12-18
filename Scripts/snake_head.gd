@@ -57,7 +57,8 @@ func _process(delta):
 
 
 	# Check if the player is holding the key for their current direction of travel.
-	var _is_holding_key = Input.is_action_pressed(get_direction_action(current_direction))
+	if current_direction != Vector2.ZERO:
+		var _is_holding_key = Input.is_action_pressed(get_direction_action(current_direction))
 
 
 	

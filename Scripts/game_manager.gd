@@ -5,13 +5,14 @@ signal toy_evolved(slot: DrinkSlot)
 signal go_back_garden_requested
 
 # --- CORE BASELINE CONSTANTS ---
-const BASE_COMBO_WINDOW: float = 5.0
+const BASE_COMBO_WINDOW: float = 4.0
 const GRID_SIZE := Vector2i(20, 15)
-const MAX_GRID_EXPANSIONS := 4 # Cap at 28x19 with +2W/+1H (or 6 for 26x21 with +1W/+1H)
-const BASE_TICK_SPEED: float = 0.145
+const MAX_GRID_EXPANSIONS := 6 # Cap at 32x21 with +2W/+1H (or 6 for 26x21 with +1W/+1H)
+const LEFT_ROCK_AMOUNT := 5
+const BASE_TICK_SPEED: float = 0.133
 const MAX_TRAY_SLOTS := 4
 const STARTING_ARMOR := 0
-const BASE_GOLD_FRUIT_CHANCE: float = 0.04 ##0.05 felt too generous early
+const BASE_GOLD_FRUIT_CHANCE: float = 0.03 ##0.05 felt too generous early
 const LARRY_BLESSINGS: Array[Dictionary] = [
 	{"id": "max_fruit",  "name": "+1 Max Fruit",    "desc": "+1 permanent fruit on the board."},
 	{"id": "combo_time", "name": "+1.0s Combo",     "desc": "+1.0s permanent Cranked Combo window."},
@@ -350,11 +351,11 @@ func apply_drive_by_flip() -> Dictionary:
 	if randf() < 0.5:
 		bonus_combo_timer += 1.0
 		tray_changed.emit()
-		return {"name": "+1.0s Combo Timer", "color": Color.YELLOW}
+		return {"name": "+1.0s Combo Timer", "color": Color.LIME}
 	else:
 		bonus_max_fruits += 1
 		tray_changed.emit()
-		return {"name": "+1 Max Fruit", "color": Color.LIME_GREEN}
+		return {"name": "+1 Max Fruit", "color": Color.RED}
 
 
 func roll_larry_trade() -> Dictionary:
@@ -475,7 +476,7 @@ func get_combo_window() -> float:
 
 
 
-func apply_left_rock_removal(amount: int = 3) -> bool:
+func apply_left_rock_removal(amount: int = LEFT_ROCK_AMOUNT) -> bool:
 	bonus_rock_reduction += amount
 	var expanded := false
 	if bonus_grid_expansions < MAX_GRID_EXPANSIONS:

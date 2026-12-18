@@ -62,7 +62,7 @@ func _build_gen1_defaults() -> void:
 		"Double Harvest: Doubles Max Fruits & splits every 2nd bite.",
 		10.0, "Eat 10 mini-fruits",
 		3.0, "Eat 3 mini-fruits in a row",
-		"res://Assets/PNGs/UpgradeIcons/PopRocksIcon.png")
+		"res://Assets/PNGs/RotatingItemIcons/multiballicon.png")
 
 	_make(&"fruit_punch", "Fruit Punch",
 		"Forked Tongue: Auto-snipe aligned fruits up to 4 tiles ahead.",
@@ -70,7 +70,7 @@ func _build_gen1_defaults() -> void:
 		"Full Flick: Full row/col piercing snipe (+0 tail past 4 tiles).",
 		10.0, "Land 10 Tongue Snipes",
 		6.0, "Land 6 Harpoons through rocks",
-		"res://Assets/PNGs/UpgradeIcons/JuicePressIcon.png")
+		"res://Assets/PNGs/UpgradeIcons/BananaBountyIcon.png")
 
 	_make(&"cherry_pie", "Cherry Pie",
 		"Short Cross: Manual bites fire a 4-tile 4-way pulse (+0 tail).",

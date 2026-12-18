@@ -22,6 +22,10 @@ func _ready() -> void:
 		avatar_rect.texture = preload("res://Assets/questionicon.png")
 	reset_save_btn.pressed.connect(_on_reset_fangs_pressed)
 	debug_panel.visible = false
+	# Disabled Dec 18, 2026 for gameplay feedback and crash prevention
+	$CenterContainer/VBoxContainer/FangFundButton.disabled = true
+	$CenterContainer/VBoxContainer/TheShedButton.disabled = true
+	$CenterContainer/VBoxContainer/OptionsButton.disabled = true
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_F1"):

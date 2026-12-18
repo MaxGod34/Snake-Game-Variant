@@ -1,50 +1,24 @@
 extends Node2D
-# Init properties
-@export var straw_gold_count: int = 3
-@export var straw_gold_spacing: int = 4
-@export var initial_snake_length: int = 1
+#=================================== SIGNALS ===================================
+signal game_is_over(score)
+signal _boss_spoil_picked
+#=============================== Init Grid Props ===============================
 @export var tile_size: int = 32
 var tile_offset: Vector2
 var grid_width: int
 var grid_height: int
-@export_group("Hallway Tuning")
-@export var exit_select_tick_speed: float = 0.13
-@export var right_hallway_len: int = 24
-@export var left_hallway_len: int = 8
-@export var boss_hallway_len: int = 20
-@export var straw_hallway_len: int = 20
-@export var right_tick_speed: float = exit_select_tick_speed * 0.75
-@export var left_tick_speed: float = exit_select_tick_speed
-@export var straw_tick_speed: float = 0.035
-@export var boss_tick_speed: float = 0.15
-
-var _cam_tween: Tween = null
-
-#-------SIGNALS--------#
-signal game_is_over(score)
-signal _boss_spoil_picked
-
-# --- Scaling Feed/Draw Overflow ---
-@onready var scaling_feed: VBoxContainer = $UI/ScalingPanel/ScalingFeed
-const MAX_FEED_LINES: int = 6
-const FEED_FONT: Font = preload("res://Assets/Fonts/easvhs.ttf")
-const MAX_PHYSICAL_SEGMENTS: int = 1500
-const FLIP_COMBO_ICON_PATH := "res://Assets/PNGs/GambleSprites/snake_poker_chip_heads.png"
-const FLIP_FRUIT_ICON_PATH := "res://Assets/PNGs/GambleSprites/snake_poker_chip_tails.png"
-const FLIP_COMBO_FALLBACK_PATH := "res://Assets/PNGs/snake_poker_chip_white.png"
-const FLIP_FRUIT_FALLBACK_PATH := "res://Assets/PNGs/snake_fruit_red.png"
-var _feed_panel_tween: Tween = null
-# ---Game State Flags---
+#============================== Game State Flags ===============================
 var is_game_over: bool = false
 var garden_complete_is_pending: bool = false
 var upgrade_menu_is_pending: bool = false
 var _is_respawning: bool = false
-# ---Snake Properties---
+#============================== Snake Properties ===============================
+@export var initial_snake_length: int = 1
 var head: CharacterBody2D
 var snake_body_segments: Array[Node2D] = []
 var trail_pieces: Array = []
 var growth_progress: float = 0.0
-# ---Fruit and Obstacle Spawn
+#=========================== Fruit and Obstacle Spawn ==========================
 var spawned_obstacles: Array = []
 var next_fruit_position: Vector2
 var fruit_spawn_is_pending: bool = false
@@ -52,7 +26,7 @@ var ghost_fruit_instance = null
 var time_since_last_fruit: float = 0.0
 var fruit_eaten_in_first_minute: bool = false
 var spawned_rock_this_frame: bool = false
-# ---UI References---
+#================================ UI References ================================
 var hud_refresh_timer: float = 0.0
 @onready var banner_hud = $UI/BannerHUD
 @onready var ability_hotbar: VBoxContainer = $UI/AbilityHotbar
@@ -60,14 +34,22 @@ var hud_refresh_timer: float = 0.0
 @onready var _toy_hud_slots: Array[Dictionary] = []
 @onready var _toy_icon_cache: Dictionary = {} # String path -> Texture2D
 @onready var _tray_slot_styles: Dictionary = {} # String key -> StyleBoxFlat
-# Non-HUD
+#========================== Scaling Feed/Draw Overflow =========================
+@onready var scaling_feed: VBoxContainer = $UI/ScalingPanel/ScalingFeed
+const MAX_FEED_LINES: int = 6
+const FEED_FONT: Font = preload("res://Assets/Fonts/easvhs.ttf")
+const MAX_PHYSICAL_SEGMENTS: int = 1500
+const FLIP_COMBO_ICON_PATH := "res://Assets/PNGs/GambleSprites/snake_poker_chip_heads - Copy.png"
+const FLIP_FRUIT_ICON_PATH := "res://Assets/PNGs/GambleSprites/snake_poker_chip_tails.png"
+const FLIP_COMBO_FALLBACK_PATH := "res://Assets/PNGs/snake_poker_chip_white.png"
+const FLIP_FRUIT_FALLBACK_PATH := "res://Assets/PNGs/snake_fruit_red.png"
+var _feed_panel_tween: Tween = null
+#=================================== Non-HUD ===================================
 @onready var drive_thru_overlay = $UI/DriveThruOverlay
 @onready var back_counter_overlay = $UI/BackCounterOverlay
 @onready var credits_canvas = $UI/CreditsCanvas
 @onready var end_of_run_screen = $UI/EndOfRunScreen
-
-
-# --- Preload Scenes ---
+#=============================== Preload Scenes ================================
 var head_scene = preload("res://Scenes/Snake/snake_head.tscn")
 var body_scene = preload("res://Scenes/Snake/snake_body.tscn")
 var fruit_scene = preload("res://Scenes/Fruits/fruit.tscn")
@@ -77,19 +59,27 @@ var pause_scene = preload("res://Scenes/Menus/pause_menu.tscn")
 var exclamation_scene = preload("res://Scenes/Snake/exclamation.tscn")
 var ability_slot_scene = preload("res://Scenes/UI/ability_slot.tscn")
 var ghost_fruit_scene = preload("res://Scenes/Fruits/ghost_fruit.tscn")
-# ---Shaders---
+#=================================== Shaders ===================================
 var trippy_grid_shader = preload("res://Shaders/trippy_grid.gdshader")
-# --- Custom BGs ---
+#================================= Custom BGs ==================================
 @onready var lighthouse_pivot = $LighthousePivot
-# ---Timers and Effects---
+#============================== Timers and Effects =============================
 @onready var combo_timer = $ComboTimer
-# ---Camera and Visuals---
+# ========================== Camera/Zoom and Visuals ===========================
 @onready var boundary_indicator = $BoundaryIndicator
 @onready var background_rect = $"Background-Color-Rect" 
 @onready var dividing_wall_tilemap = $DividingWallTileMap
-
+# ----------- CAMERA SHIT -----------
 @onready var camera = $Camera2D
 var current_camera_quadrant: int = 0
+var _cam_tween: Tween = null
+var _boss_pan_started: bool = false
+# ------------- ARENA PADDING --------------
+@export var hud_bottom_margin: float = 128.0
+@export var arena_padding: float = 96.0   
+@export var min_camera_zoom: float = 0.4
+@export var max_camera_zoom: float = 1.45
+# ============================== Hallways ==============================
 ## box: PLAYING, SEVERING, EXIT_SELECT
 ## 
 ## DRIVE_THRU: _IN/SHOP/OUT
@@ -105,66 +95,75 @@ enum RoomPhase {
 	STRAW_BLAST,
 }
 var room_phase: RoomPhase = RoomPhase.PLAYING
-
-
-
-
+# -------------------- Straw --------------------
+var _straw_fruits: Dictionary = {} # Vector2i grid_pos -> Node2D
 var _straw_len: int = 32             # Dynamic tile length of Up Straw
+var _straw_exit_y: int = -9
+# ------- Old victory apples in case DE-ICE -------
 var _victory_apples: Dictionary = {} # Vector2i grid_pos -> Node2D
 var _victory_apple_grid: Vector2i = Vector2i(-1, -1)
+# -------- Transition Visuals --------
 var _preview_shells: Dictionary = {} # Vector2 dir -> {"bg", "border", "gate", "origin_grid"}
-
 var _transition_visuals: Node2D = null
 var _toll_bar_rect: ColorRect = null
 var _back_bar_rect: ColorRect = null
-var _straw_fruits: Dictionary = {} # Vector2i grid_pos -> Node2D
-var _straw_exit_y: int = -9
 var _boss_pick_overlay: CanvasLayer = null
-var _auto_lasso_cooldown: float = 0.0
-
+# ------------- COIN FLIP --------------
 var _drive_thru_coin: Sprite2D = null
 var _drive_thru_coin_label: Label = null
 var _drive_thru_booth: ColorRect = null
-
-@export var hud_bottom_margin: float = 128.0   # Adjust to match BannerHUD height in pixels
-@export var arena_padding: float = 96.0    # Breathing room around the walls for exit doors
-@export var min_camera_zoom: float = 0.4
-@export var max_camera_zoom: float = 1.45
-
-# --- Misc Trackers/Flags ---
-var _lasso_recharge_bites: int = 0
-var garden_elapsed_time: float = 0.0
-var burrowed_this_garden: bool = false
-var moves_since_wall_wrap: int = 999
-var severed_segments_this_garden: int = 0
-var rocks_erased_this_garden: int = 0
-var wrangler_lasso_counter: int = 0
-var vacuum_pulse_timer: float = 0.0
-var midas_spawn_counter: int = 0
-var midas_buff_time_left: float = 0.0
-var jukes_this_garden: int = 0
+@export_group("Hallway Tuning")
+@export var exit_select_tick_speed: float = 0.135
+@export var right_hallway_len: int = 24
+@export var left_hallway_len: int = 16
+@export var boss_hallway_len: int = 20
+@export var straw_hallway_len: int = 20
+@export var hallway_stop_divisor: float = 12.0
+@export var right_tick_speed: float = 0.135
+@export var left_tick_speed: float = 0.225
+@export var straw_tick_speed: float = 0.035
+@export var boss_tick_speed: float = 0.16
+@export var boss_elevator_pan: bool = true   # Uncheck to hold camera on old room until handoff
+@export var boss_pan_start_tile: int = 2     # Tiles into the shaft before the elevator pan engages
+@export var straw_gold_count: int = 3
+@export var straw_gold_spacing: int = 4
+# ============================= Misc Trackers/Flags ============================
 var combo_freeze_time_left: float = 0.0
-
-var _clear_beat_active: bool = false
-var _clear_exclamation = null
-
-var is_submerged: bool = false
-
+var garden_elapsed_time: float = 0.0
+var growth_remainder: float = 0.0
+var jukes_this_garden: int = 0
+var manual_bites_this_garden: int = 0
+var mini_streak_this_garden: int = 0
+var rocks_erased_this_garden: int = 0
+var severed_segments_this_garden: int = 0
+# -------------- LASSO ---------------
+var _auto_lasso_cooldown: float = 0.0
+var wrangler_lasso_counter: int = 0
+var _lasso_recharge_bites: int = 0
+# --------- EAR OF CORN ----------
 var is_skimming_tail: bool = false
 var skim_steps_counter: int = 0
-var manual_bites_this_garden: int = 0
+var vacuum_pulse_timer: float = 0.0
+# --------- WALL WRAP/BURROW ---------
+var is_submerged: bool = false
+var burrowed_this_garden: bool = false
+var subspace_dive_cd: int = 0
+var moves_since_wall_wrap: int = 999
+# -------------- CATDOG ---------------
+var time_since_flip: float = 999.0
+var flips_this_garden: int = 0
 var catdog_flip_cooldown_bites: int = 0
 var catdog_phase_steps_left: int = 0
-var growth_remainder: float = 0.0
-var _locked_door_bonked: bool = false
+# -------------- MIDAS --------------
+var midas_buff_time_left: float = 0.0
+var midas_spawn_counter: int = 0
+# ================================= GARDEN END =================================
+var _clear_beat_active: bool = false
+var _clear_exclamation = null
 var _active_exit_dirs: Array[Vector2] = []
-
-var subspace_dive_cd: int = 0
-var mini_streak_this_garden: int = 0
-var flips_this_garden: int = 0
-var time_since_flip: float = 999.0
 var _boss_toy_offers: Array[DrinkData] = []
 var _spoil_input_locked: bool = false
+var _locked_door_bonked: bool = false
 
 
 func _ready():
@@ -504,8 +503,8 @@ func _build_toy_tray_hotbar() -> void:
 
 	# Pin bottom-left directly above BannerHUD's G-# block
 	var slot_px: float = 64.0
-	var gap_px: float = 12.0
-	var bottom_pad: float = hud_bottom_margin + 40.0
+	var gap_px: float = 8.0
+	var bottom_pad: float = hud_bottom_margin + 48.0
 	var total_h: float = (slot_px * GameManager.MAX_TRAY_SLOTS) + (gap_px * (GameManager.MAX_TRAY_SLOTS - 1))
 
 	ability_hotbar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -725,12 +724,32 @@ func on_snake_head_moved(head_previous_position: Vector2):
 
 	moves_since_wall_wrap += 1
 
-
 	_update_snake_visuals()
+	_check_head_fruit_pickup()
+	if garden_complete_is_pending or room_phase != RoomPhase.PLAYING:
+		return
 	if fruit_spawn_is_pending:
 		_respawn_missing_fruits()
 	check_forked_tongue()
 	_update_tail_skim()
+
+
+func _check_head_fruit_pickup() -> bool:
+	if room_phase != RoomPhase.PLAYING or is_game_over or garden_complete_is_pending or not is_instance_valid(head):
+		return false
+	var head_grid := Vector2i((head.global_position - tile_offset) / tile_size)
+	var reach: int = GameManager.get_effective_pickup_reach()
+	var ate_any := false
+	for f in get_tree().get_nodes_in_group("fruits"):
+		if is_instance_valid(f) and not f.is_queued_for_deletion():
+			var fg := Vector2i((f.position - tile_offset) / tile_size)
+			if maxi(absi(fg.x - head_grid.x), absi(fg.y - head_grid.y)) <= reach:
+				on_snake_ate_food(f, false, false)
+				ate_any = true
+				if garden_complete_is_pending or is_game_over:
+					break
+	return ate_any
+
 
 
 func _update_tail_skim() -> void:
@@ -1035,9 +1054,24 @@ func _on_upgrade_menu_upgrade_selected(upgrade_name: String) -> void:
 func _on_combo_timer_timeout() -> void:
 	if room_phase != RoomPhase.PLAYING or is_game_over or garden_complete_is_pending:
 		return
+	call_deferred("_resolve_combo_timeout")
+
+
+
+func _resolve_combo_timeout() -> void:
+	if room_phase != RoomPhase.PLAYING or is_game_over or garden_complete_is_pending:
+		return
+	# If head.move_timer ticked on this same frame and ate a fruit, combo_timer is already running again
+	if not combo_timer.is_stopped():
+		return
+	# Final safety check if head is already sitting on a fruit tile
+	if _check_head_fruit_pickup():
+		return
 	play_screen_flash(Color.CRIMSON)
 	push_scaling_feed("CRANKED OUT! COMBO DROPPED!", Color.CRIMSON)
 	game_over()
+
+
 
 func award_combo_steps(steps: int, add_tail: bool, refresh_timer: bool = true) -> void:
 	if room_phase != RoomPhase.PLAYING or is_game_over:
@@ -1213,6 +1247,9 @@ func cleanup_and_respawn_fruit(eaten_fruit, was_bounty: bool):
 		# Set the flag to respawn just one fruit.
 		if not GameManager.is_garden_zero():
 			fruit_spawn_is_pending = true
+		if eaten_fruit is Area2D:
+			eaten_fruit.set_deferred("monitoring", false)
+			eaten_fruit.set_deferred("monitorable", false)
 
 
 
@@ -1913,7 +1950,7 @@ func push_scaling_feed(text: String, tint: Color = Color.GOLD) -> void:
 	lbl.position.y = 0.0
 	lbl.modulate.a = 0.0
 	var tween := holder.create_tween()
-	const WAIT_TIME: float = 5.5	## Adjust or consider adding more lines
+	const WAIT_TIME: float = 2.5	## Adjust or consider adding more lines
 	
 	tween.tween_property(lbl, "position:y", 0.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(lbl, "modulate:a", 1.0, 0.12)
@@ -2167,23 +2204,31 @@ func _start_end_of_garden_sequence() -> void:
 	
 	if Vector2.LEFT in _active_exit_dirs:
 		var can_expand: bool = GameManager.bonus_grid_expansions < GameManager.MAX_GRID_EXPANSIONS
-		hints.append("LEFT: -3 ROCKS (+ROOM)" if can_expand else "LEFT: -3 ROCKS")
+		var removal_count := GameManager.LEFT_ROCK_AMOUNT
+		hints.append("LEFT: -%d ROCKS (+ROOM)" % removal_count if can_expand else "LEFT: -%d ROCKS" % removal_count)
 	if Vector2.DOWN in _active_exit_dirs:
 		var b_info: Dictionary = GameManager.get_boss_info(GameManager.upcoming_boss_rule)
 		hints.append("DOWN: ☠ %s" % b_info.name)
 	if Vector2.UP in _active_exit_dirs: hints.append("UP: +%d ARMOR" % straw_gold_count)
 	if Vector2.RIGHT in _active_exit_dirs: hints.append("RIGHT: +1s OR +1 FRUIT")
 	
-	push_scaling_feed("  |  ".join(hints), Color.GOLD if Vector2.DOWN in _active_exit_dirs else Color.RED)
+	push_scaling_feed("  |  ".join(hints), Color.GOLD if Vector2.DOWN in _active_exit_dirs else Color.LIME)
 
 	# 4. Hand control back to player as a 1-block head at chill speed
 	head.clear_input_queue()
 	head.move_timer.wait_time = exit_select_tick_speed
 	room_phase = RoomPhase.EXIT_SELECT
 	_locked_door_bonked = false
-	head.current_direction = Vector2.DOWN
+	
+	var rand_closed_dir: Array[Vector2] = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
+	var closed_dirs = rand_closed_dir.filter(_is_exit_closed)
+	print(closed_dirs)
+	var rand_closed_pick = closed_dirs.pick_random()
+	head.current_direction = rand_closed_pick
 	head.move_timer.start()
 
+func _is_exit_closed(exit: Vector2):
+	return not GameManager.is_exit_available(exit)
 
 func _sever_tail_to_head() -> void:
 	var total: int = snake_body_segments.size()
@@ -2243,7 +2288,7 @@ func _build_exit_hallway_visuals() -> void:
 		right_root.add_child(booth)
 		_drive_thru_booth = booth
 
-		var coin_pos := booth.position + Vector2(booth.size.x * 0.5, -30.0)
+		var coin_pos := booth.position + Vector2(booth.size.x * 0.5, -64.0)
 		var start_tex := _load_flip_texture(FLIP_COMBO_ICON_PATH, FLIP_COMBO_FALLBACK_PATH)
 
 		_drive_thru_coin = Sprite2D.new()
@@ -2256,11 +2301,11 @@ func _build_exit_hallway_visuals() -> void:
 		_drive_thru_coin_label = Label.new()
 		_drive_thru_coin_label.visible = false
 		_drive_thru_coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_drive_thru_coin_label.size = Vector2(200.0, 28.0)
-		_drive_thru_coin_label.position = coin_pos + Vector2(-100.0, -64.0)
+		_drive_thru_coin_label.size = Vector2(256.0, 28.0)
+		_drive_thru_coin_label.position = coin_pos + Vector2(-128.0, -80.0)
 		_drive_thru_coin_label.z_index = 6
 		_drive_thru_coin_label.add_theme_font_override("font", FEED_FONT)
-		_drive_thru_coin_label.add_theme_font_size_override("font_size", 20)
+		_drive_thru_coin_label.add_theme_font_size_override("font_size", 42)
 		_drive_thru_coin_label.add_theme_color_override("font_outline_color", Color.BLACK)
 		_drive_thru_coin_label.add_theme_constant_override("outline_size", 4)
 		right_root.add_child(_drive_thru_coin_label)
@@ -2428,6 +2473,7 @@ func _create_preview_shell(parent: Node2D, exit_dir: Vector2, gate: ColorRect) -
 		"gate": gate,
 		"origin_grid": origin_grid,
 	}
+	
 
 func _refresh_preview_shell(exit_dir: Vector2) -> void:
 	if not _preview_shells.has(exit_dir):
@@ -2493,9 +2539,10 @@ func step_transition_head(dir: Vector2) -> void:
 				return
 			if next_grid.y == grid_height and in_straw_x and (Vector2.DOWN in _active_exit_dirs):
 				room_phase = RoomPhase.BOSS_DOWN_IN
+				_boss_pan_started = false
 				head.move_timer.wait_time = boss_tick_speed
 				head.position = (Vector2(next_grid) * tile_size) + tile_offset
-				_pan_camera(Vector2((float(mid_x) + 0.5) * tile_size, (float(grid_height) + float(boss_hallway_len) * 0.5) * tile_size), 0.45)
+				_try_start_boss_elevator_pan(0, mid_x) # Only fires here if boss_pan_start_tile == 0
 				return
 
 			if next_grid.x >= 0 and next_grid.x < grid_width and next_grid.y >= 0 and next_grid.y < grid_height:
@@ -2551,6 +2598,7 @@ func step_transition_head(dir: Vector2) -> void:
 		RoomPhase.BOSS_DOWN_IN:
 			if next_grid.y == grid_height - 1 and in_straw_x:
 				room_phase = RoomPhase.EXIT_SELECT
+				_boss_pan_started = false
 				head.move_timer.wait_time = exit_select_tick_speed
 				head.position = (Vector2(next_grid) * tile_size) + tile_offset
 				center_camera_on_arena(false)
@@ -2558,6 +2606,7 @@ func step_transition_head(dir: Vector2) -> void:
 			if not in_straw_x or next_grid.y < grid_height:
 				return
 			head.position = (Vector2(next_grid) * tile_size) + tile_offset
+			_try_start_boss_elevator_pan(next_grid.y - grid_height, mid_x)
 			if next_grid.y >= grid_height + boss_hallway_len:
 				head.move_timer.stop()
 				_handoff_to_next_garden(Vector2.DOWN, 1)
@@ -2585,12 +2634,17 @@ func step_transition_head(dir: Vector2) -> void:
 				_handoff_to_next_garden(Vector2.UP, 1)
 
 
-func _pan_camera(target_world_pos: Vector2, duration: float = 0.36) -> void:
+func _pan_camera(
+	target_world_pos: Vector2,
+	duration: float = 0.36,
+	trans: Tween.TransitionType = Tween.TRANS_CUBIC,
+	ease_type: Tween.EaseType = Tween.EASE_OUT
+) -> void:
 	if is_instance_valid(_cam_tween):
 		_cam_tween.kill()
 	var adjusted := target_world_pos + Vector2(0.0, _get_hud_vertical_shift(camera.zoom.x))
 	_cam_tween = create_tween()
-	_cam_tween.tween_property(camera, "global_position", adjusted, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_cam_tween.tween_property(camera, "global_position", adjusted, duration).set_trans(trans).set_ease(ease_type)
 
 
 func _configure_camera() -> void:
@@ -2629,14 +2683,35 @@ func center_camera_on_arena(instant: bool = true) -> void:
 		_cam_tween.tween_property(camera, "zoom", frame.zoom, 0.25).set_trans(Tween.TRANS_SINE)
 		_cam_tween.parallel().tween_property(camera, "global_position", frame.pos, 0.25).set_trans(Tween.TRANS_SINE)
 
+func _try_start_boss_elevator_pan(depth: int, mid_x: int) -> void:
+	if not boss_elevator_pan or _boss_pan_started or depth < boss_pan_start_tile:
+		return
+	_boss_pan_started = true
+	var playable_half_h: float = ((get_viewport_rect().size.y - hud_bottom_margin) * 0.5) / maxf(0.1, camera.zoom.y)
+	var arena_center_y: float = float(grid_height) * 0.5 * tile_size
+	var boss_edge_y: float = float(grid_height + boss_hallway_len) * tile_size
+	var target_y: float = maxf(arena_center_y, boss_edge_y - (playable_half_h * 0.65))
+	var rem_tiles: int = maxi(1, boss_hallway_len - depth)
+	var duration: float = maxf(0.35, float(rem_tiles) * boss_tick_speed)
+	_pan_camera(
+		Vector2((float(mid_x) + 0.5) * tile_size, target_y),
+		duration,
+		Tween.TRANS_SINE,
+		Tween.EASE_IN_OUT
+	)
+
+
+
+
+
 func _open_back_counter_stop() -> void:
-	var expanded: bool = GameManager.apply_left_rock_removal(3)
+	var expanded: bool = GameManager.apply_left_rock_removal(GameManager.LEFT_ROCK_AMOUNT)
 	var dims := GameManager.get_standard_grid_dimensions()
 	play_screen_flash(Color("#b86bff"))
 	if expanded:
-		push_scaling_feed("LEFT: -3 ROCKS  |  ROOM %dx%d" % [dims.x, dims.y], Color("#d39cff"))
+		push_scaling_feed("LEFT: -%d ROCKS  |  ROOM %dx%d" % [GameManager.LEFT_ROCK_AMOUNT,dims.x, dims.y], Color("#d39cff"))
 	else:
-		push_scaling_feed("LEFT: -3 ROCKS (MAX ROOM)", Color("#d39cff"))
+		push_scaling_feed("LEFT: -%d ROCKS (MAX ROOM)" % GameManager.LEFT_ROCK_AMOUNT, Color("#d39cff"))
 	update_hud()
 	_on_back_counter_closed()
 
@@ -2646,9 +2721,21 @@ func _on_back_counter_closed() -> void:
 	_open_hallway_gate(Vector2.LEFT)
 	if is_instance_valid(_back_bar_rect):
 		_back_bar_rect.visible = false
+
+	var out_speed: float = left_tick_speed * 0.15
+	var l_stop: int = _get_hallway_stop(left_hallway_len)
+	var rem_tiles: int = maxi(1, (left_hallway_len + 1) - l_stop)
+	var mid_y: int = floori(grid_height / 2.0)
+	_pan_camera(
+		Vector2(float(-left_hallway_len) * tile_size, (float(mid_y) + 0.5) * tile_size),
+		maxf(0.22, float(rem_tiles) * out_speed),
+		Tween.TRANS_SINE,
+		Tween.EASE_IN
+	)
+
 	head.clear_input_queue()
 	head.current_direction = Vector2.LEFT
-	head.move_timer.wait_time = left_tick_speed
+	head.move_timer.wait_time = out_speed
 	room_phase = RoomPhase.BACK_COUNTER_OUT
 	head.move_timer.start()
 
@@ -2691,7 +2778,7 @@ func _open_drive_thru_stop() -> void:
 	if not is_instance_valid(self) or is_game_over:
 		return
 
-	# Clean stillness hold to read the landed coin + label
+
 	await get_tree().create_timer(0.65, false).timeout
 	if not is_instance_valid(self) or is_game_over:
 		return
@@ -2707,9 +2794,21 @@ func _on_drive_thru_closed() -> void:
 		var bt := bar.create_tween()
 		bt.tween_property(bar, "scale:y", 0.0, 0.16).set_trans(Tween.TRANS_SINE)
 		bt.tween_callback(bar.hide)
+
+	var out_speed: float = right_tick_speed * 0.25
+	var r_stop: int = _get_hallway_stop(right_hallway_len)
+	var rem_tiles: int = maxi(1, right_hallway_len - r_stop)
+	var mid_y: int = floori(grid_height / 2.0)
+	_pan_camera(
+		Vector2(float(grid_width + right_hallway_len) * tile_size, (float(mid_y) + 0.5) * tile_size),
+		maxf(0.22, float(rem_tiles) * out_speed),
+		Tween.TRANS_SINE,
+		Tween.EASE_IN
+	)
+
 	head.clear_input_queue()
 	head.current_direction = Vector2.RIGHT
-	head.move_timer.wait_time = right_tick_speed
+	head.move_timer.wait_time = out_speed
 	room_phase = RoomPhase.DRIVE_THRU_OUT
 	head.move_timer.start()
 
@@ -2725,7 +2824,7 @@ func _play_drive_thru_coin_flip(got_fruit: bool, tint: Color) -> void:
 
 	var coin := _drive_thru_coin
 	var base_y: float = coin.position.y
-	var air_time: float = 0.80
+	var air_time: float = 0.69
 
 	# 1. Little anticipation crouch before launch (0.09s)
 	var prep := coin.create_tween()
@@ -2812,12 +2911,19 @@ func _handoff_to_next_garden(entry_dir: Vector2, garden_delta: int) -> void:
 	var frame := _get_arena_camera_frame(next_dims, origin_px)
 
 	# 2. Slide 1 extra tile into the new room while camera smoothly frames it
-	var slide_time: float = 0.16 if entry_dir == Vector2.UP else (0.38 if entry_dir == Vector2.DOWN else 0.26)
+	var down_slide: float = 0.38 if boss_elevator_pan else 0.52
+	var slide_time: float = 0.16 if entry_dir == Vector2.UP else (down_slide if entry_dir == Vector2.DOWN else 0.34)
 	var target_head_world := head.position + (entry_dir * float(tile_size))
 	var t := create_tween()
-	t.tween_property(camera, "global_position", frame.pos, slide_time).set_trans(Tween.TRANS_SINE)
-	t.parallel().tween_property(camera, "zoom", frame.zoom, slide_time).set_trans(Tween.TRANS_SINE)
-	t.parallel().tween_property(head, "position", target_head_world, slide_time).set_trans(Tween.TRANS_SINE)
+	t.tween_property(camera, "global_position", frame.pos, slide_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(camera, "zoom", frame.zoom, slide_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(head, "position", target_head_world, slide_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if entry_dir == Vector2.DOWN and _preview_shells.has(Vector2.DOWN):
+		var shell: Dictionary = _preview_shells[Vector2.DOWN]
+		if is_instance_valid(shell.bg):
+			t.parallel().tween_property(shell.bg, "modulate:a", 1.0, slide_time).set_trans(Tween.TRANS_SINE)
+		if is_instance_valid(shell.border):
+			t.parallel().tween_property(shell.border, "modulate:a", 1.0, slide_time).set_trans(Tween.TRANS_SINE)
 	await t.finished
 
 	# 3. INVISIBLE 1-FRAME ORIGIN REBASE BACK TO (0, 0)
@@ -3002,8 +3108,8 @@ func _open_boss_spoil_pick() -> void:
 		card.add_child(cv)
 
 		var ic := TextureRect.new()
-		ic.custom_minimum_size = Vector2(80, 80)
-		ic.pivot_offset = Vector2(40, 40)
+		ic.custom_minimum_size = Vector2(160, 160)
+		ic.pivot_offset = Vector2(80, 80)
 		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -3454,4 +3560,4 @@ func clear_rock_at_pos(world_pos: Vector2) -> void:
 
 
 func _get_hallway_stop(hall_len: int) -> int:
-	return maxi(2, floori(float(hall_len) / 4))
+	return maxi(2, floori(float(hall_len) / hallway_stop_divisor))
