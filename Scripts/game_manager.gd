@@ -8,11 +8,11 @@ signal go_back_garden_requested
 const BASE_COMBO_WINDOW: float = 4.0
 const GRID_SIZE := Vector2i(20, 15)
 const MAX_GRID_EXPANSIONS := 10 # Cap at 32x21 with +1W/+1H (or 6 for 26x21 with +1W/+1H)
-const LEFT_ROCK_AMOUNT := 4
+const LEFT_ROCK_AMOUNT := 5
 const BASE_TICK_SPEED: float = 0.133
 const MAX_TRAY_SLOTS := 4
 const STARTING_ARMOR := 0
-const BASE_GOLD_FRUIT_CHANCE: float = 0.03 ##0.05 felt too generous early
+const BASE_GOLD_FRUIT_CHANCE: float = 0.05 ##0.05 felt too generous early
 const LARRY_BLESSINGS: Array[Dictionary] = [
 	{"id": "max_fruit",  "name": "+1 Max Fruit",    "desc": "+1 permanent fruit on the board."},
 	{"id": "combo_time", "name": "+1.0s Combo",     "desc": "+1.0s permanent Cranked Combo window."},
@@ -55,9 +55,9 @@ const BOSS_DEFS: Dictionary = {
 	"pressure":  {"name": "THE PRESSURE",  "desc": "Half Combo Timer (min 2.5s)"},
 	"no_armor":  {"name": "THE BREAKER",   "desc": "Armor Disabled This Room"},
 }
-const BOSS_POOL_EARLY: Array[String]   = ["molasses","rush", "vice", "wall"]               
-const BOSS_POOL_MID: Array[String]     = ["glutton", "pressure", "no_armor", "desert"]       
-const BOSS_POOL_ENDLESS: Array[String] = ["rush", "pressure", "no_armor", "wall"]    
+const BOSS_POOL_EARLY: Array[String]   = ["rush", "vice", "glutton"]               
+const BOSS_POOL_MID: Array[String]     = ["pressure", "no_armor", "desert", "molasses"]       
+const BOSS_POOL_ENDLESS: Array[String] = ["rush", "pressure", "no_armor", "wall", "molasses", "vice"]    
 const BOSS_MACRO_BUFFS: Array[Dictionary] = [
 	{"id": "iron_gut",       "name": "Iron Gut",       "desc": "+1 Max Armor permanently"},
 	{"id": "double_harvest", "name": "Double Harvest", "desc": "+1 Max Fruit on board"},
@@ -79,6 +79,7 @@ var bonus_max_armor: int = 0
 var next_boss_garden: int = 5
 var active_boss_rule: String = ""
 var upcoming_boss_rule: String = ""
+var post_boss_super_doors: bool = false
 
 # --- RUN STATE ---
 var current_garden: int = 1
@@ -164,6 +165,7 @@ func reset_run_state() -> void:
 	boss_time_remaining = 0.0
 	active_boss_rule = ""
 	upcoming_boss_rule = ""
+	post_boss_super_doors = false
 	ensure_upcoming_boss_rolled()
 
 	bonus_max_fruits = 0
@@ -306,6 +308,10 @@ func finalize_boss_victory() -> Dictionary:
 	active_boss_rule = ""
 	boss_time_remaining = 0.0
 	upcoming_boss_rule = ""
+	post_boss_super_doors = true
+	exit_cooldowns[Vector2.UP] = 0
+	exit_cooldowns[Vector2.LEFT] = 0
+	exit_cooldowns[Vector2.RIGHT] = 0
 	ensure_upcoming_boss_rolled()
 	tray_changed.emit()
 	return {"was_boss": true, "boss_id": beaten_id}
@@ -346,16 +352,21 @@ func ensure_upcoming_boss_rolled() -> void:
 
 
 
-func apply_drive_by_flip() -> Dictionary:
+func apply_drive_by_flip(is_super: bool = false) -> Dictionary:
 	upgrades_purchased_this_run += 1
+	if is_super:
+		bonus_combo_timer += 1.0
+		bonus_max_fruits += 1
+		tray_changed.emit()
+		return {"name": "+1.0s & +1 Fruit", "color": Color.GOLD, "both": true}
 	if randf() < 0.5:
 		bonus_combo_timer += 1.0
 		tray_changed.emit()
-		return {"name": "+1.0s Combo Timer", "color": Color.LIME}
+		return {"name": "+1.0s Combo Timer", "color": Color.LIME, "both": false}
 	else:
 		bonus_max_fruits += 1
 		tray_changed.emit()
-		return {"name": "+1 Max Fruit", "color": Color.RED}
+		return {"name": "+1 Max Fruit", "color": Color.RED, "both": false}
 
 
 func roll_larry_trade() -> Dictionary:
@@ -370,6 +381,12 @@ func roll_larry_trade() -> Dictionary:
 		"give_slot": tray[give_idx],
 		"get_toy": candidates[0],
 	}
+
+func upgrade_random_owned_toy() -> Dictionary:
+	var pool: Array[DrinkSlot] = get_upgradable_drinks()
+	if pool.is_empty():
+		return {"ok": false, "msg": "ALL TOYS MAXED", "color": Color.SKY_BLUE}
+	return upgrade_held_toy(pool.pick_random())
 
 
 func get_preview_grid_dimensions(exit_dir: Vector2) -> Vector2i:
@@ -422,14 +439,12 @@ func claim_boss_toy(drink: DrinkData, replace_idx: int = -1) -> Dictionary:
 	slot.badge_progress = 0.0
 
 	var msg: String = "CLAIMED %s!" % drink.display_name.to_upper()
-	if tray.size() < MAX_TRAY_SLOTS:
-		tray.append(slot)
-	elif replace_idx >= 0 and replace_idx < tray.size():
+	if replace_idx >= 0 and replace_idx < tray.size():
 		var old_name: String = tray[replace_idx].data.display_name.to_upper()
 		tray[replace_idx] = slot
 		msg = "SWAPPED %s -> %s!" % [old_name, drink.display_name.to_upper()]
 	else:
-		return {"ok": false, "msg": "TRAY FULL", "color": Color.ORANGE_RED}
+		tray.append(slot)
 
 	upgrades_purchased_this_run += 1
 	_sync_lasso_ability()

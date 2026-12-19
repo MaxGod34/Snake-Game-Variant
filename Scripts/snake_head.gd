@@ -102,7 +102,7 @@ func _unhandled_input(event: InputEvent):
 	if requested_dir == reference_dir:
 		return
 	if not allow_reverse and requested_dir == -reference_dir:
-		if GameManager.get_drink_oc_level(&"tail_feather") >= 1 and turn_lockout_time <= 0.0:
+		if GameManager.get_drink_oc_level(&"hot_dog") >= 1 and turn_lockout_time <= 0.0:
 			if main.try_catdog_flip():
 				turn_lockout_time = 0.18 # Prevents accidental double-flip
 		return

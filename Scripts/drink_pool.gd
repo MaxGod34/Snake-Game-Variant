@@ -70,7 +70,7 @@ func _build_gen1_defaults() -> void:
 		"Full Flick: Full row/col piercing snipe (+0 tail past 4 tiles).",
 		10.0, "Land 10 Tongue Snipes",
 		6.0, "Land 6 Harpoons through rocks",
-		"res://Assets/PNGs/UpgradeIcons/BananaBountyIcon.png")
+		"res://Assets/Icons/fruitpunchiconv1.png")
 
 	_make(&"cherry_pie", "Cherry Pie",
 		"Short Cross: Manual bites fire a 4-tile 4-way pulse (+0 tail).",
@@ -78,7 +78,7 @@ func _build_gen1_defaults() -> void:
 		"Queen Sweep: Full-board 8-way fruit sweep.",
 		6.0, "Catch 6 bonus fruits with Cross",
 		3.0, "Hit 3 multi-fruit Rook Sweeps",
-		"res://Assets/PNGs/UpgradeIcons/DazzlePieIcon.png")
+		"res://Assets/Icons/cherrypieiconv1.png")
 
 	_make(&"broken_bottle", "Broken Bottle",
 		"Tail Sever: Armor self-collision slices off your trailing tail.",
@@ -88,13 +88,13 @@ func _build_gen1_defaults() -> void:
 		5.0, "Sweep 5 fruits with severed tail",
 		"res://Assets/PNGs/UpgradeIcons/FracturedSelfIcon.png")
 
-	_make(&"tail_feather", "Tail Feather",
+	_make(&"hot_dog", "Hot Dog",
 		"CatDog Flip: Opposite tap (1 Armor) flips head-to-tail.",
 		"Snap Flip: Flipping pulls all fruits 2 tiles toward you + 3-step phase.",
 		"Molting Flip: Flipping cuts your physical body length in half.",
 		5.0, "Eat 5 fruits within 1.5s of flipping",
 		3.0, "Flip 3 times in a single garden",
-		"res://Assets/PNGs/UpgradeIcons/PhoenixDawnIcon.png")
+		"res://Assets/hotdogiconv1.png")
 
 	_make(&"waffle", "Waffle",
 		"Free Wrap: 0-Armor wall-wrapping on all 4 edges.",

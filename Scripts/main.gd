@@ -112,6 +112,13 @@ var _boss_pick_overlay: CanvasLayer = null
 var _drive_thru_coin: Sprite2D = null
 var _drive_thru_coin_label: Label = null
 var _drive_thru_booth: ColorRect = null
+# ------------ BACK COUNTER -------------
+var _back_counter_booth: ColorRect = null
+var _back_counter_icon: Sprite2D = null
+var _back_counter_label: Label = null
+const TOY_SLOT_PX: float = 64.0
+const TOY_SLOT_GAP: float = 8.0
+const MYSTERY_BOX_ICON_PATH := "res://Assets/questionicon.png"
 @export_group("Hallway Tuning")
 @export var exit_select_tick_speed: float = 0.11
 @export var right_hallway_len: int = 48
@@ -355,7 +362,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_ability_slot_activated(idx)
 	
 	if event is InputEventKey and event.pressed and event.keycode == KEY_TAB and not is_game_over:
-		$UI/RunInfoOverlay.open_overlay(self)
+		#$UI/RunInfoOverlay.open_overlay(self)
+		pass
 	
 	
 ##Tenderizer, Burrow, Phase Shift Auto-Activate (move down list for active)
@@ -501,23 +509,15 @@ func _build_toy_tray_hotbar() -> void:
 		child.queue_free()
 	_toy_hud_slots.clear()
 
-	# Pin bottom-left directly above BannerHUD's G-# block
-	var slot_px: float = 64.0
-	var gap_px: float = 8.0
-	var bottom_pad: float = hud_bottom_margin + 48.0
-	var total_h: float = (slot_px * GameManager.MAX_TRAY_SLOTS) + (gap_px * (GameManager.MAX_TRAY_SLOTS - 1))
-
 	ability_hotbar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	ability_hotbar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	ability_hotbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ability_hotbar.offset_left = 64.0
-	ability_hotbar.offset_right = 64.0 + slot_px
-	ability_hotbar.offset_bottom = -bottom_pad
-	ability_hotbar.offset_top = -(bottom_pad + total_h)
+	ability_hotbar.offset_right = 64.0 + TOY_SLOT_PX
 
 	if ability_hotbar is BoxContainer:
 		ability_hotbar.alignment = BoxContainer.ALIGNMENT_END
-		ability_hotbar.add_theme_constant_override("separation", int(gap_px))
+		ability_hotbar.add_theme_constant_override("separation", int(TOY_SLOT_GAP))
 
 	_tray_slot_styles = {
 		"empty": _make_spoil_box(Color(0.08, 0.08, 0.12, 0.55), Color(0.28, 0.31, 0.40, 0.55), 2, 4, 4),
@@ -526,12 +526,17 @@ func _build_toy_tray_hotbar() -> void:
 		"oc2":   _make_spoil_box(Color("#2d2415"), Color.GOLD, 2, 4, 4),
 	}
 
-	for i in range(GameManager.MAX_TRAY_SLOTS):
+	_sync_toy_hud_slots(GameManager.tray.size())
+
+func _sync_toy_hud_slots(needed: int) -> void:
+	while _toy_hud_slots.size() < needed:
 		var slot_panel := PanelContainer.new()
-		slot_panel.custom_minimum_size = Vector2(slot_px, slot_px)
+		slot_panel.custom_minimum_size = Vector2(TOY_SLOT_PX, TOY_SLOT_PX)
 		slot_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 		slot_panel.add_theme_stylebox_override("panel", _tray_slot_styles["empty"])
 		ability_hotbar.add_child(slot_panel)
+		# Move to top of VBox so slot 0 stays pinned at the bottom above G-# and new Toys climb upward
+		ability_hotbar.move_child(slot_panel, 0)
 
 		var holder := Control.new()
 		holder.custom_minimum_size = Vector2(46, 46)
@@ -579,11 +584,16 @@ func _build_toy_tray_hotbar() -> void:
 			"last_icon": "",
 		})
 
-	# Slot 0 sits at the bottom right above G-#, climbing upward as you fill slots
-	_toy_hud_slots.reverse()
+	var bottom_pad: float = hud_bottom_margin + 48.0
+	var visible_count: int = maxi(0, needed)
+	var total_h: float = 0.0 if visible_count == 0 else (TOY_SLOT_PX * visible_count) + (TOY_SLOT_GAP * (visible_count - 1))
+	ability_hotbar.offset_bottom = -bottom_pad
+	ability_hotbar.offset_top = -(bottom_pad + total_h)
 
 
 func update_ability_hotbar() -> void:
+	_sync_toy_hud_slots(GameManager.tray.size())
+
 	for i in range(_toy_hud_slots.size()):
 		var ui: Dictionary = _toy_hud_slots[i]
 		var panel: PanelContainer = ui.panel
@@ -592,28 +602,18 @@ func update_ability_hotbar() -> void:
 		var cd_lbl: Label = ui.cd
 
 		if i >= GameManager.tray.size() or GameManager.tray[i] == null or GameManager.tray[i].data == null:
-			if ui.last_style != "empty":
-				panel.add_theme_stylebox_override("panel", _tray_slot_styles["empty"])
-				ui.last_style = "empty"
-			if ui.last_icon != "":
-				icon.texture = null
-				ui.last_icon = ""
-			icon.modulate = Color.WHITE
-			tier_lbl.text = ""
-			cd_lbl.text = ""
-			panel.tooltip_text = "Empty Toy Slot"
+			panel.visible = false
 			continue
 
+		panel.visible = true
 		var slot: DrinkSlot = GameManager.tray[i]
 		var data: DrinkData = slot.data
 
-		# Border & fill color reflect upgrade tier (Base / OC1 / OC2)
 		var style_key: String = "oc%d" % clampi(slot.oc_level, 0, 2)
 		if ui.last_style != style_key:
 			panel.add_theme_stylebox_override("panel", _tray_slot_styles[style_key])
 			ui.last_style = style_key
 
-		# Cached icon texture lookup
 		if ui.last_icon != data.icon_path:
 			ui.last_icon = data.icon_path
 			if data.icon_path != "" and ResourceLoader.exists(data.icon_path):
@@ -632,7 +632,6 @@ func update_ability_hotbar() -> void:
 		else:
 			tier_lbl.text = ""
 
-		# Live opacity fade for cooldown-based Toys
 		var icon_alpha: float = 1.0
 		var cd_text: String = ""
 		if data.id == &"spaghetti_sauce":
@@ -1155,7 +1154,7 @@ func on_snake_ate_food(fruit, is_lasso_grab: bool = false, from_bonus_effect: bo
 	if moves_since_wall_wrap <= 2:
 		GameManager.add_badge_progress(&"waffle", 1.0, 1)
 	if time_since_flip <= 1.5:
-		GameManager.add_badge_progress(&"tail_feather", 1.0, 1)
+		GameManager.add_badge_progress(&"hot_dog", 1.0, 1)
 
 	# Manual / non-bonus bite triggers
 	if not from_bonus_effect:
@@ -1545,12 +1544,15 @@ func start_countdown() -> void:
 	countdown.text = "2"
 	await get_tree().create_timer(0.3).timeout
 	countdown.text = "1"
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.3).timeout
 	# GIVE THE GAME SOME PERSONALITY AND RANDOMNESS
-	var go_messages = ["SNAKE OFF!", "GET GROWING", "FEED THE BEAST!", "MUNCHA MUNCHA", 
-	"FEEL THE BURN", "I CAN'T HEAR YOU", "0, -1, jk", "NO PRESSURE!", "GET A LIFE!", "ROCKS ARE MY MUSE"]
+	var go_messages = ["SNAKE OFF!", "GET GROWIN'", "FEED THE BEAST!", 
+	"FEEL THE BURN", "I CAN'T HEAR YOU", "NO PRESSURE!", "GET A LIFE!", 
+	"ROCKS ARE MY MUSE", "GET THE LEAD OUT!", "CAN I ASK YOU A QUESTION?", "I'M SEEING RED, DOC!",
+	"NOW IN COLOR!", "OUTTA MILK, BRB", "DLC COMING...NEVER!", "YOU AGAIN?!", "WHO LET YOU BACK HERE?!",
+	"DON'T LET THEM ESCAPE!", "LOOK! A SKILLED PLAYER!\njk imagine"]
 	countdown.text = go_messages.pick_random()
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.75).timeout
 	# HIDE THE LABEL AND START THE GAME!
 	countdown.visible = false
 	if is_instance_valid(head) and head.move_timer:
@@ -1744,7 +1746,7 @@ func sever_tail_at_position(hit_pos: Vector2) -> void:
 
 
 func try_catdog_flip() -> bool:
-	var tf_oc: int = GameManager.get_drink_oc_level(&"tail_feather")
+	var tf_oc: int = GameManager.get_drink_oc_level(&"hot_dog")
 	if room_phase != RoomPhase.PLAYING or tf_oc < 1 or snake_body_segments.is_empty():
 		return false
 	if not GameManager.consume_armor():
@@ -1949,7 +1951,7 @@ func push_scaling_feed(text: String, tint: Color = Color.GOLD) -> void:
 	lbl.position.y = 0.0
 	lbl.modulate.a = 0.0
 	var tween := holder.create_tween()
-	const WAIT_TIME: float = 2.5	## Adjust or consider adding more lines
+	const WAIT_TIME: float = 3.5	## Adjust or consider adding more lines
 	
 	tween.tween_property(lbl, "position:y", 0.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(lbl, "modulate:a", 1.0, 0.12)
@@ -2208,19 +2210,26 @@ func _start_end_of_garden_sequence() -> void:
 			_active_exit_dirs.append(d)
 
 	_build_exit_hallway_visuals()
-	var hints: Array[String] = []
 	
+	var is_super: bool = GameManager.post_boss_super_doors
+	var hints: Array[String] = []
 	if Vector2.LEFT in _active_exit_dirs:
 		var can_expand: bool = GameManager.bonus_grid_expansions < GameManager.MAX_GRID_EXPANSIONS
-		var removal_count := GameManager.LEFT_ROCK_AMOUNT
-		hints.append("LEFT: -%d ROCKS (+ROOM)" % removal_count if can_expand else "LEFT: -%d ROCKS" % removal_count)
+		var rc := GameManager.LEFT_ROCK_AMOUNT
+		if is_super:
+			hints.append("★ LEFT: -%d ROCKS%s + MYSTERY TOY" % [rc, " (+ROOM)" if can_expand else ""])
+		else:
+			hints.append("LEFT: -%d ROCKS (+ROOM)" % rc if can_expand else "LEFT: -%d ROCKS" % rc)
+	
+	if Vector2.UP in _active_exit_dirs:
+		hints.append("★ UP: +%d ARMOR + RANDOM OC" % straw_gold_count if is_super else "UP: +%d ARMOR" % straw_gold_count)
+	if Vector2.RIGHT in _active_exit_dirs:
+		hints.append("★ RIGHT: +1s & +1 FRUIT" if is_super else "RIGHT: +1s OR +1 FRUIT")
 	if Vector2.DOWN in _active_exit_dirs:
 		var b_info: Dictionary = GameManager.get_boss_info(GameManager.upcoming_boss_rule)
-		hints.append("DOWN: ☠ %s" % b_info.name)
-	if Vector2.UP in _active_exit_dirs: hints.append("UP: +%d ARMOR" % straw_gold_count)
-	if Vector2.RIGHT in _active_exit_dirs: hints.append("RIGHT: +1s OR +1 FRUIT")
-	
-	push_scaling_feed("  |  ".join(hints), Color.GOLD if Vector2.DOWN in _active_exit_dirs else Color.LIME)
+		hints.append("\nDOWN: ☠ %s" % b_info.name)
+
+	push_scaling_feed("  |  ".join(hints), Color.GOLD if (is_super or Vector2.DOWN in _active_exit_dirs) else Color.LIME)
 
 	# 4. Hand control back to player as a 1-block head at chill speed
 	head.clear_input_queue()
@@ -2258,6 +2267,10 @@ func _build_exit_hallway_visuals() -> void:
 		_transition_visuals.queue_free()
 	_drive_thru_coin = null
 	_drive_thru_coin_label = null
+	_back_counter_booth = null
+	_back_counter_icon = null
+	_back_counter_label = null
+	var is_super: bool = GameManager.post_boss_super_doors
 	_straw_fruits.clear()
 	_victory_apples.clear()
 	_preview_shells.clear()
@@ -2284,7 +2297,7 @@ func _build_exit_hallway_visuals() -> void:
 		right_root.add_child(right_lane)
 
 		var right_door := ColorRect.new()
-		right_door.color = Color(0.2, 1.0, 0.6, 0.45)
+		right_door.color = Color(1.0, 0.85, 0.2, 0.65) if is_super else Color(0.2, 1.0, 0.6, 0.45)
 		right_door.position = Vector2((grid_width - 1) * tile_size, lane_top_px)
 		right_door.size = Vector2(tile_size, lane_h_px)
 		right_root.add_child(right_door)
@@ -2309,8 +2322,8 @@ func _build_exit_hallway_visuals() -> void:
 		_drive_thru_coin_label = Label.new()
 		_drive_thru_coin_label.visible = false
 		_drive_thru_coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_drive_thru_coin_label.size = Vector2(256.0, 28.0)
-		_drive_thru_coin_label.position = coin_pos + Vector2(-128.0, -80.0)
+		_drive_thru_coin_label.size = Vector2(360.0, 36.0)
+		_drive_thru_coin_label.position = coin_pos + Vector2(-180.0, -80.0)
 		_drive_thru_coin_label.z_index = 6
 		_drive_thru_coin_label.add_theme_font_override("font", FEED_FONT)
 		_drive_thru_coin_label.add_theme_font_size_override("font_size", 42)
@@ -2403,6 +2416,33 @@ func _build_exit_hallway_visuals() -> void:
 		left_gate.position = Vector2(-left_hallway_len * tile_size - 4, lane_top_px)
 		left_gate.size = Vector2(10, lane_h_px)
 		left_root.add_child(left_gate)
+		
+		_back_counter_booth = counter
+		_back_bar_rect.color = Color.GOLD if is_super else Color("#ff5ca3")
+
+		if is_super:
+			left_door.color = Color(1.0, 0.85, 0.2, 0.65)
+			var icon_pos := counter.position + Vector2(counter.size.x * 0.5, -64.0)
+			var m_tex := _load_flip_texture(MYSTERY_BOX_ICON_PATH, FLIP_COMBO_FALLBACK_PATH)
+
+			_back_counter_icon = Sprite2D.new()
+			_back_counter_icon.texture = m_tex
+			_back_counter_icon.scale = _fit_sprite_scale(m_tex, 64.0)
+			_back_counter_icon.position = icon_pos
+			_back_counter_icon.z_index = 5
+			left_root.add_child(_back_counter_icon)
+
+			_back_counter_label = Label.new()
+			_back_counter_label.visible = false
+			_back_counter_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_back_counter_label.size = Vector2(360.0, 36.0)
+			_back_counter_label.position = icon_pos + Vector2(-180.0, -80.0)
+			_back_counter_label.z_index = 6
+			_back_counter_label.add_theme_font_override("font", FEED_FONT)
+			_back_counter_label.add_theme_font_size_override("font_size", 36)
+			_back_counter_label.add_theme_color_override("font_outline_color", Color.BLACK)
+			_back_counter_label.add_theme_constant_override("outline_size", 4)
+			left_root.add_child(_back_counter_label)
 
 		_create_preview_shell(left_root, Vector2.LEFT, left_gate)
 		_animate_hallway_deploy(left_root, Vector2(28.0, 0.0))
@@ -2535,7 +2575,8 @@ func step_transition_head(dir: Vector2) -> void:
 				room_phase = RoomPhase.BACK_COUNTER_IN
 				head.move_timer.wait_time = left_tick_speed
 				head.position = (Vector2(next_grid) * tile_size) + tile_offset
-				_pan_camera(Vector2((float(-l_stop) - 0.5) * tile_size, (float(mid_y) + 0.5) * tile_size), 0.34)
+				var left_y_off: float = -0.75 if GameManager.post_boss_super_doors else 0.5
+				_pan_camera(Vector2((float(-l_stop) - 0.5) * tile_size, (float(mid_y) + left_y_off) * tile_size), 0.38)
 				return
 			if next_grid.y == -1 and in_straw_x and (Vector2.UP in _active_exit_dirs):
 				room_phase = RoomPhase.STRAW_BLAST
@@ -2636,7 +2677,14 @@ func step_transition_head(dir: Vector2) -> void:
 				information_panel.play_armor_gain_pop(1)
 				if _straw_fruits.is_empty():
 					push_scaling_feed("STRAW GOLD! +%d ARMOR (%d)" % [straw_gold_count, GameManager.current_armor], Color.GOLD)
+					if GameManager.post_boss_super_doors:
+						var oc_res: Dictionary = GameManager.upgrade_random_owned_toy()
+						if not oc_res.ok:
+							GameManager.add_armor(1)
+							information_panel.play_armor_gain_pop(1)
+							push_scaling_feed("SUPER STRAW: ALL MAXED (+1 ARMOR)", Color.GOLD)
 				update_hud()
+
 			if blast_grid.y <= -_straw_len - 1:
 				head.move_timer.stop()
 				_handoff_to_next_garden(Vector2.UP, 1)
@@ -2713,22 +2761,128 @@ func _try_start_boss_elevator_pan(depth: int, mid_x: int) -> void:
 
 
 func _open_back_counter_stop() -> void:
+	var is_super: bool = GameManager.post_boss_super_doors
 	var expanded: bool = GameManager.apply_left_rock_removal(GameManager.LEFT_ROCK_AMOUNT)
 	var dims := GameManager.get_standard_grid_dimensions()
-	play_screen_flash(Color("#b86bff"))
 	if expanded:
-		push_scaling_feed("LEFT: -%d ROCKS  |  ROOM %dx%d" % [GameManager.LEFT_ROCK_AMOUNT,dims.x, dims.y], Color("#d39cff"))
+		push_scaling_feed("LEFT: -%d ROCKS  |  ROOM %dx%d" % [GameManager.LEFT_ROCK_AMOUNT, dims.x, dims.y], Color("#d39cff"))
 	else:
 		push_scaling_feed("LEFT: -%d ROCKS (MAX ROOM)" % GameManager.LEFT_ROCK_AMOUNT, Color("#d39cff"))
 	update_hud()
+
+	if not is_super:
+		play_screen_flash(Color("#b86bff"))
+		_on_back_counter_closed()
+		return
+
+	# Super Left: hands-off Mystery-Box roll for 1 bonus Toy (zero button presses)
+	room_phase = RoomPhase.BACK_COUNTER_SHOP
+	head.move_timer.stop()
+	head.clear_input_queue()
+
+	if is_instance_valid(_cam_tween) and _cam_tween.is_running():
+		await _cam_tween.finished
+	else:
+		await get_tree().create_timer(0.10, false).timeout
+	if not is_instance_valid(self) or is_game_over:
+		return
+
+	var offers: Array[DrinkData] = GameManager.drink_pool.roll_boss_toy_pair(GameManager, 1)
+	if not offers.is_empty():
+		var won_toy: DrinkData = offers[0]
+		await _play_back_counter_toy_roll(won_toy)
+		if not is_instance_valid(self) or is_game_over:
+			return
+		await get_tree().create_timer(0.70, false).timeout
+	else:
+		# Fallback if every Toy is already owned: random OC or +2 Armor
+		var oc_res: Dictionary = GameManager.upgrade_random_owned_toy()
+		if not oc_res.ok:
+			GameManager.add_armor(2)
+			information_panel.play_armor_gain_pop(2)
+			push_scaling_feed("ALL TOYS MAXED! +2 ARMOR", Color.GOLD)
+		await get_tree().create_timer(0.45, false).timeout
+
+	if not is_instance_valid(self) or is_game_over:
+		return
 	_on_back_counter_closed()
+
+
+func _play_back_counter_toy_roll(won_toy: DrinkData) -> void:
+	var result: Dictionary = {}
+	if not is_instance_valid(_back_counter_icon):
+		result = GameManager.claim_boss_toy(won_toy)
+		push_scaling_feed(result.msg, result.color)
+		return
+
+	var icon := _back_counter_icon
+	var reel_pool: Array[DrinkData] = []
+	var tex_cache: Dictionary = {}
+	for d: DrinkData in GameManager.drink_pool.all_drinks.values():
+		if d.enabled and d.rarity == DrinkData.Rarity.COMMON:
+			reel_pool.append(d)
+			if d.icon_path != "" and ResourceLoader.exists(d.icon_path):
+				tex_cache[d.id] = load(d.icon_path)
+
+	var delays: Array[float] = [0.055, 0.06, 0.07, 0.08, 0.095, 0.11, 0.135, 0.165, 0.20]
+	var last_id: StringName = &""
+	for tick in range(delays.size()):
+		if not is_instance_valid(icon) or is_game_over:
+			return
+		var candidates := reel_pool.filter(func(d: DrinkData):
+			if d.id == last_id: return false
+			if tick == delays.size() - 1 and d.id == won_toy.id: return false
+			return true
+		)
+		var fake: DrinkData = candidates.pick_random() if not candidates.is_empty() else won_toy
+		last_id = fake.id
+		var tex: Texture2D = tex_cache.get(fake.id, null)
+		icon.texture = tex
+		icon.scale = _fit_sprite_scale(tex, 60.0)
+		await get_tree().create_timer(delays[tick], false).timeout
+
+	if not is_instance_valid(icon) or is_game_over:
+		return
+
+	# Touchdown reveal + claim
+	var win_tex: Texture2D = tex_cache.get(won_toy.id, null)
+	var win_scale := _fit_sprite_scale(win_tex, 72.0)
+	icon.texture = win_tex
+
+	result = GameManager.claim_boss_toy(won_toy)
+	play_screen_flash(Color.GOLD)
+	push_scaling_feed("★ MYSTERY TOY: %s! ★" % won_toy.display_name.to_upper(), Color.GOLD)
+	update_hud()
+
+	if is_instance_valid(_back_counter_booth):
+		var booth := _back_counter_booth
+		var orig_col := booth.color
+		var bt := booth.create_tween()
+		bt.tween_property(booth, "color", Color.GOLD, 0.08)
+		bt.tween_property(booth, "color", orig_col, 0.35).set_delay(0.15)
+
+	if is_instance_valid(_back_counter_label):
+		_back_counter_label.text = won_toy.display_name.to_upper() + "!"
+		_back_counter_label.add_theme_color_override("font_color", Color.GOLD)
+		_back_counter_label.visible = true
+		var lt := _back_counter_label.create_tween()
+		lt.tween_property(_back_counter_label, "position:y", _back_counter_label.position.y - 12.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	var pop := icon.create_tween()
+	pop.tween_property(icon, "scale", win_scale * 1.38, 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	pop.tween_property(icon, "scale", win_scale, 0.15).set_trans(Tween.TRANS_SINE)
+	await pop.finished
+
 
 
 func _on_back_counter_closed() -> void:
 	_refresh_preview_shell(Vector2.LEFT)
 	_open_hallway_gate(Vector2.LEFT)
 	if is_instance_valid(_back_bar_rect):
-		_back_bar_rect.visible = false
+		var bar := _back_bar_rect
+		var bt := bar.create_tween()
+		bt.tween_property(bar, "scale:y", 0.0, 0.16).set_trans(Tween.TRANS_SINE)
+		bt.tween_callback(bar.hide)
 
 	var out_speed: float = left_tick_speed * 0.15
 	var l_stop: int = _get_hallway_stop(left_hallway_len)
@@ -2771,10 +2925,11 @@ func _open_drive_thru_stop() -> void:
 	head.move_timer.stop()
 	head.clear_input_queue()
 
-	var res: Dictionary = GameManager.apply_drive_by_flip()
+	var is_super: bool = GameManager.post_boss_super_doors
+	var res: Dictionary = GameManager.apply_drive_by_flip(is_super)
+	var got_both: bool = bool(res.get("both", false))
 	var got_fruit: bool = "Fruit" in str(res.name)
 
-	# Brief pull-up settle so the camera is rock-still before the toss
 	if is_instance_valid(_cam_tween) and _cam_tween.is_running():
 		await _cam_tween.finished
 	else:
@@ -2782,10 +2937,9 @@ func _open_drive_thru_stop() -> void:
 	if not is_instance_valid(self) or is_game_over:
 		return
 
-	await _play_drive_thru_coin_flip(got_fruit, res.color)
+	await _play_drive_thru_coin_flip(got_fruit, res.color, got_both)
 	if not is_instance_valid(self) or is_game_over:
 		return
-
 
 	await get_tree().create_timer(0.65, false).timeout
 	if not is_instance_valid(self) or is_game_over:
@@ -2821,7 +2975,7 @@ func _on_drive_thru_closed() -> void:
 	head.move_timer.start()
 
 
-func _play_drive_thru_coin_flip(got_fruit: bool, tint: Color) -> void:
+func _play_drive_thru_coin_flip(got_fruit: bool, tint: Color, got_both: bool = false) -> void:
 	if not is_instance_valid(_drive_thru_coin):
 		return
 
@@ -2883,7 +3037,7 @@ func _play_drive_thru_coin_flip(got_fruit: bool, tint: Color) -> void:
 			b_tween.tween_property(booth, "color", tint, 0.08)
 			b_tween.tween_property(booth, "color", orig_col, 0.35).set_delay(0.15)
 		if is_instance_valid(_drive_thru_coin_label):
-			_drive_thru_coin_label.text = "+1 FRUIT!" if got_fruit else "+1.0s COMBO!"
+			_drive_thru_coin_label.text = "+1s & +1 FRUIT!" if got_both else ("+1 FRUIT!" if got_fruit else "+1.0s COMBO!")
 			_drive_thru_coin_label.add_theme_color_override("font_color", tint)
 			_drive_thru_coin_label.visible = true
 			var lt := _drive_thru_coin_label.create_tween()
@@ -2943,6 +3097,7 @@ func _handoff_to_next_garden(entry_dir: Vector2, garden_delta: int) -> void:
 	GameManager.current_garden = maxi(1, GameManager.current_garden + garden_delta)
 	var entered_boss: bool = (entry_dir == Vector2.DOWN)
 	GameManager.record_exit_taken(entry_dir)
+	GameManager.post_boss_super_doors = false
 	if entered_boss:
 		GameManager.enter_boss_room()
 	else:
@@ -3086,9 +3241,9 @@ func _open_boss_spoil_pick() -> void:
 	vb.add_theme_constant_override("separation", 16)
 	panel.add_child(vb)
 
-	var tray_full: bool = GameManager.tray.size() >= GameManager.MAX_TRAY_SLOTS
+	var tray_full: bool = false
 	var title := Label.new()
-	title.text = "☠ ELITE SLAIN — PICK A NEW TOY (%d / %d SLOTS)" % [GameManager.tray.size(), GameManager.MAX_TRAY_SLOTS]
+	title.text = "☠ ELITE SLAIN — PICK A NEW TOY (%d OWNED)" % GameManager.tray.size()
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 22)
 	title.add_theme_color_override("font_color", Color.GOLD)
@@ -3259,7 +3414,7 @@ func _open_boss_spoil_pick() -> void:
 			uv.add_child(ub)
 			lock_buttons.append(ub)
 
-	if upgradable.is_empty() and (tray_full or _boss_toy_offers.is_empty()):
+	if upgradable.is_empty() and _boss_toy_offers.is_empty():
 		var pass_b := Button.new()
 		pass_b.text = "ALL MAXED — TAKE +2 PERSISTENT ARMOR"
 		pass_b.custom_minimum_size = Vector2(0, 42)
@@ -3544,7 +3699,6 @@ func check_forked_tongue() -> void:
 				GameManager.add_badge_progress(&"fruit_punch", 1.0, 1)
 				if passed_rock:
 					GameManager.add_badge_progress(&"fruit_punch", 1.0, 2)
-				push_scaling_feed("FULL FLICK (+0 TAIL)!" if free_tail else ("HARPOON!" if pierce else "TONGUE SNIPE!"), Color.LIME_GREEN)
 				on_snake_ate_food(f, true, false, free_tail)
 				return
 
