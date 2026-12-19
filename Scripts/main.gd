@@ -1909,7 +1909,7 @@ func perform_lasso_larry(is_free_pulse: bool = false):
 
 
 # 2. Dedicated side-rail scaling feed (zero clutter over the snake)
-func push_scaling_feed(text: String, tint: Color = Color.GOLD) -> void:
+func push_scaling_feed(text: String, tint: Color = Color.GOLD, letter_size: int = 24) -> void:
 	if not is_instance_valid(scaling_feed):
 		return
 	while scaling_feed.get_child_count() >= MAX_FEED_LINES:
@@ -1930,13 +1930,14 @@ func push_scaling_feed(text: String, tint: Color = Color.GOLD) -> void:
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.add_theme_font_override("font", FEED_FONT)
-	lbl.add_theme_font_size_override("font_size", 24)
+	lbl.add_theme_font_size_override("font_size", letter_size)
 	lbl.add_theme_color_override("font_color", tint)
 	lbl.add_theme_color_override("font_outline_color", Color.BLACK)
 	lbl.add_theme_constant_override("outline_size", 2)
+	lbl.add_theme_constant_override("line_separation", 8)
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	var line_h: float = maxf(36.0, ceili(lbl.get_minimum_size().y) + 4.0)
+	var line_h: float = maxf(36.0, ceili(lbl.get_minimum_size().y) + 8.0)
 
 	var holder := Control.new()
 	holder.custom_minimum_size = Vector2(880.0, line_h)
@@ -1948,7 +1949,7 @@ func push_scaling_feed(text: String, tint: Color = Color.GOLD) -> void:
 	holder.add_child(lbl)
 	scaling_feed.add_child(holder)
 
-	lbl.position.y = 0.0
+	lbl.position.y = -2.0
 	lbl.modulate.a = 0.0
 	var tween := holder.create_tween()
 	const WAIT_TIME: float = 3.5	## Adjust or consider adding more lines
@@ -2183,7 +2184,7 @@ func _start_end_of_garden_sequence() -> void:
 	
 	var boss_res: Dictionary = GameManager.finalize_boss_victory()
 	if boss_res.get("was_boss", false):
-		play_screen_flash(Color.GOLD)
+		play_screen_flash(Color.DARK_CYAN)
 		push_scaling_feed("☠ ELITE SLAIN!\nPICK 1 OF 2 TOYS", Color.GOLD)
 		_open_boss_spoil_pick()
 		await _boss_spoil_picked
@@ -2212,25 +2213,40 @@ func _start_end_of_garden_sequence() -> void:
 	_build_exit_hallway_visuals()
 	
 	var is_super: bool = GameManager.post_boss_super_doors
-	var hints: Array[String] = []
+	var finish_color: Color = Color.GOLD if (is_super or Vector2.DOWN in _active_exit_dirs) else Color.LIME
+	var lr_str: String = ""
+	
+	if Vector2.UP in _active_exit_dirs:
+		var up_str: String = "★ UP: +%d ARMOR + RANDOM OC" % straw_gold_count if is_super else "UP: +%d ARMOR" % straw_gold_count
+		push_scaling_feed(up_str, finish_color)
+		
 	if Vector2.LEFT in _active_exit_dirs:
 		var can_expand: bool = GameManager.bonus_grid_expansions < GameManager.MAX_GRID_EXPANSIONS
 		var rc := GameManager.LEFT_ROCK_AMOUNT
 		if is_super:
-			hints.append("★ LEFT: -%d ROCKS%s + MYSTERY TOY" % [rc, " (+ROOM)" if can_expand else ""])
+			lr_str += "★ LEFT: -%d ROCKS%s + MYSTERY TOY" % [rc, " (+ROOM)" if can_expand else ""]
 		else:
-			hints.append("LEFT: -%d ROCKS (+ROOM)" % rc if can_expand else "LEFT: -%d ROCKS" % rc)
-	
-	if Vector2.UP in _active_exit_dirs:
-		hints.append("★ UP: +%d ARMOR + RANDOM OC" % straw_gold_count if is_super else "UP: +%d ARMOR" % straw_gold_count)
+			lr_str += "LEFT: -%d ROCKS (+ROOM)" % rc if can_expand else "LEFT: -%d ROCKS" % rc
+		if Vector2.RIGHT not in _active_exit_dirs:
+			push_scaling_feed(lr_str, finish_color)
+			
+	if Vector2.LEFT in _active_exit_dirs and Vector2.RIGHT in _active_exit_dirs:
+		lr_str += "  |  "
+		
 	if Vector2.RIGHT in _active_exit_dirs:
-		hints.append("★ RIGHT: +1s & +1 FRUIT" if is_super else "RIGHT: +1s OR +1 FRUIT")
+		lr_str += "★ RIGHT: +1s & +1 FRUIT" if is_super else "RIGHT: +1s OR +1 FRUIT"
+		if Vector2.LEFT not in _active_exit_dirs:
+			push_scaling_feed(lr_str, finish_color)
+	
+	if Vector2.LEFT in _active_exit_dirs and Vector2.RIGHT in _active_exit_dirs:
+		push_scaling_feed(lr_str, finish_color)
+	
 	if Vector2.DOWN in _active_exit_dirs:
 		var b_info: Dictionary = GameManager.get_boss_info(GameManager.upcoming_boss_rule)
-		hints.append("\nDOWN: ☠ %s" % b_info.name)
-
-	push_scaling_feed("  |  ".join(hints), Color.GOLD if (is_super or Vector2.DOWN in _active_exit_dirs) else Color.LIME)
-
+		push_scaling_feed("DOWN: ☠ %s" % b_info.name, finish_color)
+	
+	push_random_funny()
+	
 	# 4. Hand control back to player as a 1-block head at chill speed
 	head.clear_input_queue()
 	head.move_timer.wait_time = exit_select_tick_speed
@@ -3723,3 +3739,25 @@ func clear_rock_at_pos(world_pos: Vector2) -> void:
 
 func _get_hallway_stop(hall_len: int) -> int:
 	return maxi(2, floori(float(hall_len) / hallway_stop_divisor))
+
+
+## 25% chance of a funny quote pushed after garden
+func push_random_funny():
+	var _is_time_for_funny: bool = true if randf() < 0.25 else false
+	var rand_quips: Array[String] = [
+		"Don't sleep on the straw!", "Hi Mom!", "How did you do that?", "What a SNOOZE-fest!", "What could go wrong?",
+		"I'm freakin' out man! We're doomed onc-", "Ignore the dev standing over your shoulder",
+		"Woah, not fair!", "You're not ready for boss lmao",
+		"Are you still here? MORE ROCKS!", "Back that way, SCALE HEAD!",
+		"For Heaven's Snake, just quit already!", "Ordering more rocks for ya, Twinkle Taps.",
+		"Surprise, Surprise", "Take your free shit. Harumph!", 
+		"Merry Christmas!", "You totally almost got this!",
+		"One day you'll thank me for this!", "I scream, you scream,\nWE ALL SCREAM...",
+		"Oh I've got just the boss for you...", "One day you'll actually win AND UNINSTALL!",
+		"Was that you?"
+	]
+	var rand_pick: String = rand_quips.pick_random()
+	if _is_time_for_funny:	
+		push_scaling_feed(rand_pick, Color.LIGHT_SKY_BLUE, 28)
+	else:
+		pass

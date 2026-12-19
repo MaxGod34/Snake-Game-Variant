@@ -44,6 +44,7 @@ bg_color = Color(0, 0, 0, 0.39215687)
 expand_margin_left = 8.0
 expand_margin_top = 8.0
 expand_margin_right = 8.0
+expand_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b3802"]
 content_margin_left = 32.0
@@ -578,6 +579,7 @@ theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("6_ynf5e")
 theme_override_font_sizes/font_size = 64
 text = "GO!"
+horizontal_alignment = 1
 
 [node name="RunInfoOverlay" type="CanvasLayer" parent="UI" unique_id=1428544514]
 layer = 50
