@@ -10,10 +10,6 @@ extends Control
 @onready var description_label = $MarginC/PanelContainer/VboxMain/BottomRow/DescriptionLabel
 @onready var prereq_section = $MarginC/PanelContainer/VboxMain/PrereqSection
 @onready var prereq_label = $MarginC/PanelContainer/VboxMain/PrereqSection/PrereqLabel
-const PULP_TIER_META: Dictionary = {
-	PulpBundleData.Tier.COMMON: {"name": "Common", "hex": "#d9d9d9"},
-	PulpBundleData.Tier.RARE: {"name": "Rare", "hex": "#4da6ff"},
-}
 ##==================================================================================================
 func _ready():
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -152,34 +148,7 @@ func show_simple_info(title: String, description: String, footer: String = "", i
 	reset_size()
 	size = Vector2(max(size.x, 448.0), max(size.y, 260.0))
 
-func show_pulp_bundle(bundle: PulpBundleData, status_text: String = "") -> void:
-	if bundle == null:
-		return
 
-	var meta: Dictionary = PULP_TIER_META.get(bundle.tier, {"name": "Pulp Item", "hex": "#ffffff"})
-	var hex: String = meta["hex"]
-
-	name_label.text = "[center][color=%s]%s[/color][/center]" % [hex, bundle.display_name]
-	description_label.text = bundle.description
-
-	tree_label.visible = true
-	tree_label.text = "[color=%s]%s[/color]" % [hex, meta["name"]]
-
-	level_label.visible = false
-
-	cost_label.visible = true
-	cost_label.text = status_text if status_text != "" else "FREE.99!"
-
-	if is_instance_valid(prereq_section):
-		prereq_section.visible = false
-
-	icon_display.texture = bundle.icon
-	icon_display.modulate = Color.WHITE
-	
-
-	set_anchors_preset(Control.PRESET_TOP_LEFT)
-	reset_size()
-	size = Vector2(max(size.x, 448.0), max(size.y, 260.0))
 
 func show_custom_info(title: String, desc: String, footer_text: String, accent_color: Color, icon_tex: Texture2D = null) -> void:
 	var hex: String = "#" + accent_color.to_html(false)

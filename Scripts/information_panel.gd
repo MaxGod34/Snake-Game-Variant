@@ -141,7 +141,7 @@ func play_armor_gain_pop(amount: int = 1) -> void:
 	if is_instance_valid(armor_icon):
 		_armor_pop_tween.parallel().tween_property(armor_icon, "modulate", Color.WHITE, 0.32).set_delay(0.08)
 
-	# 2. Independent floating "+1" gold tick (stacks cleanly on the 3-gold Straw)
+	# 2. Independent floating "+1" gold tick
 	var tick := Label.new()
 	tick.text = "+%d" % amount
 	tick.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

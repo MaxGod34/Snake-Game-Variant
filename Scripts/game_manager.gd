@@ -8,11 +8,72 @@ signal go_back_garden_requested
 const BASE_COMBO_WINDOW: float = 4.0
 const GRID_SIZE := Vector2i(20, 15)
 const MAX_GRID_EXPANSIONS := 10 # Cap at 32x21 with +1W/+1H (or 6 for 26x21 with +1W/+1H)
-const LEFT_ROCK_AMOUNT := 5
+const LEFT_ROCK_AMOUNT := 4
+const DOOR_COOLDOWN_ROOMS := 1
 const BASE_TICK_SPEED: float = 0.133
 const MAX_TRAY_SLOTS := 4
+const MAX_TOY_OC_LEVEL := 1
 const STARTING_ARMOR := 0
+const OJ_SEGMENT_CAP := 60
 const BASE_GOLD_FRUIT_CHANCE: float = 0.05 ##0.05 felt too generous early
+const TRIANGULAR_CAP_GARDEN := 24 # Swap to 30 anytime for a longer runway before x2
+const BARRY_KEY_ROCKS := 6
+const STRAW_FAIRY_KEY_GOLDS := 10
+const TERRY_HARRY_KEY_WRAPS := 4
+
+const MANAGER_DEFS: Dictionary = {
+	&"barry": {
+		"name": "BARRY",
+		"hallway_dir": Vector2.LEFT,
+		"branch_dir": Vector2.UP,
+		"fav_toy": &"frozen_oj",
+		"color": Color("#d39cff"),
+		"key_name": "BARRY'S KEY",
+		"scale_name": "BARRY'S SCALE",
+		"key_tag": "B-KEY",
+		"scale_tag": "B-SCL",
+		"locked_whisper": "BEHIND THE WALL: ...locked. Smash enough rocks and something's bound to shake loose.",
+		"intro_line": "Finally, a snake with teeth! Larry's had me grinding gravel back here for months.\nTake a perk, beat a Boss, and bring me my Scale to blow this hallway wide open.",
+		"waiting_line": "BARRY: Still need my Scale from one of Larry's bosses!",
+		"free_line": "I'M OUT! Left now clears -6 rocks AND expands every room. Go wreck Larry!",
+		"freed_line": "BARRY: Enjoy the extra elbow room, kid!",
+	},
+	&"straw_fairy": {
+		"name": "STRAW FAIRY",
+		"hallway_dir": Vector2.UP,
+		"branch_dir": Vector2.RIGHT,
+		"fav_toy": &"fruit_punch",
+		"color": Color("#ffd166"),
+		"key_name": "FAIRY KEY",
+		"scale_name": "FAIRY SCALE",
+		"key_tag": "F-KEY",
+		"scale_tag": "F-SCL",
+		"locked_whisper": "UPPER VENT: ...psst! Grab 10 golden fruits and I'll drop the key.",
+		"intro_line": "You actually made the turn! Larry plugged my bendy-straw so nobody could reach me.\nTake a gift, crack a Boss for my Scale, and I'll juice the Straw for good.",
+		"waiting_line": "STRAW FAIRY: Beat a Boss and bring back my Scale!",
+		"free_line": "FREE AT LAST! Straw now pays +5 Armor and +1% Gold Fruit odds every single trip!",
+		"freed_line": "STRAW FAIRY: Keep slurping that gold dust!",
+	},
+	&"terry_harry": {
+		"name": "TERRY & HARRY",
+		"hallway_dir": Vector2.RIGHT,
+		"branch_dir": Vector2.UP,
+		"fav_toy": &"waffle",
+		"color": Color("#6ce5ff"),
+		"key_name": "BOOTH KEY",
+		"scale_name": "BOOTH SCALE",
+		"key_tag": "T-KEY",
+		"scale_tag": "T-SCL",
+		"locked_whisper": "BACK BOOTH: ...hey! Wrap the walls enough times and we'll toss you the key.",
+		"intro_line": "Terry: 'Told you someone would jump the counter!' Harry: 'Shut up, pay the snake!'\nGrab your cut, then bring our Scale from a Boss and we'll rig the coin flip.",
+		"waiting_line": "TERRY & HARRY: Grab our Scale off a Boss and bring it back!",
+		"free_line": "WE'RE FREE! Right coin flip is rigged forever: +2.0s Combo OR an instant OC Toy!",
+		"freed_line": "TERRY & HARRY: House edge is yours now!",
+	},
+}
+
+
+
 const LARRY_BLESSINGS: Array[Dictionary] = [
 	{"id": "max_fruit",  "name": "+1 Max Fruit",    "desc": "+1 permanent fruit on the board."},
 	{"id": "combo_time", "name": "+1.0s Combo",     "desc": "+1.0s permanent Cranked Combo window."},
@@ -21,13 +82,12 @@ const LARRY_BLESSINGS: Array[Dictionary] = [
 
 
 var current_armor: int = STARTING_ARMOR
-const DOOR_COOLDOWN_ROOMS := 2
 var bonus_rock_reduction = 0
 var exit_cooldowns = {
 		Vector2.UP: 0,
 		Vector2.LEFT: 0,
 		Vector2.RIGHT: 0,
-		Vector2.DOWN: 1,
+		Vector2.DOWN: 0,
 	}
 var bonus_grid_expansions: int = 0
 var speed_boost_stacks: int = 0
@@ -55,9 +115,9 @@ const BOSS_DEFS: Dictionary = {
 	"pressure":  {"name": "THE PRESSURE",  "desc": "Half Combo Timer (min 2.5s)"},
 	"no_armor":  {"name": "THE BREAKER",   "desc": "Armor Disabled This Room"},
 }
-const BOSS_POOL_EARLY: Array[String]   = ["rush", "vice", "glutton"]               
-const BOSS_POOL_MID: Array[String]     = ["pressure", "no_armor", "desert", "molasses"]       
-const BOSS_POOL_ENDLESS: Array[String] = ["rush", "pressure", "no_armor", "wall", "molasses", "vice"]    
+const BOSS_POOL_EARLY: Array[String]   = ["rush", "vice", "glutton"]
+const BOSS_POOL_MID: Array[String]     = ["pressure", "no_armor", "desert", "molasses"]
+const BOSS_POOL_ENDLESS: Array[String] = ["vice", "no_armor", "rush", "pressure"]  
 const BOSS_MACRO_BUFFS: Array[Dictionary] = [
 	{"id": "iron_gut",       "name": "Iron Gut",       "desc": "+1 Max Armor permanently"},
 	{"id": "double_harvest", "name": "Double Harvest", "desc": "+1 Max Fruit on board"},
@@ -72,6 +132,13 @@ var drink_pool: DrinkPool = DrinkPool.new()
 var tray: Array[DrinkSlot] = []
 var has_valve: bool = false
 var valve_pity_rolls: int = 0
+var oc_machine_unlocked: bool = false
+var pending_quest_drops: Array[Dictionary] = []
+var valve_earned: bool = false
+var wall_wrap_bites_this_run: int = 0
+var straw_fairy_gold_bonus: float = 0.0
+var larry_ready: bool = false
+var managers: Dictionary = {} # StringName -> runtime state dict
 
 # --- ARMOR & BOSS STATE ---
 
@@ -82,7 +149,7 @@ var upcoming_boss_rule: String = ""
 var post_boss_super_doors: bool = false
 
 # --- RUN STATE ---
-var current_garden: int = 1
+var current_garden: int = 0
 var run_time: float = 0.0
 var juice: int = 0
 var reblend_count: int = 0
@@ -139,6 +206,7 @@ var extra_lives: int = 0 # Keeps legacy HUD / game_over checks safe
 
 func _ready() -> void:
 	drink_pool.load_all_drinks()
+	
 
 
 func start_game() -> void:
@@ -148,7 +216,15 @@ func start_game() -> void:
 
 
 func reset_run_state() -> void:
-	current_garden = 1 # Skip G0 — jump straight into Cranked G1 (Req: x3)
+	current_garden = 0 # Skip G0 — jump straight into Cranked G1 (Req: x3)
+	has_valve = false
+	oc_machine_unlocked = false
+	pending_quest_drops.clear()
+	valve_earned = false
+	wall_wrap_bites_this_run = 0
+	straw_fairy_gold_bonus = 0.0
+	larry_ready = false
+	_init_managers()
 	run_time = 0.0
 	tray.clear()
 	current_armor = STARTING_ARMOR
@@ -156,7 +232,7 @@ func reset_run_state() -> void:
 		Vector2.UP: 0,
 		Vector2.LEFT: 0,
 		Vector2.RIGHT: 0,
-		Vector2.DOWN: 1,
+		Vector2.DOWN: 0,
 	}
 	boss_bag.clear()
 	boss_bag_tier = -1
@@ -204,16 +280,25 @@ func reset_for_new_garden() -> void:
 
 
 func is_garden_zero() -> bool:
-	return false
+	return current_garden <= 0
 
 
 
 func get_effective_garden_goal(g: int) -> int:
-	var n: int = maxi(1, g)
-	var goal: int = n * 2
+	if g <= 0:
+		return 0
+	var val: int = 2
+	var capped: int = mini(g, TRIANGULAR_CAP_GARDEN)
+	for i in range(1, capped + 1):
+		@warning_ignore("integer_division")
+		var tier: int = ((i - 1) / 3) + 1
+		val += tier
+	if g > TRIANGULAR_CAP_GARDEN:
+		for _j in range(TRIANGULAR_CAP_GARDEN + 1, g + 1):
+			val *= 2
 	if active_boss_rule == "wall":
-		goal *= 2
-	return goal
+		val *= 2
+	return val
 
 
 func get_raw_growth_per_bite(_g: int) -> int:
@@ -247,27 +332,37 @@ func consume_armor() -> bool:
 	return true
 
 func get_exit_cooldown(dir: Vector2) -> int:
+	if dir == Vector2.DOWN:
+		if current_garden <= 0:
+			return 3
+		if is_boss_door_locked_garden():
+			return 0
+		return 3 - (current_garden % 3)
 	return int(exit_cooldowns.get(dir, 0))
 
 
 func record_exit_taken(dir: Vector2) -> void:
-	for k: Vector2 in exit_cooldowns.keys():
-		exit_cooldowns[k] = maxi(0, int(exit_cooldowns[k]) - 1)
-	if exit_cooldowns.has(dir):
+	for k: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+		exit_cooldowns[k] = maxi(0, int(exit_cooldowns.get(k, 0)) - 1)
+	if dir != Vector2.DOWN and exit_cooldowns.has(dir):
 		exit_cooldowns[dir] = DOOR_COOLDOWN_ROOMS
 
 func upgrade_held_toy(slot: DrinkSlot) -> Dictionary:
-	if slot == null or slot.data == null or slot.oc_level >= 2:
-		return {"ok": false, "msg": "ALREADY MAXED", "color": Color.ORANGE_RED}
-	slot.oc_level += 1
+	if slot == null or slot.data == null or slot.oc_level >= MAX_TOY_OC_LEVEL:
+		return {"ok": false, "msg": "ALREADY OVERCLOCKED", "color": Color.ORANGE_RED}
+	slot.oc_level = MAX_TOY_OC_LEVEL
+	slot.is_overclocked = true
 	upgrades_purchased_this_run += 1
 	_sync_lasso_ability()
 	toy_evolved.emit(slot)
 	tray_changed.emit()
-	return {"ok": true, "msg": "★ %s -> OC%d! ★" % [slot.data.display_name.to_upper(), slot.oc_level], "color": Color.GOLD}
-
+	return {"ok": true, "msg": "★ %s OVERCLOCKED! ★" % slot.data.display_name.to_upper(), "color": Color.GOLD}
 
 func is_exit_available(dir: Vector2) -> bool:
+	if is_boss_door_locked_garden():
+		return dir == Vector2.DOWN
+	if dir == Vector2.DOWN:
+		return false
 	return get_exit_cooldown(dir) <= 0
 
 
@@ -277,11 +372,11 @@ func is_boss_garden() -> bool:
 
 
 func is_boss_door_ready() -> bool:
-	return get_exit_cooldown(Vector2.DOWN) <= 0
+	return is_boss_door_locked_garden()
 
 
 func is_boss_door_locked_garden() -> bool:
-	return false # Down door never forces you in
+	return current_garden > 0 and (current_garden % 3) == 2
 
 
 
@@ -299,30 +394,26 @@ func clear_boss_room_state() -> void:
 	ensure_upcoming_boss_rolled()
 
 
-func finalize_boss_victory() -> Dictionary:
-	if not is_boss_garden():
-		return {"was_boss": false}
-	var beaten_id: String = active_boss_rule
-	last_boss_defeated = beaten_id
-	bosses_defeated += 1
-	active_boss_rule = ""
-	boss_time_remaining = 0.0
-	upcoming_boss_rule = ""
-	post_boss_super_doors = true
-	exit_cooldowns[Vector2.UP] = 0
-	exit_cooldowns[Vector2.LEFT] = 0
-	exit_cooldowns[Vector2.RIGHT] = 0
-	ensure_upcoming_boss_rolled()
+
+
+
+func pickup_valve() -> void:
+	has_valve = true
 	tray_changed.emit()
-	return {"was_boss": true, "boss_id": beaten_id}
+
+
+func install_valve() -> void:
+	has_valve = false
+	oc_machine_unlocked = true
+	tray_changed.emit()
 
 
 func _get_boss_pool_tier() -> int:
-	if bosses_defeated < 3:
-		return 0 # Bosses 1-3: Early gut checks
-	if bosses_defeated < 6:
-		return 1 # Bosses 4-6: Mid-game build checks
-	return 2     # Boss 6+: Endless deck
+	if bosses_defeated < 2:
+		return 0 # Bosses 1-2: 2 random picks from Early 3
+	if bosses_defeated < 4:
+		return 1 # Bosses 3-4: 2 random picks from Mid 4
+	return 2     # Bosses 5+: Hardest pool
 
 
 func _get_boss_pool_for_tier(tier: int) -> Array[String]:
@@ -458,17 +549,21 @@ func add_badge_progress(_id: StringName, _amount: float, _required_level: int = 
 func get_slot_badge_text(slot: DrinkSlot) -> String:
 	if slot == null or slot.data == null:
 		return ""
-	if slot.oc_level >= 2: return "OC2 (MAX)"
-	if slot.oc_level == 1: return "OC1"
-	return "BASE"
+	return "OC (MAX)" if slot.oc_level >= MAX_TOY_OC_LEVEL else "BASE"
 
 
 func _sync_lasso_ability() -> void:
 	if has_drink(&"spaghetti_sauce"):
+		var max_charges: int = 3 if get_drink_oc_level(&"spaghetti_sauce") >= 2 else 1
 		if not ("Lasso Larry" in equipped_abilities):
 			equipped_abilities.append("Lasso Larry")
 		if not ability_charges.has("Lasso Larry"):
-			ability_charges["Lasso Larry"] = {"current": 1, "total": 1}
+			ability_charges["Lasso Larry"] = {"current": max_charges, "total": max_charges}
+		else:
+			var old_total: int = int(ability_charges["Lasso Larry"].total)
+			ability_charges["Lasso Larry"].total = max_charges
+			if max_charges > old_total:
+				ability_charges["Lasso Larry"].current += (max_charges - old_total)
 	else:
 		equipped_abilities.erase("Lasso Larry")
 		ability_charges.erase("Lasso Larry")
@@ -478,7 +573,7 @@ func get_effective_max_fruits() -> int:
 	if active_boss_rule == "desert":
 		return 1
 	var count: int = 1 + bonus_max_fruits
-	if get_drink_oc_level(&"popcorn") >= 3:
+	if get_drink_oc_level(&"popcorn") >= 2:
 		count *= 2
 	return maxi(1, count)
 
@@ -491,15 +586,299 @@ func get_combo_window() -> float:
 
 
 
-func apply_left_rock_removal(amount: int = LEFT_ROCK_AMOUNT) -> bool:
+func _init_managers() -> void:
+	managers.clear()
+	for mid: StringName in MANAGER_DEFS.keys():
+		managers[mid] = {
+			"key_earned": false,
+			"has_key": false,
+			"backroom_unlocked": false,
+			"scale_earned": false,
+			"has_scale": false,
+			"freed": false,
+		}
+
+
+func is_manager_freed(manager_id: StringName) -> bool:
+	return managers.has(manager_id) and bool(managers[manager_id].freed)
+
+
+func is_backroom_accessible(manager_id: StringName) -> bool:
+	if not managers.has(manager_id):
+		return false
+	var m: Dictionary = managers[manager_id]
+	return bool(m.has_key) or bool(m.backroom_unlocked)
+
+
+func has_actionable_backroom_item(manager_id: StringName) -> bool:
+	if not managers.has(manager_id):
+		return false
+	var m: Dictionary = managers[manager_id]
+	return (bool(m.has_key) and not bool(m.backroom_unlocked)) or (bool(m.has_scale) and not bool(m.freed))
+
+
+func are_all_managers_freed() -> bool:
+	if managers.is_empty():
+		return false
+	for m: Dictionary in managers.values():
+		if not bool(m.freed):
+			return false
+	return true
+
+
+func check_barry_key_progress() -> bool:
+	if not managers.has(&"barry"):
+		return false
+	var m: Dictionary = managers[&"barry"]
+	if not bool(m.key_earned) and rocks_destroyed_this_run >= BARRY_KEY_ROCKS:
+		m.key_earned = true
+		return true
+	return false
+
+func check_straw_fairy_key_progress() -> bool:
+	if not managers.has(&"straw_fairy"):
+		return false
+	var m: Dictionary = managers[&"straw_fairy"]
+	if not bool(m.key_earned) and golden_fruits_eaten_this_run >= STRAW_FAIRY_KEY_GOLDS:
+		m.key_earned = true
+		return true
+	return false
+
+func record_wall_wrap_bite() -> bool:
+	wall_wrap_bites_this_run += 1
+	if not managers.has(&"terry_harry"):
+		return false
+	var m: Dictionary = managers[&"terry_harry"]
+	if not bool(m.key_earned) and wall_wrap_bites_this_run >= TERRY_HARRY_KEY_WRAPS:
+		m.key_earned = true
+		return true
+	return false
+
+
+func on_upgraded_straw_visited() -> float:
+	if not is_manager_freed(&"straw_fairy"):
+		return 0.0
+	straw_fairy_gold_bonus += 0.01
+	return get_golden_fruit_chance()
+
+
+func finalize_boss_victory() -> Dictionary:
+	if not is_boss_garden():
+		return {"was_boss": false}
+	var beaten_id: String = active_boss_rule
+	last_boss_defeated = beaten_id
+	bosses_defeated += 1
+	active_boss_rule = ""
+	boss_time_remaining = 0.0
+	upcoming_boss_rule = ""
+	bonus_max_fruits += 1
+	post_boss_super_doors = true
+	exit_cooldowns[Vector2.UP] = 0
+	exit_cooldowns[Vector2.LEFT] = 0
+	exit_cooldowns[Vector2.RIGHT] = 0
+
+	# 1. Missing Valve earned on first boss (re-drops until picked up / installed)
+	if not valve_earned and not has_valve and not oc_machine_unlocked:
+		valve_earned = true
+
+
+	# 2. Manager Scale: ONLY rolls from managers already visited behind their locked backroom
+	var scale_pool: Array[StringName] = []
+	for mid: StringName in managers.keys():
+		var m: Dictionary = managers[mid]
+		if bool(m.backroom_unlocked) and not bool(m.freed) and not bool(m.has_scale) and not bool(m.scale_earned):
+			scale_pool.append(mid)
+	var rolled_scale: StringName = &""
+	if not scale_pool.is_empty():
+		rolled_scale = scale_pool.pick_random()
+		managers[rolled_scale].scale_earned = true
+
+	ensure_upcoming_boss_rolled()
+	tray_changed.emit()
+	return {"was_boss": true, "boss_id": beaten_id, "scale_id": rolled_scale}
+
+
+func collect_pending_arena_drops() -> Array[Dictionary]:
+	var drops: Array[Dictionary] = []
+	if valve_earned and not has_valve and not oc_machine_unlocked:
+		drops.append({
+			"id": &"missing_valve",
+			"kind": "valve",
+			"name": "MISSING VALVE",
+			"color": Color.GOLD,
+			"icon_path": "res://Assets/PNGs/ValveIcon.png",
+		})
+	for mid: StringName in managers.keys():
+		var m: Dictionary = managers[mid]
+		var def: Dictionary = MANAGER_DEFS[mid]
+		if bool(m.key_earned) and not bool(m.has_key) and not bool(m.backroom_unlocked):
+			drops.append({
+				"id": mid,
+				"kind": "key",
+				"name": def.key_name,
+				"color": def.color,
+				"icon_path": "res://Assets/PNGs/UpgradeIcons/GoldenHandshakeIcon.png",
+			})
+		if bool(m.scale_earned) and not bool(m.has_scale) and not bool(m.freed):
+			drops.append({
+				"id": mid,
+				"kind": "scale",
+				"name": def.scale_name,
+				"color": Color.GOLD,
+				"icon_path": "res://Assets/PNGs/UpgradeIcons/ChromaScalesIcon.png",
+			})
+	return drops
+
+
+func pickup_quest_item(kind: String, id: StringName) -> void:
+	if kind == "valve":
+		pickup_valve()
+		return
+	if not managers.has(id):
+		return
+	if kind == "key":
+		managers[id].has_key = true
+	elif kind == "scale":
+		managers[id].has_scale = true
+	tray_changed.emit()
+
+
+func unlock_manager_backroom(manager_id: StringName) -> void:
+	if not managers.has(manager_id):
+		return
+	managers[manager_id].has_key = false
+	managers[manager_id].backroom_unlocked = true
+	tray_changed.emit()
+
+
+func free_manager(manager_id: StringName) -> bool:
+	if not managers.has(manager_id):
+		return false
+	managers[manager_id].has_scale = false
+	managers[manager_id].scale_earned = false
+	managers[manager_id].freed = true
+	var all_free: bool = are_all_managers_freed()
+	if all_free:
+		larry_ready = true
+	tray_changed.emit()
+	return all_free
+
+
+func get_held_quest_items() -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	if has_valve and not oc_machine_unlocked:
+		items.append({
+			"tag": "VALVE",
+			"name": "Missing Valve (Bring Down)",
+			"color": Color.GOLD,
+			"icon_path": "res://Assets/PNGs/ValveIcon.png",
+		})
+	for mid: StringName in managers.keys():
+		var m: Dictionary = managers[mid]
+		var def: Dictionary = MANAGER_DEFS[mid]
+		if bool(m.has_key) and not bool(m.backroom_unlocked):
+			items.append({
+				"tag": def.key_tag,
+				"name": "%s (Bring to %s)" % [def.key_name, def.name],
+				"color": def.color,
+				"icon_path": "res://Assets/PNGs/UpgradeIcons/GoldenHandshakeIcon.png",
+			})
+		if bool(m.has_scale) and not bool(m.freed):
+			items.append({
+				"tag": def.scale_tag,
+				"name": "%s (Return to %s)" % [def.scale_name, def.name],
+				"color": Color.GOLD,
+				"icon_path": "res://Assets/PNGs/UpgradeIcons/ChromaScalesIcon.png",
+			})
+	return items
+
+
+
+
+
+func get_straw_armor_payout(is_super: bool = false) -> int:
+	var base: int = 5 if is_manager_freed(&"straw_fairy") else 3
+	return base * 2 if is_super else base
+
+
+func get_left_rock_payout(is_super: bool = false) -> int:
+	var base: int = 6 if is_manager_freed(&"barry") else LEFT_ROCK_AMOUNT
+	return base * 2 if is_super else base
+
+
+func apply_left_rock_removal(is_super: bool = false) -> Dictionary:
+	var amount: int = get_left_rock_payout(is_super)
 	bonus_rock_reduction += amount
 	var expanded := false
-	if bonus_grid_expansions < MAX_GRID_EXPANSIONS:
+	# Base Left = rock removal only; +1W/+1H expansion unlocks once Barry is freed
+	if is_manager_freed(&"barry") and bonus_grid_expansions < MAX_GRID_EXPANSIONS:
 		bonus_grid_expansions += 1
 		expanded = true
 	upgrades_purchased_this_run += 1
 	tray_changed.emit()
-	return expanded
+	return {"removed": amount, "expanded": expanded}
+
+
+# Rolls the Right coin flip BEFORE animation (so the hotbar doesn't spoil the toy mid-toss!)
+func roll_drive_by_flip(is_super: bool = false) -> Dictionary:
+	var upgraded: bool = is_manager_freed(&"terry_harry")
+	var time_bonus: float = 2.0 if upgraded else 1.0
+	var want_time: bool = is_super
+	var want_toy: bool = is_super
+	if not is_super:
+		if randf() < 0.5:
+			want_time = true
+		else:
+			want_toy = true
+
+	var won_toy: DrinkData = null
+	if want_toy:
+		var offers: Array[DrinkData] = drink_pool.roll_boss_toy_pair(self, 1)
+		if not offers.is_empty():
+			won_toy = offers[0]
+		else:
+			# Pool exhausted fallback: pay extra time instead of a dead flip
+			want_toy = false
+			want_time = true
+			if is_super:
+				time_bonus *= 2.0
+
+	var label: String = ""
+	var tint: Color = Color.GOLD
+	if want_time and won_toy != null:
+		label = "+%.0fs & %s!" % [time_bonus, won_toy.display_name.to_upper()]
+		tint = Color.GOLD
+	elif won_toy != null:
+		label = "%s!" % won_toy.display_name.to_upper()
+		tint = Color("#ffd166")
+	else:
+		label = "+%.1fs COMBO!" % time_bonus
+		tint = Color.LIME
+
+	return {
+		"got_time": want_time,
+		"time_bonus": time_bonus,
+		"won_toy": won_toy,
+		"oc_toy": upgraded,
+		"both": is_super,
+		"label": label,
+		"color": tint,
+	}
+
+
+# Commits the Right coin flip ON TOUCHDOWN so HUD & Toy tray update at impact
+func commit_drive_by_flip(res: Dictionary) -> void:
+	upgrades_purchased_this_run += 1
+	if bool(res.get("got_time", false)):
+		bonus_combo_timer += float(res.get("time_bonus", 1.0))
+	var won_toy: DrinkData = res.get("won_toy", null)
+	if won_toy != null:
+		claim_boss_toy(won_toy, -1)
+		if bool(res.get("oc_toy", false)):
+			var slot := get_drink_slot(won_toy.id)
+			if slot != null:
+				upgrade_held_toy(slot)
+	tray_changed.emit()
 
 func get_standard_grid_dimensions() -> Vector2i:
 	return GRID_SIZE + Vector2i(bonus_grid_expansions, bonus_grid_expansions) # +1W, +1H per pick
@@ -587,7 +966,7 @@ func get_max_garden_hp() -> int:
 
 
 func get_next_oc_desc(slot: DrinkSlot) -> String:
-	if slot == null or slot.data == null or slot.oc_level >= slot.data.oc_descs.size():
+	if slot == null or slot.data == null or slot.oc_level >= MAX_TOY_OC_LEVEL or slot.oc_level >= slot.data.oc_descs.size():
 		return ""
 	return slot.data.oc_descs[slot.oc_level]
 
@@ -595,7 +974,7 @@ func get_next_oc_desc(slot: DrinkSlot) -> String:
 func get_upgradable_drinks() -> Array[DrinkSlot]:
 	var pool: Array[DrinkSlot] = []
 	for slot: DrinkSlot in tray:
-		if slot != null and slot.data != null and slot.oc_level < 2:
+		if slot != null and slot.data != null and slot.oc_level < MAX_TOY_OC_LEVEL:
 			pool.append(slot)
 	return pool
 
@@ -611,8 +990,9 @@ func get_max_armor() -> int:
 func get_oj_divisor() -> float:
 	return 1.0 # OJ now reduces flat growth directly in get_raw_growth_per_bite()
 
+## Return 1500 normally, grabs OJ_SEGMENT_CAP if fzn OJ
 func get_max_physical_segments() -> int:
-	return 60 if get_drink_oc_level(&"frozen_oj") >= 3 else 1500
+	return OJ_SEGMENT_CAP if get_drink_oc_level(&"frozen_oj") >= 2 else 1500
 
 
 
@@ -623,7 +1003,7 @@ func has_subspace_dive() -> bool:
 	return get_drink_oc_level(&"waffle") >= 2
 
 func has_subspace_erupt() -> bool:
-	return get_drink_oc_level(&"waffle") >= 3
+	return get_drink_oc_level(&"waffle") >= 2
 
 func get_base_tick_speed() -> float:
 	var speed: float = maxf(0.075, BASE_TICK_SPEED * pow(0.90, float(speed_boost_stacks)))
@@ -768,7 +1148,7 @@ func _sync_vital_caps_after_change() -> void:
 
 
 func get_golden_fruit_chance() -> float:
-	return BASE_GOLD_FRUIT_CHANCE
+	return minf(0.50, BASE_GOLD_FRUIT_CHANCE + straw_fairy_gold_bonus)
 # --- HOOK EVENTS ---
 func on_drive_thru_reroll() -> void:
 	total_rerolls_this_run += 1

@@ -30,6 +30,9 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_F1"):
 		debug_panel.visible = true
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_SPACE or event.keycode == KEY_R:
+			_on_play_button_pressed()
 
 func _on_play_button_pressed() -> void:
 	SceneTransition.transition_to("res://Scenes/main.tscn")

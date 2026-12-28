@@ -102,8 +102,12 @@ color = Color(0.639216, 0.835294, 1, 0.686275)
 [node name="Main" type="Node2D" unique_id=1313138391]
 process_mode = 3
 script = ExtResource("1_jjgbg")
-right_tick_speed = 0.1
-left_tick_speed = 0.15
+right_hallway_len = 80
+left_hallway_len = 80
+hallway_stop_divisor = 8.0
+right_tick_speed = 0.07
+left_tick_speed = 0.05
+straw_tick_speed = 0.01
 boss_hallway_len = 16
 boss_tick_speed = 0.21
 
@@ -558,6 +562,7 @@ Thanks for being the other half of this thing.
 -Max"
 
 [node name="EndOfRunScreen" parent="UI" unique_id=432824317 instance=ExtResource("14_h1bgf")]
+z_index = 5
 
 [node name="CountdownLabel" type="Label" parent="UI" unique_id=1038555535]
 visible = false

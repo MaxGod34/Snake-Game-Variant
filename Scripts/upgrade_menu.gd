@@ -6,10 +6,6 @@ signal skip_garden_pressed
 const MAX_BETS_PER_VISIT: int = 3
 const DOUBLES_MAX_BETS_PER_VISIT: int = 3
 
-const TIER_COLORS: Dictionary = {
-	PulpBundleData.Tier.COMMON: Color("#b0b0b0"),
-	PulpBundleData.Tier.RARE: Color.DODGER_BLUE,
-}
 
 enum StandState { HIDDEN, REVEALED, CURSED, CLAIMED }
 var _last_loot_history_size: int = -1
@@ -20,14 +16,12 @@ var _last_loot_history_size: int = -1
 # === Core State ===
 var main_game: Node2D
 var stand_state: StandState = StandState.HIDDEN
-var current_bundle: PulpBundleData = null
 var rolls_this_visit: int = 0
 var claims_remaining_this_visit: int = 1
 var bets_remaining_this_visit: int = MAX_BETS_PER_VISIT
 var current_dice_guess: int = 1
 
 var hovered_upgrade_key: String = ""
-var hovered_pulp_bundle: PulpBundleData = null
 var scalar_nodes: Dictionary = {}
 
 # === Top-Level UI ===
@@ -109,11 +103,7 @@ var headlines = [ # Add pools for defcon 1-5 with 5 being base
 	"What sports do we even play?",
 	"It's as if a gold printer is in your hands! It's right there! Get all of your Juice Boxes graded and the 10s will go for THOUSANDS! Just don't ask about the criteria..."
 ]
-## Pulp Container Stuff
-const PULP_TIER_BORDERS: Dictionary = {
-	PulpBundleData.Tier.COMMON: Color("#b0b0b0"),
-	PulpBundleData.Tier.RARE: Color("#4da6ff"),
-}
+
 
 var juice_spent_this_visit: int = 0
 
@@ -145,13 +135,8 @@ func _connect_all_signals() -> void:
 	)
 	skip_garden_button.pressed.connect(func(): skip_garden_pressed.emit())
 
-	description_delay_timer.timeout.connect(_on_description_delay_timer_timeout)
 	run_info_button.pressed.connect(_on_run_info_pressed)
-	
-	reroll_button.pressed.connect(_on_reroll_button_pressed)
-	rotating_item_node.pressed.connect(_on_rotating_item_pressed)
-	rotating_item_node.mouse_entered.connect(_on_any_node_mouse_entered.bind("rotating_item"))
-	rotating_item_node.mouse_exited.connect(_on_any_node_mouse_exited)
+
 
 
 
@@ -166,7 +151,6 @@ func _connect_all_signals() -> void:
 
 # === OPEN / REFRESH ===
 func open_shop() -> void:
-	current_bundle = null
 	stand_state = StandState.HIDDEN
 	rolls_this_visit = 0
 	claims_remaining_this_visit = GameManager.get_claims_per_visit()
@@ -219,10 +203,8 @@ func update_rotating_item_display() -> void:
 			reroll_button.disabled = claims_remaining_this_visit <= 0 or GameManager.juice < next_cost
 
 		StandState.REVEALED:
-			var tier_color: Color = TIER_COLORS.get(current_bundle.tier, Color.GRAY)
 			rotating_item_node.disabled = false
 			rotating_item_node.modulate = Color.WHITE
-			rotating_item_node.display_pulp_item(current_bundle.icon, tier_color, tier_color, "Frosty")
 			reroll_cost_label.text = "%s%s" % [cost_text, claims_suffix]
 			reroll_button.disabled = GameManager.juice < next_cost
 
@@ -236,104 +218,12 @@ func update_rotating_item_display() -> void:
 				reroll_cost_label.text = "%s\n(%d left)" % [cost_text, claims_remaining_this_visit]
 				reroll_button.disabled = GameManager.juice < next_cost
 
-func _on_reroll_button_pressed() -> void:
-	if stand_state == StandState.CURSED or claims_remaining_this_visit <= 0:
-		return
-	var cost := _get_current_reroll_cost()
-	if cost > 0 and GameManager.juice < cost:
-		return
-	var exclude_id: StringName = current_bundle.id if current_bundle != null else &""
-	_do_roll(exclude_id, cost)
 
-func _on_rotating_item_pressed() -> void:
-	if stand_state == StandState.REVEALED and current_bundle != null and claims_remaining_this_visit > 0:
-		var claimed := current_bundle
-		claims_remaining_this_visit -= 1
-
-		stand_state = StandState.CLAIMED
-		_apply_bundle(claimed)
-		update_all_displays()
-		if hovered_upgrade_key == "rotating_item":
-			_on_description_delay_timer_timeout()
-
-func _do_roll(exclude_id: StringName = &"", cost: int = 0) -> void:
-	var rolled = GameManager.stand_pool.roll_bundle(GameManager, exclude_id)
-	if rolled == null:
-		push_warning("UpgradeMenu: No eligible PulpBundleData found in pool.")
-		return
-
-	if GameManager.free_next_roll_charges > 0:
-		GameManager.free_next_roll_charges -= 1
-	else:
-		if cost > 0 and not GameManager.spend_juice(cost):
-			return
-		rolls_this_visit += 1
-		juice_spent_this_visit += cost
-	GameManager.total_rerolls_this_run += 1
-
-	current_bundle = rolled
-
-
-	stand_state = StandState.REVEALED
-
-	update_all_displays()
-	if hovered_upgrade_key == "rotating_item":
-		description_delay_timer.stop()
-		_on_description_delay_timer_timeout()
-
-func _apply_bundle(bundle: PulpBundleData) -> void:
-	GameManager.apply_bundle_immediately(bundle)
-	main_game._calculate_passive_gps()
 
 # === SCALAR PURCHASES & TOOLTIPS ===
 func _on_scalar_node_pressed(upgrade_key: String) -> void:
 	main_game.handle_upgrade_purchase(upgrade_key)
 
-func _on_any_node_mouse_entered(key: String) -> void:
-	hovered_upgrade_key = key
-	hovered_pulp_bundle = null
-	description_delay_timer.start()
-
-func _on_any_node_mouse_exited() -> void:
-	description_delay_timer.stop()
-	description_panel.visible = false
-	hovered_upgrade_key = ""
-	hovered_pulp_bundle = null
-
-func _on_pulp_loot_mouse_entered(bundle: PulpBundleData) -> void:
-	hovered_upgrade_key = ""
-	hovered_pulp_bundle = bundle
-	description_delay_timer.start()
-
-func _on_description_delay_timer_timeout() -> void:
-	if hovered_pulp_bundle != null:
-		var count: int = GameManager.claimed_pulp_bundles.get(hovered_pulp_bundle.id, 1)
-		var status := "Owned (x%d)" % count if count > 1 else "Owned"
-		description_panel.show_pulp_bundle(hovered_pulp_bundle, status)
-	elif hovered_upgrade_key == "rotating_item":
-		match stand_state:
-			StandState.HIDDEN:
-				var c := _get_current_reroll_cost()
-				var label := "FREE" if c == 0 else "%d L" % c
-				description_panel.show_custom_info("Mystery Bundle", "Roll for a Common, Rare, or Legendary bundle.", label, Color("a3d5ff"), mystery_question_icon)
-			StandState.REVEALED:
-				description_panel.show_pulp_bundle(current_bundle, "FREE — Click to Claim")
-			StandState.CURSED:
-				description_panel.show_pulp_bundle(current_bundle, "CURSED — Reroll Locked")
-			StandState.CLAIMED:
-				if current_bundle != null:
-					description_panel.show_pulp_bundle(current_bundle, "CLAIMED")
-				else:
-					return
-
-	else:
-		return
-
-	var viewport_size := get_viewport().get_visible_rect().size
-	var mouse_pos := get_viewport().get_mouse_position()
-	description_panel.position.x = mouse_pos.x + 32 if mouse_pos.x < viewport_size.x / 2.0 else mouse_pos.x - description_panel.size.x - 32
-	description_panel.position.y = mouse_pos.y - 64 if mouse_pos.y < viewport_size.y / 2.0 else mouse_pos.y - description_panel.size.y
-	description_panel.visible = true
 
 # === STATS TAB & LOOT GRID ===
 func update_stats_tab() -> void:
@@ -353,63 +243,11 @@ func update_stats_tab() -> void:
 			pulp_stat.text = "Passive GPS: %.1f" % GameManager.passive_gps
 		side_stats_panel.get_node("NextGardenGoalLabel").text = "Next Garden Goal: %d" % GameManager.get_effective_garden_goal(mini(GameManager.current_garden + 1, GameManager.CAMPAIGN_LENGTH))
 
-	_refresh_pulp_loot_grid()
 
 
 
-func _refresh_pulp_loot_grid() -> void:
-	if not is_instance_valid(pulp_loot_grid):
-		return
-	if GameManager.pulp_bundle_history.size() == _last_loot_history_size:
-		return
-	_last_loot_history_size = GameManager.pulp_bundle_history.size()
-
-	for child in pulp_loot_grid.get_children():
-		pulp_loot_grid.remove_child(child)
-		child.queue_free()
-
-	var seen_ids: Dictionary = {}
-	for bundle: PulpBundleData in GameManager.pulp_bundle_history:
-		if seen_ids.has(bundle.id):
-			continue
-		seen_ids[bundle.id] = true
-		var count: int = GameManager.claimed_pulp_bundles.get(bundle.id, 1)
-		pulp_loot_grid.add_child(_create_pulp_loot_tile(bundle, count))
 
 
-
-func _create_pulp_loot_tile(bundle: PulpBundleData, count: int) -> PanelContainer:
-	var tile := PanelContainer.new()
-	tile.custom_minimum_size = Vector2(56, 56)
-	tile.mouse_filter = Control.MOUSE_FILTER_STOP
-	tile.mouse_entered.connect(_on_pulp_loot_mouse_entered.bind(bundle))
-	tile.mouse_exited.connect(_on_any_node_mouse_exited)
-
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#1e1e1e")
-	style.border_color = TIER_COLORS.get(bundle.tier, Color.WHITE)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(4)
-	tile.add_theme_stylebox_override("panel", style)
-
-	var tex := TextureRect.new()
-	tex.texture = bundle.icon
-	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.add_child(tex)
-
-	if count > 1:
-		var badge := Label.new()
-		badge.text = "x%d" % count
-		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		badge.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-		badge.add_theme_font_size_override("font_size", 12)
-		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tile.add_child(badge)
-
-	return tile
 
 # === SNAKE EYES ===
 func update_snake_eyes_tab() -> void:

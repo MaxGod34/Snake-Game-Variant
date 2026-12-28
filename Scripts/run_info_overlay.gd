@@ -2,15 +2,7 @@ class_name RunInfoOverlay
 extends CanvasLayer
 
 const FONT_VHS: Font = preload("res://Assets/Fonts/easvhs.ttf")
-const TIER_COLORS: Dictionary = {
-	PulpBundleData.Tier.COMMON: Color("#b0b0b0"),
-	PulpBundleData.Tier.RARE: Color("#4da6ff"),
-}
-const TIER_SHORT: Dictionary = {
-	PulpBundleData.Tier.COMMON: "C",
-	PulpBundleData.Tier.RARE: "R",
 
-}
 
 var main_game: Node2D
 var _was_paused_before_open: bool = false
@@ -105,91 +97,8 @@ func refresh() -> void:
 	_math_rtl.text = "\n".join(lines)
 
 	# --- RIGHT COLUMN: SORTED SETS + HOVERABLE UNKNOWNS ---
-	_rebuild_sets_list()
 	_hover_rtl.text = "[color=#888888]Hover any bundle pill (owned or ?) to inspect what to dig for.[/color]"
 
-func _rebuild_sets_list() -> void:
-	for child in _sets_vbox.get_children():
-		child.queue_free()
-
-	var rows: Array[Dictionary] = []
-	for branch in GameManager.SET_AWAKENING_INFO.keys():
-		var pieces: Array[PulpBundleData] = GameManager.stand_pool.get_bundles_for_branch(branch)
-		var info: Dictionary = GameManager.SET_AWAKENING_INFO[branch]
-		var req: int = int(info.get("required", maxi(1, pieces.size())))
-		var owned_cnt: int = GameManager.get_owned_piece_count_for_branch(branch)
-		var awakened: bool = GameManager.is_set_awakened(branch)
-		var sort_key: float = (100.0 if awakened else 0.0) + (float(owned_cnt) / float(req)) * 10.0 + (owned_cnt * 0.1)
-		rows.append({
-			"branch": branch, "info": info, "pieces": pieces,
-			"owned": owned_cnt, "req": req, "awakened": awakened, "sort_key": sort_key
-		})
-
-	rows.sort_custom(func(a, b): return a.sort_key > b.sort_key)
-
-	for r in rows:
-		var card := PanelContainer.new()
-		var st := StyleBoxFlat.new()
-		st.bg_color = Color("#161616") if not r.awakened else Color("#241f0a")
-		st.border_color = Color.GOLD if r.awakened else (Color("#4da6ff") if r.owned > 0 else Color("#333333"))
-		st.set_border_width_all(2 if r.awakened else 1)
-		st.set_content_margin_all(8)
-		card.add_theme_stylebox_override("panel", st)
-
-		var vb := VBoxContainer.new()
-		vb.add_theme_constant_override("separation", 4)
-		card.add_child(vb)
-
-		var header := Label.new()
-		var status: String = "★ AWAKENED" if r.awakened else "%d / %d" % [r.owned, r.req]
-		header.text = "%s   [%s]" % [r.info.get("title", "SET").replace(" AWAKENED", ""), status]
-		header.add_theme_font_override("font", FONT_VHS)
-		header.add_theme_font_size_override("font_size", 16)
-		header.add_theme_color_override("font_color", Color.GOLD if r.awakened else Color.WHITE)
-		vb.add_child(header)
-
-		var trait_lbl := Label.new()
-		trait_lbl.text = r.info.get("desc", "")
-		trait_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		trait_lbl.add_theme_font_size_override("font_size", 13)
-		trait_lbl.add_theme_color_override("font_color", Color("#ffe082") if r.awakened else Color("#888888"))
-		vb.add_child(trait_lbl)
-
-		var pill_row := HBoxContainer.new()
-		pill_row.add_theme_constant_override("separation", 6)
-		vb.add_child(pill_row)
-
-		for b: PulpBundleData in r.pieces:
-			var is_owned: bool = GameManager.claimed_pulp_bundles.has(b.id)
-			var tier_col: Color = TIER_COLORS.get(b.tier, Color.WHITE)
-			var pill := Button.new()
-			pill.focus_mode = Control.FOCUS_NONE
-			pill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			pill.text = ("✓ " + b.display_name) if is_owned else ("?  [%s]" % TIER_SHORT.get(b.tier, "?"))
-			pill.add_theme_font_size_override("font_size", 13)
-			pill.add_theme_color_override("font_color", tier_col if is_owned else tier_col.darkened(0.25))
-
-			var pst := StyleBoxFlat.new()
-			pst.bg_color = Color("#202020") if is_owned else Color("#101010")
-			pst.border_color = tier_col if is_owned else tier_col.darkened(0.45)
-			pst.set_border_width_all(2 if is_owned else 1)
-			pst.set_corner_radius_all(3)
-			pst.set_content_margin_all(4)
-			pill.add_theme_stylebox_override("normal", pst)
-			pill.add_theme_stylebox_override("hover", pst)
-
-			pill.mouse_entered.connect(_on_bundle_pill_hovered.bind(b, is_owned))
-			pill_row.add_child(pill)
-
-		_sets_vbox.add_child(card)
-
-func _on_bundle_pill_hovered(bundle: PulpBundleData, is_owned: bool) -> void:
-	var tier_name: String = str(PulpBundleData.Tier.keys()[bundle.tier])
-	var tier_hex: String = TIER_COLORS.get(bundle.tier, Color.WHITE).to_html(false)
-	var state_tag: String = "[color=#7ed321]OWNED[/color]" if is_owned else "[color=#ff9472]MISSING — DIG IN %s TIER[/color]" % tier_name
-	_hover_rtl.text = "[color=#%s]%s (%s)[/color]  —  %s\n%s" % [
-		tier_hex, bundle.display_name, tier_name, state_tag, bundle.description
-	]
 
 func _build_ui() -> void:
 	var dim := ColorRect.new()

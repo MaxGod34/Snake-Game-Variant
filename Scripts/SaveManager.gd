@@ -41,6 +41,10 @@ func _get_default_save_data() -> Dictionary:
 		# --- Run Stats ---
 		"high_score": 0,
 		"highest_garden_reached": 0,
+		"best_fruits_in_run": 0,
+		"best_bosses_in_run": 0,
+		"total_bosses_defeated": 0,
+		"total_runs": 0,
 		"total_fruits_eaten": 0,
 		"total_juice_earned": 0,
 		"milestone_progress": {
@@ -93,6 +97,10 @@ func load_game() -> void:
 	save_data["highest_garden_reached"] = int(save_data.get("highest_garden_reached", 0))
 	save_data["total_fruits_eaten"] = int(save_data.get("total_fruits_eaten", 0))
 	save_data["total_juice_earned"] = int(save_data.get("total_juice_earned", 0))
+	save_data["best_fruits_in_run"] = int(save_data.get("best_fruits_in_run", 0))
+	save_data["best_bosses_in_run"] = int(save_data.get("best_bosses_in_run", 0))
+	save_data["total_bosses_defeated"] = int(save_data.get("total_bosses_defeated", 0))
+	save_data["total_runs"] = int(save_data.get("total_runs", 0))
 
 
 func reset_save_data() -> void:
@@ -120,36 +128,76 @@ func get_progress_for_class(class_key: String) -> Dictionary:
 
 
 func record_end_of_run(did_win: bool = false, final_score: int = 0, _total_pulp: int = 0, upgrades_bought: int = 0) -> Dictionary:
-	var fangs_earned: int = maxi(0, GameManager.fruits_eaten_this_run)
+	var fruits_eaten: int = maxi(0, GameManager.fruits_eaten_this_run)
+	var fangs_earned: int = fruits_eaten
+	var bosses_slain: int = GameManager.bosses_defeated
+	var garden_reached: int = GameManager.current_garden
+
 	save_data["serpent_fangs"] = get_fangs() + fangs_earned
+	save_data["total_runs"] = int(save_data.get("total_runs", 0)) + 1
 
 	var is_new_high_score: bool = final_score > int(save_data["high_score"])
 	if is_new_high_score:
 		save_data["high_score"] = final_score
 
-	var garden_reached: int = GameManager.current_garden
-	if garden_reached > int(save_data["highest_garden_reached"]):
+	var is_new_best_garden: bool = garden_reached > int(save_data["highest_garden_reached"])
+	if is_new_best_garden:
 		save_data["highest_garden_reached"] = garden_reached
 	if garden_reached > int(save_data["milestone_progress"].get("highest_garden_reached", 0)):
 		save_data["milestone_progress"]["highest_garden_reached"] = garden_reached
 
+	var is_new_best_fruits: bool = fruits_eaten > int(save_data.get("best_fruits_in_run", 0))
+	if is_new_best_fruits:
+		save_data["best_fruits_in_run"] = fruits_eaten
+
+	var is_new_best_bosses: bool = bosses_slain > int(save_data.get("best_bosses_in_run", 0))
+	if is_new_best_bosses:
+		save_data["best_bosses_in_run"] = bosses_slain
+
 	if not did_win:
 		save_data["milestone_progress"]["total_deaths"] = int(save_data["milestone_progress"].get("total_deaths", 0)) + 1
 
-	save_data["total_fruits_eaten"] = int(save_data["total_fruits_eaten"]) + fangs_earned
+	save_data["total_fruits_eaten"] = int(save_data["total_fruits_eaten"]) + fruits_eaten
+	save_data["total_bosses_defeated"] = int(save_data.get("total_bosses_defeated", 0)) + bosses_slain
 	save_data["total_juice_earned"] = int(save_data["total_juice_earned"]) + GameManager.total_juice_earned_this_run
 	save_data["milestone_progress"]["upgrades_purchased"] = int(save_data["milestone_progress"].get("upgrades_purchased", 0)) + upgrades_bought
 	save_data["milestone_progress"]["rocks_destroyed"] = int(save_data["milestone_progress"].get("rocks_destroyed", 0)) + GameManager.rocks_destroyed_this_run
+
+	var toys_snapshot: Array[Dictionary] = []
+	var oc_count: int = 0
+	for slot: DrinkSlot in GameManager.tray:
+		if slot != null and slot.data != null:
+			var is_oc: bool = slot.oc_level >= GameManager.MAX_TOY_OC_LEVEL
+			if is_oc:
+				oc_count += 1
+			toys_snapshot.append({
+				"name": slot.data.display_name,
+				"icon_path": slot.data.icon_path,
+				"is_oc": is_oc,
+			})
+
+	var died_to_boss: String = ""
+	if not did_win and GameManager.is_boss_garden():
+		died_to_boss = str(GameManager.get_boss_info(GameManager.active_boss_rule).name)
 
 	save_game()
 
 	return {
 		"did_win": did_win,
 		"garden_reached": garden_reached,
-		"garden_name": "Garden %d" % garden_reached,
+		"highest_garden": int(save_data["highest_garden_reached"]),
+		"is_new_best_garden": is_new_best_garden,
+		"fruits_eaten": fruits_eaten,
+		"best_fruits": int(save_data["best_fruits_in_run"]),
+		"is_new_best_fruits": is_new_best_fruits,
+		"bosses_slain": bosses_slain,
+		"is_new_best_bosses": is_new_best_bosses,
+		"died_to_boss": died_to_boss,
+		"rocks_destroyed": GameManager.rocks_destroyed_this_run,
 		"final_score": final_score,
 		"run_time": GameManager.run_time,
 		"fangs_earned": fangs_earned,
 		"total_fangs": get_fangs(),
-		"is_new_high_score": is_new_high_score,
+		"toys": toys_snapshot,
+		"oc_count": oc_count,
 	}
