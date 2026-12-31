@@ -99,6 +99,7 @@ var _victory_apples: Dictionary = {} # Vector2i grid_pos -> Node2D
 var _victory_apple_grid: Vector2i = Vector2i(-1, -1)
 # -------- Transition Visuals --------
 var _preview_shells: Dictionary = {} # Vector2 dir -> {"bg", "border", "gate", "origin_grid"}
+var _hallway_roots: Dictionary = {} # Vector2 dir -> Node2D
 var _transition_visuals: Node2D = null
 var _toll_bar_rect: ColorRect = null
 var _back_bar_rect: ColorRect = null
@@ -172,6 +173,7 @@ var is_submerged: bool = false
 var burrowed_this_garden: bool = false
 var subspace_dive_cd: int = 0
 var moves_since_wall_wrap: int = 999
+var moves_since_self_pass: int = 999
 # -------------- CATDOG ---------------
 var time_since_flip: float = 999.0
 var flips_this_garden: int = 0
@@ -805,6 +807,7 @@ func on_snake_head_moved(head_previous_position: Vector2):
 		target_position = old_position
 
 	moves_since_wall_wrap += 1
+	moves_since_self_pass += 1
 
 	_update_snake_visuals()
 	_check_head_fruit_pickup()
@@ -1207,8 +1210,6 @@ func on_snake_ate_food(fruit, is_lasso_grab: bool = false, from_bonus_effect: bo
 	if is_golden:
 		GameManager.golden_fruits_eaten_this_run += 1
 		GameManager.golden_fruits_eaten_this_garden += 1
-		if GameManager.check_straw_fairy_key_progress():
-			push_scaling_feed("A SHIMMERING KEY FELL FROM THE STRAW...", Color("#ffd166"))
 		GameManager.add_armor(1)
 		information_panel.play_armor_gain_pop(1)
 	
@@ -1243,8 +1244,14 @@ func on_snake_ate_food(fruit, is_lasso_grab: bool = false, from_bonus_effect: bo
 		GameManager.add_badge_progress(&"hot_dog", 1.0, 1)
 	
 	if not from_bonus_effect and moves_since_wall_wrap <= 3:
+		moves_since_wall_wrap = 999
 		if GameManager.record_wall_wrap_bite():
 			push_scaling_feed("SOMETHING CLATTERED BY THE DRIVE-THRU...", Color("#6ce5ff"))
+
+	if not from_bonus_effect and moves_since_self_pass <= 3:
+		moves_since_self_pass = 999
+		if GameManager.record_self_pass_bite():
+			push_scaling_feed("A SHIMMERING KEY FELL FROM THE STRAW...", Color("#ffd166"))
 
 	# Manual / non-bonus bite triggers
 	if not from_bonus_effect:
@@ -1840,7 +1847,9 @@ func sever_tail_at_position(hit_pos: Vector2) -> void:
 	var severed_count: int = severed_grids.size()
 	if severed_count <= 0:
 		return
-
+	
+	moves_since_self_pass = 0
+	
 	GameManager.raw_tail_length = int(round(float(snake_body_segments.size()) * GameManager.get_oj_divisor()))
 	GameManager.severed_segments_this_garden += severed_count
 	GameManager.add_badge_progress(&"broken_bottle", float(severed_count), 1)
@@ -2000,6 +2009,9 @@ func on_wall_wrapped(is_free: bool, wrapped_x: bool = false, wrapped_y: bool = f
 
 
 func on_armor_spent(source: String, _hit_pos: Vector2) -> void:
+	var src_up := source.to_upper()
+	if not ("WALL" in src_up or "ROCK" in src_up):
+		moves_since_self_pass = 0
 	play_screen_flash(Color.SKY_BLUE)
 	push_scaling_feed("ARMOR: %s (%d LEFT)" % [source, GameManager.current_armor], Color.SKY_BLUE)
 	update_hud()
@@ -2446,6 +2458,7 @@ func _build_exit_hallway_visuals() -> void:
 	_straw_fruits.clear()
 	_victory_apples.clear()
 	_preview_shells.clear()
+	_hallway_roots.clear()
 	_branch_configs.clear()
 	_branch_bonked = false
 
@@ -2463,6 +2476,7 @@ func _build_exit_hallway_visuals() -> void:
 		var r_stop: int = _get_hallway_stop(right_hallway_len)
 		var right_root := Node2D.new()
 		_transition_visuals.add_child(right_root)
+		_hallway_roots[Vector2.RIGHT] = right_root
 
 		var right_lane := ColorRect.new()
 		right_lane.color = Color("#1b1f2a")
@@ -2475,6 +2489,8 @@ func _build_exit_hallway_visuals() -> void:
 		right_door.position = Vector2((grid_width - 1) * tile_size, lane_top_px)
 		right_door.size = Vector2(tile_size, lane_h_px)
 		right_root.add_child(right_door)
+		
+		_decorate_upgraded_door(right_root, right_door, &"terry_harry")
 
 		var booth := ColorRect.new()
 		booth.color = Color("#ff9472")
@@ -2528,6 +2544,7 @@ func _build_exit_hallway_visuals() -> void:
 		_straw_fruits.clear()
 		var up_root := Node2D.new()
 		_transition_visuals.add_child(up_root)
+		_hallway_roots[Vector2.UP] = up_root
 
 		_straw_target_count = GameManager.get_straw_armor_payout(is_super)
 		var gold_zone: int = maxi(18, _straw_target_count * 3 + 4)
@@ -2539,6 +2556,8 @@ func _build_exit_hallway_visuals() -> void:
 		straw_door.position = Vector2((mid_x - 1) * tile_size, 0)
 		straw_door.size = Vector2(3 * tile_size, tile_size)
 		up_root.add_child(straw_door)
+		
+		_decorate_upgraded_door(up_root, straw_door, &"straw_fairy")
 
 		var straw_tube := ColorRect.new()
 		straw_tube.color = Color("#2b2618")
@@ -2576,6 +2595,7 @@ func _build_exit_hallway_visuals() -> void:
 		var l_stop: int = _get_hallway_stop(left_hallway_len)
 		var left_root := Node2D.new()
 		_transition_visuals.add_child(left_root)
+		_hallway_roots[Vector2.LEFT] = left_root
 
 		var left_lane := ColorRect.new()
 		left_lane.color = Color("#1f1429")
@@ -2588,6 +2608,8 @@ func _build_exit_hallway_visuals() -> void:
 		left_door.position = Vector2(0, lane_top_px)
 		left_door.size = Vector2(tile_size, lane_h_px)
 		left_root.add_child(left_door)
+		
+		_decorate_upgraded_door(left_root, left_door, &"barry")
 
 		var counter := ColorRect.new()
 		counter.color = Color("#b86bff")
@@ -2624,6 +2646,7 @@ func _build_exit_hallway_visuals() -> void:
 		var b_stop: int = _get_boss_oc_stop()
 		var boss_down_root := Node2D.new()
 		_transition_visuals.add_child(boss_down_root)
+		_hallway_roots[Vector2.DOWN] = boss_down_root
 		var lane_left_px: float = float(mid_x - 1) * tile_size
 		var lane_w_px: float = 3.0 * tile_size
 
@@ -2670,7 +2693,35 @@ func _build_exit_hallway_visuals() -> void:
 		_create_preview_shell(boss_down_root, Vector2.DOWN, null)
 		_animate_hallway_deploy(boss_down_root, Vector2(0.0, -28.0))
 
+func _isolate_hallway_visuals(active_dir: Vector2) -> void:
+	for d: Vector2 in _hallway_roots.keys():
+		if d != active_dir and is_instance_valid(_hallway_roots[d]):
+			_hallway_roots[d].visible = false
 
+
+func _decorate_upgraded_door(parent: Node2D, door_rect: ColorRect, manager_id: StringName) -> void:
+	if not GameManager.is_manager_freed(manager_id):
+		return
+	var trim := ReferenceRect.new()
+	trim.position = door_rect.position
+	trim.size = door_rect.size
+	trim.border_color = Color.GOLD
+	trim.border_width = 3.0
+	trim.editor_only = false
+	parent.add_child(trim)
+
+	var badge := Label.new()
+	badge.text = "UPG"
+	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	badge.position = door_rect.position
+	badge.size = door_rect.size
+	badge.add_theme_font_override("font", FEED_FONT)
+	badge.add_theme_font_size_override("font_size", 14)
+	badge.add_theme_color_override("font_color", Color.GOLD)
+	badge.add_theme_color_override("font_outline_color", Color.BLACK)
+	badge.add_theme_constant_override("outline_size", 3)
+	parent.add_child(badge)
 
 func _animate_hallway_deploy(root: Node2D, start_offset: Vector2) -> void:
 	root.position = start_offset
@@ -2780,6 +2831,7 @@ func step_transition_head(dir: Vector2) -> void:
 				return
 			if next_grid.y == -1 and in_straw_x and (Vector2.UP in _active_exit_dirs):
 				room_phase = RoomPhase.STRAW_BLAST
+				_isolate_hallway_visuals(Vector2.UP)
 				head.clear_input_queue()
 				head.current_direction = Vector2.UP
 				head.move_timer.wait_time = straw_tick_speed
@@ -2901,8 +2953,6 @@ func step_transition_head(dir: Vector2) -> void:
 					t.tween_callback(gf.queue_free)
 				GameManager.add_armor(1)
 				GameManager.golden_fruits_eaten_this_run += 1
-				if GameManager.check_straw_fairy_key_progress():
-					push_scaling_feed("A SHIMMERING KEY FELL FROM THE STRAW...", Color("#ffd166"))
 				information_panel.play_armor_gain_pop(1)
 				if _straw_fruits.is_empty():
 					var tag: String = "★ DOUBLE STRAW!" if GameManager.post_boss_super_doors else "STRAW GOLD!"
@@ -3135,6 +3185,7 @@ func _on_back_counter_closed() -> void:
 	head.current_direction = Vector2.LEFT
 	head.move_timer.wait_time = out_speed
 	room_phase = RoomPhase.BACK_COUNTER_OUT
+	_isolate_hallway_visuals(Vector2.LEFT)
 	head.move_timer.start()
 
 
@@ -3200,6 +3251,7 @@ func _on_drive_thru_closed() -> void:
 	head.current_direction = Vector2.RIGHT
 	head.move_timer.wait_time = out_speed
 	room_phase = RoomPhase.DRIVE_THRU_OUT
+	_isolate_hallway_visuals(Vector2.RIGHT)
 	head.move_timer.start()
 
 
@@ -3347,6 +3399,8 @@ func _handoff_to_next_garden(
 		_transition_visuals = null
 	_preview_shells.clear()
 	_branch_configs.clear()
+	_hallway_roots.clear()
+	_active_backroom.clear()
 	
 	GameManager.current_garden = maxi(1, GameManager.current_garden + garden_delta)
 	var entered_boss: bool = (actual_cd_dir == Vector2.DOWN)
@@ -3366,6 +3420,7 @@ func _handoff_to_next_garden(
 	time_since_last_fruit = 0.0
 	burrowed_this_garden = false
 	moves_since_wall_wrap = 999
+	moves_since_self_pass = 999
 	severed_segments_this_garden = 0
 	subspace_dive_cd = 0
 	is_submerged = false
@@ -3710,6 +3765,7 @@ func _on_boss_oc_closed() -> void:
 	head.current_direction = Vector2.DOWN
 	head.move_timer.wait_time = out_speed
 	room_phase = RoomPhase.BOSS_DOWN_OUT
+	_isolate_hallway_visuals(Vector2.DOWN)
 	head.move_timer.start()
 
 
@@ -4149,6 +4205,10 @@ func _refresh_branch_padlock_visuals() -> void:
 			pad.color = Color.GOLD
 			lbl.text = "★ %s" % dir_word
 			lbl.add_theme_color_override("font_color", Color.GOLD)
+		elif GameManager.is_manager_freed(mid):
+			pad.color = Color(1.0, 0.85, 0.2, 0.45)
+			lbl.text = "FREED (%s)" % dir_word
+			lbl.add_theme_color_override("font_color", Color("#ffd166"))
 		elif GameManager.is_backroom_accessible(mid):
 			pad.color = Color(0.45, 0.9, 0.65, 0.55)
 			lbl.text = "OPEN (%s)" % dir_word
@@ -4203,6 +4263,12 @@ func _try_divert_to_backroom(parent_dir: Vector2, cur_grid: Vector2i) -> bool:
 	_branch_tap_dir = Vector2.ZERO
 	_active_backroom = cfg
 	room_phase = RoomPhase.BACKROOM_IN
+	if _preview_shells.has(parent_dir):
+		var p_shell: Dictionary = _preview_shells[parent_dir]
+		if is_instance_valid(p_shell.bg):
+			p_shell.bg.visible = false
+		if is_instance_valid(p_shell.border):
+			p_shell.border.visible = false
 	head.clear_input_queue()
 	head.current_direction = cfg.branch_dir
 	head.move_timer.wait_time = BACKROOM_TICK_IN

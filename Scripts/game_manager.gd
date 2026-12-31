@@ -17,8 +17,8 @@ const STARTING_ARMOR := 0
 const OJ_SEGMENT_CAP := 60
 const BASE_GOLD_FRUIT_CHANCE: float = 0.05 ##0.05 felt too generous early
 const TRIANGULAR_CAP_GARDEN := 24 # Swap to 30 anytime for a longer runway before x2
-const BARRY_KEY_ROCKS := 6
-const STRAW_FAIRY_KEY_GOLDS := 10
+const BARRY_KEY_ROCKS := 4
+const STRAW_FAIRY_KEY_SELF_PASSES := 4
 const TERRY_HARRY_KEY_WRAPS := 4
 
 const MANAGER_DEFS: Dictionary = {
@@ -42,13 +42,13 @@ const MANAGER_DEFS: Dictionary = {
 		"name": "STRAW FAIRY",
 		"hallway_dir": Vector2.UP,
 		"branch_dir": Vector2.RIGHT,
-		"fav_toy": &"fruit_punch",
+		"fav_toy": &"broken_bottle",
 		"color": Color("#ffd166"),
 		"key_name": "FAIRY KEY",
 		"scale_name": "FAIRY SCALE",
 		"key_tag": "F-KEY",
 		"scale_tag": "F-SCL",
-		"locked_whisper": "UPPER VENT: ...psst! Grab 10 golden fruits and I'll drop the key.",
+		"locked_whisper": "UPPER VENT: ...psst! Pass through your own tail into a fruit 4 times and I'll drop the key.",
 		"intro_line": "You actually made the turn! Larry plugged my bendy-straw so nobody could reach me.\nTake a gift, crack a Boss for my Scale, and I'll juice the Straw for good.",
 		"waiting_line": "STRAW FAIRY: Beat a Boss and bring back my Scale!",
 		"free_line": "FREE AT LAST! Straw now pays +5 Armor and +1% Gold Fruit odds every single trip!",
@@ -116,7 +116,7 @@ const BOSS_DEFS: Dictionary = {
 	"no_armor":  {"name": "THE BREAKER",   "desc": "Armor Disabled This Room"},
 }
 const BOSS_POOL_EARLY: Array[String]   = ["rush", "vice", "glutton"]
-const BOSS_POOL_MID: Array[String]     = ["pressure", "no_armor", "desert", "molasses"]
+const BOSS_POOL_MID: Array[String]     = ["no_armor", "desert", "molasses", "wall"]
 const BOSS_POOL_ENDLESS: Array[String] = ["vice", "no_armor", "rush", "pressure"]  
 const BOSS_MACRO_BUFFS: Array[Dictionary] = [
 	{"id": "iron_gut",       "name": "Iron Gut",       "desc": "+1 Max Armor permanently"},
@@ -136,6 +136,7 @@ var oc_machine_unlocked: bool = false
 var pending_quest_drops: Array[Dictionary] = []
 var valve_earned: bool = false
 var wall_wrap_bites_this_run: int = 0
+var self_pass_bites_this_run: int = 0
 var straw_fairy_gold_bonus: float = 0.0
 var larry_ready: bool = false
 var managers: Dictionary = {} # StringName -> runtime state dict
@@ -222,6 +223,7 @@ func reset_run_state() -> void:
 	pending_quest_drops.clear()
 	valve_earned = false
 	wall_wrap_bites_this_run = 0
+	self_pass_bites_this_run = 0
 	straw_fairy_gold_bonus = 0.0
 	larry_ready = false
 	_init_managers()
@@ -635,11 +637,12 @@ func check_barry_key_progress() -> bool:
 		return true
 	return false
 
-func check_straw_fairy_key_progress() -> bool:
+func record_self_pass_bite() -> bool:
+	self_pass_bites_this_run += 1
 	if not managers.has(&"straw_fairy"):
 		return false
 	var m: Dictionary = managers[&"straw_fairy"]
-	if not bool(m.key_earned) and golden_fruits_eaten_this_run >= STRAW_FAIRY_KEY_GOLDS:
+	if not bool(m.key_earned) and self_pass_bites_this_run >= STRAW_FAIRY_KEY_SELF_PASSES:
 		m.key_earned = true
 		return true
 	return false
